@@ -556,3 +556,8 @@ html, body, #root {
   color: var(--muted); font-size: 0.8rem; font-style: italic;
   padding: 8px 12px;
 }
+
+/* ===== Input bar polish ===== */
+.chat-input { gap: 6px; }
+.icon-btn { font-size: 1.25rem; padding: 7px 6px; }
+.chat-text { font-size: 0.92rem; }

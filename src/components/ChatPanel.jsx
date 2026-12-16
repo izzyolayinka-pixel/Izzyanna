@@ -164,7 +164,6 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
 
   const listRef = useRef(null)
   const inputRef = useRef(null)
-  const camRef = useRef(null)
   const fileRef = useRef(null)
   const recorderRef = useRef(null)
   const recChunks = useRef([])
