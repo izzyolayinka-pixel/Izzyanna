@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
   ensureSession, getMyMembership, createRoom, joinRoom,
-  fetchRoomMembers, heartbeat, savePasscodeHash, subscribeRoom, lastPulseSentAt,
+  fetchRoomMembers, heartbeat, savePasscodeHash, subscribeRoom, lastPulseSentAt, leaveRoom,
 } from './lib/db'
 import LoginScreen from './components/LoginScreen'
 import PasscodeGate from './components/PasscodeGate'
@@ -116,6 +116,15 @@ export default function App() {
     setStage('room')
   }
 
+  const handleLeave = async () => {
+    if (!window.confirm('Leave this room? You can rejoin later with the room PIN.')) return
+    try { await leaveRoom() } catch (e) { console.error(e) }
+    sessionStorage.removeItem(UNLOCK_KEY)
+    setMe(null)
+    setMembers([])
+    setStage('login')
+  }
+
   const handleUnlock = async () => {
     sessionStorage.setItem(UNLOCK_KEY, '1')
     setStage('room')
@@ -146,6 +155,7 @@ export default function App() {
       me={members.find((m) => m.id === me.id) || me}
       members={members}
       incomingPulse={incomingPulse}
+      onLeave={handleLeave}
     />
   )
 }

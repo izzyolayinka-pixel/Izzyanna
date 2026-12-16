@@ -6,7 +6,7 @@ function isOnline(lastSeen) {
   return Date.now() - new Date(lastSeen).getTime() < 60_000
 }
 
-export default function RoomScreen({ roomId, me, members, incomingPulse }) {
+export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave }) {
   const [pulsing, setPulsing] = useState(false)
   const [glow, setGlow] = useState(false)
   const glowTimer = useRef(null)
@@ -37,7 +37,10 @@ export default function RoomScreen({ roomId, me, members, incomingPulse }) {
     <div className="screen room">
       <header className="room-header">
         <h1 className="app-title small">Izzyanna</h1>
-        <span className="room-code">Room {(roomId || '').slice(0, 8)}</span>
+        <div className="header-right">
+          <span className="room-code">Room {(roomId || '').slice(0, 8)}</span>
+          <button className="leave-btn" onClick={onLeave}>Leave</button>
+        </div>
       </header>
 
       <div className="member-cards">

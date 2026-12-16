@@ -63,6 +63,11 @@ export async function savePasscodeHash(hash) {
   if (error) throw error
 }
 
+export async function leaveRoom() {
+  const { error } = await supabase.rpc('leave_room')
+  if (error) throw error
+}
+
 export let lastPulseSentAt = 0
 
 export async function sendPulse(roomId) {
