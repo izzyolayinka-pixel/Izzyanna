@@ -1,20 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   fetchMessages, sendMessage, deleteMessage, updateMessageText, markViewed, setExpiresAt,
-  toggleReaction, uploadMedia, getMediaUrl, deleteMedia,
+  toggleReaction, setPinned, uploadMedia, getMediaUrl, deleteMedia,
   subscribeMessages, typingChannel,
 } from '../lib/chat'
 
 const QUICK_EMOJI = ['❤️', '😘', '🔥', '😂', '🥵', '😍', '😏', '🥺', '😈', '💋', '🤭', '😳', '💕', '😮‍💨', '🫦', '✨']
 
-// Full heart family + favorites, scrollable in the reaction bar
-const HEARTS = ['❤️', '🧡', '💛', '💚', '💙', '💜', '🖤', '🤍', '🤎',
-  '💗', '💖', '💘', '💝', '💕', '💞', '💓', '❤️‍🔥', '💔']
-const FAVORITES = ['🔥', '😍', '🥵', '😏', '🥺', '😈', '💋', '😘', '🤤', '😳', '🫦', '🥰', '😻', '💯', '✨', '🫶']
-const REACTION_EMOJI = [...HEARTS, ...FAVORITES]
-const LAST_REACTION_KEY = 'iz_last_reaction'
+// WhatsApp-style quick reactions + full picker behind the + button
+const QUICK_REACT = ['❤️', '💖', '🥰', '😏', '🙈', '💘']
+const ALL_REACT = ['❤️', '🧡', '💛', '💚', '💙', '💜', '🖤', '🤍', '🤎',
+  '💗', '💖', '💘', '💝', '💕', '💞', '💓', '❤️‍🔥', '💔',
+  '🔥', '😍', '🥵', '🥺', '😈', '💋', '😘', '🤤', '😳', '🫦', '🥰', '😻', '💯', '✨', '🫶', '🙈', '😏']
 
 const EMOJI_ONLY_RE = /^[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D\s]+$/u
+const HIDDEN_KEY = 'iz_hidden_msgs'
 
 function isOnlyEmoji(text) {
   const t = text.trim()
@@ -27,6 +27,12 @@ function timeOf(iso) {
 
 function isExpired(msg) {
   return msg.expires_at && new Date(msg.expires_at).getTime() <= Date.now()
+}
+
+function previewOf(m) {
+  if (m.kind === 'image') return '📷 Photo'
+  if (m.kind === 'voice') return '🎤 Voice note'
+  return m.body || ''
 }
 
 // ---- Single media message (image or voice) ----
@@ -94,14 +100,17 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
   const [text, setText] = useState('')
   const [showEmoji, setShowEmoji] = useState(false)
   const [partnerTyping, setPartnerTyping] = useState(false)
-  const [reactBar, setReactBar] = useState(null)
-  const [editing, setEditing] = useState(null) // { id, text }
-  const [recState, setRecState] = useState('idle') // idle | recording | paused | preview
+  const [menuMsg, setMenuMsg] = useState(null) // message id with action menu open
+  const [menuExpanded, setMenuExpanded] = useState(false)
+  const [editing, setEditing] = useState(null)
+  const [recState, setRecState] = useState('idle')
   const [recSeconds, setRecSeconds] = useState(0)
   const [previewUrl, setPreviewUrl] = useState(null)
   const [pendingImage, setPendingImage] = useState(null)
   const [imgOpts, setImgOpts] = useState({ blur: false, expires: null })
-  const [lastReaction] = useState(() => localStorage.getItem(LAST_REACTION_KEY) || '❤️')
+  const [hiddenIds, setHiddenIds] = useState(() => {
+    try { return new Set(JSON.parse(localStorage.getItem(HIDDEN_KEY) || '[]')) } catch { return new Set() }
+  })
 
   const listRef = useRef(null)
   const fileRef = useRef(null)
@@ -111,9 +120,12 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
   const typingChannelRef = useRef(null)
   const typingSentAt = useRef(0)
   const pressTimer = useRef(null)
-
   const knownIds = useRef(new Set())
   const loadedOnce = useRef(false)
+
+  const persistHidden = (set) => {
+    localStorage.setItem(HIDDEN_KEY, JSON.stringify([...set]))
+  }
 
   const load = useCallback(async () => {
     try {
@@ -144,6 +156,15 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
     typingChannelRef.current = ch
     return () => { unsub(); ch.unsubscribe(); clearTimeout(ch._t) }
   }, [roomId, load])
+
+  // close menu on outside tap
+  useEffect(() => {
+    if (!menuMsg) return
+    const close = () => { setMenuMsg(null); setMenuExpanded(false) }
+    // slight delay so the opening tap doesn't instantly close it
+    const t = setTimeout(() => document.addEventListener('click', close), 50)
+    return () => { clearTimeout(t); document.removeEventListener('click', close) }
+  }, [menuMsg])
 
   // expiry sweeper
   useEffect(() => {
@@ -208,7 +229,7 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
     } catch (err) { console.error(err); alert('Could not send photo: ' + (err.message || err)) }
   }
 
-  // ---- Voice recording: tap to start, pause/resume, stop → preview → send/discard ----
+  // ---- Voice recording ----
   const cleanupRecorder = () => {
     clearInterval(recTimer.current)
     if (recorderRef.current && recorderRef.current.state !== 'inactive') {
@@ -277,12 +298,9 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
     if (previewUrl) { URL.revokeObjectURL(previewUrl); setPreviewUrl(null) }
   }
 
-  // ---- Reactions: long-press / right-click / double-tap heart ----
-  const rememberReaction = (emoji) => localStorage.setItem(LAST_REACTION_KEY, emoji)
-
+  // ---- Message actions ----
   const react = async (msgId, emoji) => {
-    setReactBar(null)
-    rememberReaction(emoji)
+    setMenuMsg(null); setMenuExpanded(false)
     try { await toggleReaction(msgId, emoji, me.auth_id); load() } catch (e) { console.error(e) }
   }
 
@@ -290,16 +308,44 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
 
   const onMsgHold = (msg) => {
     clearTimeout(pressTimer.current)
-    pressTimer.current = setTimeout(() => setReactBar(msg.id), 450)
+    pressTimer.current = setTimeout(() => { setMenuMsg(msg.id); setMenuExpanded(false) }, 450)
   }
   const onMsgRelease = () => clearTimeout(pressTimer.current)
 
-  // ---- Edit own text messages ----
+  const copyText = async (m) => {
+    setMenuMsg(null)
+    try {
+      await navigator.clipboard.writeText(m.body || '')
+    } catch {
+      const ta = document.createElement('textarea')
+      ta.value = m.body || ''
+      document.body.appendChild(ta); ta.select()
+      document.execCommand('copy'); ta.remove()
+    }
+  }
+
+  const togglePin = async (m) => {
+    setMenuMsg(null)
+    try { await setPinned(m.id, !m.pinned); load() } catch (e) { console.error(e) }
+  }
+
+  const deleteForMe = (m) => {
+    setMenuMsg(null)
+    const next = new Set(hiddenIds); next.add(m.id)
+    setHiddenIds(next); persistHidden(next)
+  }
+
+  const deleteForEveryone = async (m) => {
+    setMenuMsg(null)
+    if (m.media_path) await deleteMedia(m.media_path).catch(() => {})
+    await deleteMessage(m.id).catch((e) => console.error(e))
+    setMessages((prev) => prev.filter((x) => x.id !== m.id))
+  }
+
   const saveEdit = async () => {
     const body = editing.text.trim()
-    if (!body || body === messages.find((m) => m.id === editing.id)?.body) {
-      setEditing(null); return
-    }
+    const orig = messages.find((m) => m.id === editing.id)?.body
+    if (!body || body === orig) { setEditing(null); return }
     try {
       await updateMessageText(editing.id, body)
       setEditing(null)
@@ -313,17 +359,32 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
     setMessages((prev) => prev.filter((x) => x.id !== msg.id))
   }
 
-  const visible = useMemo(() => messages.filter((m) => !isExpired(m)), [messages])
-  // reaction bar order: last-used first, then the rest
-  const reactionOptions = useMemo(() => {
-    const rest = REACTION_EMOJI.filter((e) => e !== lastReaction)
-    return [lastReaction, ...rest]
-  }, [lastReaction, reactBar])
+  const visible = useMemo(
+    () => messages.filter((m) => !isExpired(m) && !hiddenIds.has(m.id)),
+    [messages, hiddenIds]
+  )
+  const pinnedMsgs = useMemo(() => visible.filter((m) => m.pinned), [visible])
+  const menuMsgObj = menuMsg ? messages.find((m) => m.id === menuMsg) : null
 
   const fmtTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
   return (
     <div className="chat-panel">
+      {pinnedMsgs.length > 0 && (
+        <div className="pin-banner">
+          {pinnedMsgs.map((m) => (
+            <div key={m.id} className="pin-item">
+              <span className="pin-icon">📌</span>
+              <span className="pin-text">
+                <strong>{m.sender_id === me.id ? 'You' : (partner?.name || 'Partner')}:</strong>{' '}
+                {previewOf(m)}
+              </span>
+              <button className="pin-x" onClick={() => togglePin(m)}>✕</button>
+            </div>
+          ))}
+        </div>
+      )}
+
       <div className="chat-list" ref={listRef}>
         {visible.length === 0 && <p className="chat-empty">No messages yet — say something sweet 💌</p>}
         {visible.map((m) => {
@@ -331,24 +392,26 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
           const expired = isExpired(m)
           const sticker = m.kind === 'text' && isOnlyEmoji(m.body || '')
           const isEditing = editing?.id === m.id
+          const menuOpen = menuMsg === m.id
           return (
             <div
               key={m.id}
               className={`msg-row ${mine ? 'mine' : 'theirs'}`}
-              onContextMenu={(e) => { e.preventDefault(); setReactBar(m.id) }}
-              onTouchStart={() => onMsgHold(m)}
-              onTouchEnd={onMsgRelease}
-              onTouchMove={onMsgRelease}
-              onTouchCancel={onMsgRelease}
-              onMouseDown={() => onMsgHold(m)}
-              onMouseUp={onMsgRelease}
-              onMouseLeave={onMsgRelease}
             >
               {!mine && <span className="msg-sender">{partner?.name || 'Partner'}</span>}
               <div
                 className={`bubble ${m.kind !== 'text' ? 'media-bubble' : ''} ${expired ? 'expired' : ''} ${sticker ? 'sticker' : ''}`}
                 onDoubleClick={() => !expired && quickHeart(m)}
+                onContextMenu={(e) => { e.preventDefault(); setMenuMsg(m.id); setMenuExpanded(false) }}
+                onTouchStart={() => onMsgHold(m)}
+                onTouchEnd={onMsgRelease}
+                onTouchMove={onMsgRelease}
+                onTouchCancel={onMsgRelease}
+                onMouseDown={() => onMsgHold(m)}
+                onMouseUp={onMsgRelease}
+                onMouseLeave={onMsgRelease}
               >
+                {m.pinned && <span className="pin-dot">📌</span>}
                 {expired ? (
                   <span className="expired-tag">⏳ expired</span>
                 ) : isEditing ? (
@@ -387,20 +450,31 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
                   </div>
                 )}
               </div>
-              {reactBar === m.id && (
-                <div className="react-bar" onClick={(e) => e.stopPropagation()}>
-                  <div className="react-scroll">
-                    {reactionOptions.map((e, i) => (
-                      <button
-                        key={e}
-                        className={i === 0 ? 'recent' : ''}
-                        onClick={() => react(m.id, e)}
-                      >{e}</button>
+              {menuOpen && menuMsgObj && (
+                <div className="msg-menu" onClick={(e) => e.stopPropagation()}>
+                  <div className="menu-emoji-row">
+                    {(menuExpanded ? ALL_REACT : QUICK_REACT).map((e) => (
+                      <button key={e} onClick={() => react(m.id, e)}>{e}</button>
                     ))}
+                    {!menuExpanded && (
+                      <button className="menu-plus" onClick={() => setMenuExpanded(true)}>➕</button>
+                    )}
                   </div>
-                  {mine && m.kind === 'text' && !expired && (
-                    <button className="react-edit" onClick={() => { setReactBar(null); setEditing({ id: m.id, text: m.body }) }}>✏️</button>
-                  )}
+                  <div className="menu-actions">
+                    {m.kind === 'text' && !expired && (
+                      <button onClick={() => copyText(m)}>📋 Copy</button>
+                    )}
+                    {!expired && (
+                      <button onClick={() => togglePin(m)}>{m.pinned ? '📌 Unpin' : '📌 Pin'}</button>
+                    )}
+                    {mine && m.kind === 'text' && !expired && (
+                      <button onClick={() => { setMenuMsg(null); setEditing({ id: m.id, text: m.body }) }}>✏️ Edit</button>
+                    )}
+                    <button onClick={() => deleteForMe(m)}>🗑 Delete for me</button>
+                    {mine && !expired && (
+                      <button className="danger" onClick={() => deleteForEveryone(m)}>🗑🗑 Delete for everyone</button>
+                    )}
+                  </div>
                 </div>
               )}
             </div>

@@ -438,3 +438,71 @@ html, body, #root {
   font-weight: 700; cursor: pointer; flex-shrink: 0;
 }
 .icon-btn.mic.paused { color: #ffd166; }
+
+/* ===== WhatsApp-style message menu ===== */
+.chat-list, .bubble, .msg-text, .msg-sender, .msg-time {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.edit-box textarea { -webkit-user-select: text; user-select: text; }
+
+.msg-menu {
+  position: absolute;
+  top: -8px;
+  z-index: 95;
+  background: var(--bg-soft);
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.6);
+  padding: 8px;
+  min-width: 210px;
+}
+.msg-row.mine .msg-menu { right: 0; }
+.msg-row.theirs .msg-menu { left: 0; }
+
+.menu-emoji-row {
+  display: flex; gap: 2px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.menu-emoji-row::-webkit-scrollbar { display: none; }
+.menu-emoji-row button {
+  background: none; border: none;
+  font-size: 1.25rem; padding: 4px 5px; cursor: pointer;
+  flex-shrink: 0;
+}
+.menu-plus {
+  color: var(--muted) !important;
+  font-size: 1rem !important;
+  align-self: center;
+}
+
+.menu-actions {
+  display: flex; flex-wrap: wrap; gap: 2px;
+  padding-top: 6px;
+}
+.menu-actions button {
+  background: none; border: none;
+  color: var(--text); font-size: 0.78rem;
+  padding: 6px 8px; border-radius: 8px; cursor: pointer;
+  white-space: nowrap;
+}
+.menu-actions button:active { background: rgba(255,255,255,0.1); }
+.menu-actions button.danger { color: #ff8f8f; }
+
+/* pinned banner */
+.pin-banner {
+  border: 1px solid rgba(255,209,102,0.35);
+  background: rgba(255,209,102,0.08);
+  border-radius: 12px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.pin-item { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; }
+.pin-icon { flex-shrink: 0; }
+.pin-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.pin-x { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.8rem; padding: 2px 4px; }
+.pin-dot { position: absolute; top: 4px; right: 6px; font-size: 0.7rem; }

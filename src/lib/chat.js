@@ -24,6 +24,11 @@ export async function sendMessage({ roomId, senderId, kind = 'text', body = null
   return data
 }
 
+export async function setPinned(id, pinned) {
+  const { error } = await supabase.from('messages').update({ pinned }).eq('id', id)
+  if (error) throw error
+}
+
 export async function updateMessageText(id, body) {
   const { error } = await supabase
     .from('messages')
