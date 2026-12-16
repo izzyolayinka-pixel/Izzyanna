@@ -61,7 +61,8 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
         </div>
       </header>
 
-      <div className="tab-pane" style={{ display: tab === 'room' ? 'flex' : 'none' }}>
+      <div className="tab-content">
+      <div className={`tab-pane ${tab === 'room' ? 'active' : ''}`}>
         <div className="member-cards">
           <div className="member-card self">
             <div className={`avatar ${isOnline(me.last_seen) ? 'online' : 'offline'}`}>
@@ -97,14 +98,15 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
         <p className="hint">Tapping pulses your partner's phone — a little "thinking of you".</p>
       </div>
 
-      {/* Chat stays mounted (hidden) so scroll position & state survive tab switches */}
-      <div className="tab-pane" style={{ display: tab === 'chat' ? 'flex' : 'none' }}>
+      {/* Chat stays mounted (visibility-hidden) so scroll position & state survive tab switches */}
+      <div className={`tab-pane ${tab === 'chat' ? 'active' : ''}`}>
         <ChatPanel
           roomId={roomId}
           me={me}
           partner={partner}
           onIncomingMessage={onIncomingMessage}
         />
+      </div>
       </div>
 
       <nav className="tab-bar">

@@ -113,6 +113,7 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
   })
 
   const listRef = useRef(null)
+  const inputRef = useRef(null)
   const fileRef = useRef(null)
   const recorderRef = useRef(null)
   const recChunks = useRef([])
@@ -193,6 +194,13 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
     return () => clearInterval(t)
   }, [messages])
 
+  // guarantee we land on the newest message once history first loads
+  useEffect(() => {
+    if (didInitialScroll.current || messages.length === 0) return
+    const el = listRef.current
+    if (el) { el.scrollTop = el.scrollHeight; didInitialScroll.current = true }
+  }, [messages])
+
   const onListScroll = () => {
     const el = listRef.current
     if (!el) return
@@ -217,6 +225,7 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
     try {
       await sendMessage({ roomId, senderId: me.id, kind: 'text', body })
       load()
+      inputRef.current?.focus({ preventScroll: true })
     } catch (e) { console.error(e); alert('Send failed: ' + (e.message || e)); setText(body) }
   }
 
@@ -515,7 +524,7 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
       {showEmoji && (
         <div className="emoji-row">
           {QUICK_EMOJI.map((e) => (
-            <button key={e} onClick={() => insertEmoji(e)}>{e}</button>
+            <button key={e} onMouseDown={(ev) => ev.preventDefault()} onClick={() => insertEmoji(e)}>{e}</button>
           ))}
         </div>
       )}
@@ -537,7 +546,7 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
       )}
 
       <div className="chat-input">
-        <button className="icon-btn" onClick={() => fileRef.current?.click()}>📷</button>
+        <button className="icon-btn" onMouseDown={(e) => e.preventDefault()} onClick={() => fileRef.current?.click()}>📷</button>
         <input
           ref={fileRef}
           type="file"
@@ -546,8 +555,9 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
           hidden
           onChange={onPickImage}
         />
-        <button className={`icon-btn ${showEmoji ? 'active' : ''}`} onClick={() => setShowEmoji((s) => !s)}>😊</button>
+        <button className={`icon-btn ${showEmoji ? 'active' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowEmoji((s) => !s)}>😊</button>
         <input
+          ref={inputRef}
           className="chat-text"
           placeholder="Message…"
           value={text}
@@ -555,7 +565,7 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
           onKeyDown={(e) => e.key === 'Enter' && sendText()}
         />
         {text.trim() ? (
-          <button className="send-btn" onClick={sendText}>➤</button>
+          <button className="send-btn" onMouseDown={(e) => e.preventDefault()} onClick={sendText}>➤</button>
         ) : (
           <button
             className={`icon-btn mic ${recState === 'recording' ? 'recording' : ''} ${recState === 'paused' ? 'paused' : ''}`}
