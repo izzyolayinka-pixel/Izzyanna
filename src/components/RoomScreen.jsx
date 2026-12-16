@@ -35,7 +35,7 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
   const pulse = async () => {
     setPulsing(true)
     try {
-      await sendPulse(roomId)
+      await sendPulse(roomId, me.id)
       navigator.vibrate?.(80)
     } finally {
       setTimeout(() => setPulsing(false), 600)
@@ -44,9 +44,13 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
 
   const partner = members.find((m) => m.auth_id !== me.auth_id)
 
+  const tabRef = useRef(tab)
+  tabRef.current = tab
+
   const onIncomingMessage = useCallback(() => {
-    if (document.visibilityState === 'hidden' || wasHidden.current) {
-      navigator.vibrate?.(60)
+    // count unread whenever you're not looking at the chat (other tab or app hidden)
+    if (tabRef.current !== 'chat' || document.visibilityState === 'hidden') {
+      if (document.visibilityState === 'hidden') navigator.vibrate?.(60)
       setUnread((u) => u + 1)
     }
   }, [])

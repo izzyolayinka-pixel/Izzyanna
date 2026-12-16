@@ -3,6 +3,7 @@ import {
   ensureSession, getMyMembership, createRoom, joinRoom,
   fetchRoomMembers, heartbeat, savePasscodeHash, subscribeRoom, lastPulseSentAt, leaveRoom,
 } from './lib/db'
+import { registerServiceWorker, subscribeToPush } from './lib/push'
 import LoginScreen from './components/LoginScreen'
 import PasscodeGate from './components/PasscodeGate'
 import RoomScreen from './components/RoomScreen'
@@ -71,6 +72,9 @@ export default function App() {
 
     heartbeat()
     const hb = setInterval(heartbeat, 20_000)
+
+    // PWA + push: register service worker once, then subscribe this device
+    registerServiceWorker().then(() => subscribeToPush(me.id, me.room_id))
     const onVisible = () => { if (document.visibilityState === 'visible') heartbeat() }
     document.addEventListener('visibilitychange', onVisible)
 

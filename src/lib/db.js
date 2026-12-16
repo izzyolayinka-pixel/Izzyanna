@@ -70,9 +70,9 @@ export async function leaveRoom() {
 
 export let lastPulseSentAt = 0
 
-export async function sendPulse(roomId) {
+export async function sendPulse(roomId, memberId) {
   lastPulseSentAt = Date.now()
-  const { error } = await supabase.from('pulses').insert({ room_id: roomId })
+  const { error } = await supabase.from('pulses').insert({ room_id: roomId, member_id: memberId || null })
   if (error) throw error
 }
 
