@@ -1,12 +1,25 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  fetchMessages, sendMessage, deleteMessage, markViewed, setExpiresAt,
+  fetchMessages, sendMessage, deleteMessage, updateMessageText, markViewed, setExpiresAt,
   toggleReaction, uploadMedia, getMediaUrl, deleteMedia,
   subscribeMessages, typingChannel,
 } from '../lib/chat'
 
 const QUICK_EMOJI = ['❤️', '😘', '🔥', '😂', '🥵', '😍', '😏', '🥺', '😈', '💋', '🤭', '😳', '💕', '😮‍💨', '🫦', '✨']
-const REACTION_EMOJI = ['❤️', '🔥', '😂', '🥵', '😍', '😏', '🥺', '😈']
+
+// Full heart family + favorites, scrollable in the reaction bar
+const HEARTS = ['❤️', '🧡', '💛', '💚', '💙', '💜', '🖤', '🤍', '🤎',
+  '💗', '💖', '💘', '💝', '💕', '💞', '💓', '❤️‍🔥', '💔']
+const FAVORITES = ['🔥', '😍', '🥵', '😏', '🥺', '😈', '💋', '😘', '🤤', '😳', '🫦', '🥰', '😻', '💯', '✨', '🫶']
+const REACTION_EMOJI = [...HEARTS, ...FAVORITES]
+const LAST_REACTION_KEY = 'iz_last_reaction'
+
+const EMOJI_ONLY_RE = /^[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D\s]+$/u
+
+function isOnlyEmoji(text) {
+  const t = text.trim()
+  return t.length > 0 && EMOJI_ONLY_RE.test(t) && /\p{Extended_Pictographic}/u.test(t)
+}
 
 function timeOf(iso) {
   return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -17,7 +30,7 @@ function isExpired(msg) {
 }
 
 // ---- Single media message (image or voice) ----
-function MediaMessage({ msg, me, partnerName, onExpire }) {
+function MediaMessage({ msg, me, onExpire }) {
   const [url, setUrl] = useState(null)
   const [revealed, setRevealed] = useState(false)
   const [left, setLeft] = useState(null)
@@ -34,7 +47,6 @@ function MediaMessage({ msg, me, partnerName, onExpire }) {
     return () => { dead = true }
   }, [msg.media_path])
 
-  // countdown once expires_at is set
   useEffect(() => {
     if (!counting) return
     const t = setInterval(() => {
@@ -46,14 +58,11 @@ function MediaMessage({ msg, me, partnerName, onExpire }) {
   }, [counting, msg, onExpire])
 
   const reveal = async () => {
-    if (needsBlur) {
-      setRevealed(true)
-      if (!msg.viewed_at && msg.expires_seconds) {
-        await markViewed(msg.id)
-        await setExpiresAt(msg.id, msg.expires_seconds)
-      } else if (!msg.viewed_at) {
-        await markViewed(msg.id)
-      }
+    if (!needsBlur) return
+    setRevealed(true)
+    if (!msg.viewed_at) {
+      await markViewed(msg.id)
+      if (msg.expires_seconds) await setExpiresAt(msg.id, msg.expires_seconds)
     }
   }
 
@@ -73,7 +82,7 @@ function MediaMessage({ msg, me, partnerName, onExpire }) {
   return (
     <div className={`media-msg ${needsBlur ? 'blurred' : ''}`} onClick={reveal}>
       <img src={url} alt="" className={needsBlur ? 'blur-img' : ''} />
-      {needsBlur && <div className="blur-overlay"><span>🔒 tap and hold to reveal</span></div>}
+      {needsBlur && <div className="blur-overlay"><span>🔒 tap to reveal</span></div>}
       {counting && <span className="timer-tag">⏳ {left}s</span>}
     </div>
   )
@@ -85,11 +94,14 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
   const [text, setText] = useState('')
   const [showEmoji, setShowEmoji] = useState(false)
   const [partnerTyping, setPartnerTyping] = useState(false)
-  const [reactBar, setReactBar] = useState(null) // message id
-  const [recording, setRecording] = useState(false)
+  const [reactBar, setReactBar] = useState(null)
+  const [editing, setEditing] = useState(null) // { id, text }
+  const [recState, setRecState] = useState('idle') // idle | recording | paused | preview
   const [recSeconds, setRecSeconds] = useState(0)
-  const [pendingImage, setPendingImage] = useState(null) // {url, blob, name}
+  const [previewUrl, setPreviewUrl] = useState(null)
+  const [pendingImage, setPendingImage] = useState(null)
   const [imgOpts, setImgOpts] = useState({ blur: false, expires: null })
+  const [lastReaction] = useState(() => localStorage.getItem(LAST_REACTION_KEY) || '❤️')
 
   const listRef = useRef(null)
   const fileRef = useRef(null)
@@ -100,18 +112,25 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
   const typingSentAt = useRef(0)
   const pressTimer = useRef(null)
 
+  const knownIds = useRef(new Set())
+  const loadedOnce = useRef(false)
+
   const load = useCallback(async () => {
     try {
       const rows = await fetchMessages(roomId)
+      if (loadedOnce.current) {
+        const fresh = rows.filter((r) => !knownIds.current.has(r.id) && r.sender_id !== me.id)
+        if (fresh.length) onIncomingMessage?.()
+      }
+      rows.forEach((r) => knownIds.current.add(r.id))
+      loadedOnce.current = true
       setMessages(rows)
     } catch (e) { console.error(e) }
-  }, [roomId])
+  }, [roomId, me.id, onIncomingMessage])
 
   useEffect(() => {
     load()
     const unsub = subscribeMessages(roomId, load)
-
-    // typing broadcast
     const ch = typingChannel(roomId)
     ch.subscribe((status) => {
       if (status === 'SUBSCRIBED') {
@@ -123,11 +142,10 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
       }
     })
     typingChannelRef.current = ch
-
     return () => { unsub(); ch.unsubscribe(); clearTimeout(ch._t) }
   }, [roomId, load])
 
-  // expiry sweeper: delete messages + media whose expires_at passed
+  // expiry sweeper
   useEffect(() => {
     const t = setInterval(async () => {
       for (const m of messages) {
@@ -141,14 +159,9 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
     return () => clearInterval(t)
   }, [messages])
 
-  // autoscroll
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })
-  }, [messages.length, partnerTyping])
-
-  const notifyIncoming = useCallback(() => {
-    onIncomingMessage?.()
-  }, [onIncomingMessage])
+  }, [messages.length, partnerTyping, editing])
 
   const sendText = async () => {
     const body = text.trim()
@@ -169,24 +182,20 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
     }
   }
 
-  const insertEmoji = (e) => {
-    setText((t) => t + e)
-  }
+  const insertEmoji = (e) => setText((t) => t + e)
 
   // ---- Photo ----
   const onPickImage = async (e) => {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
-    const url = URL.createObjectURL(file)
-    setPendingImage({ url, blob: file, name: file.name })
+    setPendingImage({ url: URL.createObjectURL(file), blob: file, name: file.name })
     setImgOpts({ blur: false, expires: null })
   }
 
   const sendImage = async () => {
     if (!pendingImage) return
     try {
-      // compress: max 1600px, jpeg
       const blob = await compressImage(pendingImage.blob)
       const ext = blob.type.includes('png') ? 'png' : 'jpg'
       const path = await uploadMedia(roomId, me.id, blob, ext)
@@ -199,49 +208,103 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
     } catch (err) { console.error(err); alert('Could not send photo: ' + (err.message || err)) }
   }
 
-  // ---- Voice ----
+  // ---- Voice recording: tap to start, pause/resume, stop → preview → send/discard ----
+  const cleanupRecorder = () => {
+    clearInterval(recTimer.current)
+    if (recorderRef.current && recorderRef.current.state !== 'inactive') {
+      try { recorderRef.current.stream?.getTracks?.().forEach((t) => t.stop()) } catch {}
+    }
+    recorderRef.current = null
+  }
+
   const startRecording = async () => {
+    if (recState !== 'idle') return
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : ''
       const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined)
       recChunks.current = []
       rec.ondataavailable = (e) => e.data.size && recChunks.current.push(e.data)
-      rec.onstop = async () => {
+      rec.onstop = () => {
         stream.getTracks().forEach((t) => t.stop())
         clearInterval(recTimer.current)
-        setRecording(false)
         const blob = new Blob(recChunks.current, { type: rec.mimeType || 'audio/webm' })
-        if (blob.size < 500) return
-        try {
-          const path = await uploadMedia(roomId, me.id, blob, 'webm')
-          await sendMessage({ roomId, senderId: me.id, kind: 'voice', mediaPath: path })
-          load()
-        } catch (err) { console.error(err) }
+        recChunks.current = []
+        if (blob.size < 500) { setRecState('idle'); setPreviewUrl(null); return }
+        setPreviewUrl(URL.createObjectURL(blob))
+        rec._blob = blob
+        setRecState('preview')
       }
       recorderRef.current = rec
       rec.start()
-      setRecording(true)
       setRecSeconds(0)
       recTimer.current = setInterval(() => setRecSeconds((s) => s + 1), 1000)
+      setRecState('recording')
     } catch (err) {
       console.error('mic denied', err)
       alert('Microphone permission needed for voice notes')
     }
   }
 
-  const stopRecording = () => recorderRef.current?.state !== 'inactive' && recorderRef.current?.stop()
+  const togglePause = () => {
+    const rec = recorderRef.current
+    if (!rec) return
+    if (recState === 'recording') { rec.pause(); setRecState('paused') }
+    else if (recState === 'paused') { rec.resume(); setRecState('recording') }
+  }
 
-  // ---- Reactions (long-press / right-click) ----
+  const stopToPreview = () => {
+    const rec = recorderRef.current
+    if (rec && rec.state !== 'inactive') rec.stop()
+  }
+
+  const sendVoice = async () => {
+    const blob = recorderRef.current?._blob
+    cleanupRecorder()
+    setRecState('idle')
+    if (previewUrl) { URL.revokeObjectURL(previewUrl); setPreviewUrl(null) }
+    if (!blob) return
+    try {
+      const path = await uploadMedia(roomId, me.id, blob, 'webm')
+      await sendMessage({ roomId, senderId: me.id, kind: 'voice', mediaPath: path })
+      load()
+    } catch (err) { console.error(err); alert('Could not send voice note: ' + (err.message || err)) }
+  }
+
+  const discardVoice = () => {
+    cleanupRecorder()
+    setRecState('idle')
+    if (previewUrl) { URL.revokeObjectURL(previewUrl); setPreviewUrl(null) }
+  }
+
+  // ---- Reactions: long-press / right-click / double-tap heart ----
+  const rememberReaction = (emoji) => localStorage.setItem(LAST_REACTION_KEY, emoji)
+
+  const react = async (msgId, emoji) => {
+    setReactBar(null)
+    rememberReaction(emoji)
+    try { await toggleReaction(msgId, emoji, me.auth_id); load() } catch (e) { console.error(e) }
+  }
+
+  const quickHeart = (msg) => react(msg.id, '❤️')
+
   const onMsgHold = (msg) => {
     clearTimeout(pressTimer.current)
     pressTimer.current = setTimeout(() => setReactBar(msg.id), 450)
   }
   const onMsgRelease = () => clearTimeout(pressTimer.current)
 
-  const react = async (msgId, emoji) => {
-    setReactBar(null)
-    try { await toggleReaction(msgId, emoji, me.auth_id); load() } catch (e) { console.error(e) }
+  // ---- Edit own text messages ----
+  const saveEdit = async () => {
+    const body = editing.text.trim()
+    if (!body || body === messages.find((m) => m.id === editing.id)?.body) {
+      setEditing(null); return
+    }
+    try {
+      await updateMessageText(editing.id, body)
+      setEditing(null)
+      load()
+    } catch (e) { console.error(e); alert('Edit failed: ' + (e.message || e)) }
   }
 
   const expireNow = async (msg) => {
@@ -251,6 +314,13 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
   }
 
   const visible = useMemo(() => messages.filter((m) => !isExpired(m)), [messages])
+  // reaction bar order: last-used first, then the rest
+  const reactionOptions = useMemo(() => {
+    const rest = REACTION_EMOJI.filter((e) => e !== lastReaction)
+    return [lastReaction, ...rest]
+  }, [lastReaction, reactBar])
+
+  const fmtTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
   return (
     <div className="chat-panel">
@@ -259,6 +329,8 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
         {visible.map((m) => {
           const mine = m.sender_id === me.id
           const expired = isExpired(m)
+          const sticker = m.kind === 'text' && isOnlyEmoji(m.body || '')
+          const isEditing = editing?.id === m.id
           return (
             <div
               key={m.id}
@@ -267,21 +339,40 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
               onTouchStart={() => onMsgHold(m)}
               onTouchEnd={onMsgRelease}
               onTouchMove={onMsgRelease}
+              onTouchCancel={onMsgRelease}
               onMouseDown={() => onMsgHold(m)}
               onMouseUp={onMsgRelease}
               onMouseLeave={onMsgRelease}
             >
               {!mine && <span className="msg-sender">{partner?.name || 'Partner'}</span>}
-              <div className={`bubble ${m.kind !== 'text' ? 'media-bubble' : ''} ${expired ? 'expired' : ''}`}>
+              <div
+                className={`bubble ${m.kind !== 'text' ? 'media-bubble' : ''} ${expired ? 'expired' : ''} ${sticker ? 'sticker' : ''}`}
+                onDoubleClick={() => !expired && quickHeart(m)}
+              >
                 {expired ? (
                   <span className="expired-tag">⏳ expired</span>
+                ) : isEditing ? (
+                  <div className="edit-box">
+                    <textarea
+                      value={editing.text}
+                      onChange={(e) => setEditing({ id: editing.id, text: e.target.value })}
+                      rows={Math.min(4, editing.text.split('\n').length + 1)}
+                      autoFocus
+                    />
+                    <div className="edit-actions">
+                      <button className="edit-ok" onClick={saveEdit}>✓</button>
+                      <button className="edit-x" onClick={() => setEditing(null)}>✕</button>
+                    </div>
+                  </div>
                 ) : m.kind === 'text' ? (
                   <span className="msg-text">{m.body}</span>
                 ) : (
-                  <MediaMessage msg={m} me={me} partnerName={partner?.name} onExpire={expireNow} />
+                  <MediaMessage msg={m} me={me} onExpire={expireNow} />
                 )}
                 {m.body && m.kind !== 'text' && <span className="msg-caption">{m.body}</span>}
-                <span className="msg-time">{timeOf(m.created_at)}</span>
+                <span className="msg-time">
+                  {timeOf(m.created_at)}{m.edited ? ' · edited' : ''}
+                </span>
                 {Object.keys(m.reactions || {}).length > 0 && (
                   <div className="reactions">
                     {Object.entries(m.reactions).map(([e, ids]) => (
@@ -298,9 +389,18 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
               </div>
               {reactBar === m.id && (
                 <div className="react-bar" onClick={(e) => e.stopPropagation()}>
-                  {REACTION_EMOJI.map((e) => (
-                    <button key={e} onClick={() => react(m.id, e)}>{e}</button>
-                  ))}
+                  <div className="react-scroll">
+                    {reactionOptions.map((e, i) => (
+                      <button
+                        key={e}
+                        className={i === 0 ? 'recent' : ''}
+                        onClick={() => react(m.id, e)}
+                      >{e}</button>
+                    ))}
+                  </div>
+                  {mine && m.kind === 'text' && !expired && (
+                    <button className="react-edit" onClick={() => { setReactBar(null); setEditing({ id: m.id, text: m.body }) }}>✏️</button>
+                  )}
                 </div>
               )}
             </div>
@@ -317,10 +417,19 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
         </div>
       )}
 
-      {recording && (
+      {recState === 'preview' && (
+        <div className="rec-bar preview">
+          <span>🎤 Preview:</span>
+          <audio controls src={previewUrl} style={{ height: 32, flex: 1 }} />
+          <button className="rec-cancel" onClick={discardVoice}>🗑</button>
+          <button className="rec-send" onClick={sendVoice}>Send</button>
+        </div>
+      )}
+      {(recState === 'recording' || recState === 'paused') && (
         <div className="rec-bar">
-          <span className="rec-dot" /> Recording… {recSeconds}s
-          <button className="rec-cancel" onClick={stopRecording}>Send</button>
+          <span className="rec-dot" /> {recState === 'paused' ? 'Paused' : 'Recording'} {fmtTime(recSeconds)}
+          <button className="rec-cancel" onClick={togglePause}>{recState === 'paused' ? '▶ Resume' : '⏸ Pause'}</button>
+          <button className="rec-send" onClick={stopToPreview}>Done</button>
         </div>
       )}
 
@@ -346,10 +455,9 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
           <button className="send-btn" onClick={sendText}>➤</button>
         ) : (
           <button
-            className={`icon-btn mic ${recording ? 'recording' : ''}`}
-            onPointerDown={startRecording}
-            onPointerUp={stopRecording}
-            onPointerLeave={stopRecording}
+            className={`icon-btn mic ${recState === 'recording' ? 'recording' : ''} ${recState === 'paused' ? 'paused' : ''}`}
+            onClick={startRecording}
+            disabled={recState !== 'idle'}
           >🎤</button>
         )}
       </div>
@@ -377,7 +485,6 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
   )
 }
 
-// compress images to max 1600px jpeg-ish
 async function compressImage(file) {
   try {
     const bmp = await createImageBitmap(file)

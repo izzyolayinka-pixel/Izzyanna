@@ -24,6 +24,14 @@ export async function sendMessage({ roomId, senderId, kind = 'text', body = null
   return data
 }
 
+export async function updateMessageText(id, body) {
+  const { error } = await supabase
+    .from('messages')
+    .update({ body, edited: true })
+    .eq('id', id)
+  if (error) throw error
+}
+
 export async function deleteMessage(id) {
   const { error } = await supabase.from('messages').delete().eq('id', id)
   if (error) throw error

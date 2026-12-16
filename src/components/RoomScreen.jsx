@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { sendPulse } from '../lib/db'
 import ChatPanel from './ChatPanel'
 
@@ -44,12 +44,12 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
 
   const partner = members.find((m) => m.auth_id !== me.auth_id)
 
-  const onIncomingMessage = () => {
+  const onIncomingMessage = useCallback(() => {
     if (document.visibilityState === 'hidden' || wasHidden.current) {
       navigator.vibrate?.(60)
       setUnread((u) => u + 1)
     }
-  }
+  }, [])
 
   return (
     <div className="screen room">
