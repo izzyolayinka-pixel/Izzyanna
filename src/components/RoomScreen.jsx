@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { sendPulse } from '../lib/db'
+import ChatPanel from './ChatPanel'
 
 function isOnline(lastSeen) {
   if (!lastSeen) return false
@@ -9,7 +10,10 @@ function isOnline(lastSeen) {
 export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave }) {
   const [pulsing, setPulsing] = useState(false)
   const [glow, setGlow] = useState(false)
+  const [tab, setTab] = useState('room') // 'room' | 'chat'
+  const [unread, setUnread] = useState(0)
   const glowTimer = useRef(null)
+  const wasHidden = useRef(false)
 
   // Incoming pulse from partner: vibrate + soft glow
   useEffect(() => {
@@ -20,6 +24,13 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
     glowTimer.current = setTimeout(() => setGlow(false), 2500)
     return () => clearTimeout(glowTimer.current)
   }, [incomingPulse])
+
+  // Track visibility so we can nudge on incoming messages while app is hidden
+  useEffect(() => {
+    const onVis = () => { wasHidden.current = document.visibilityState === 'hidden'; if (document.visibilityState === 'visible') setUnread(0) }
+    document.addEventListener('visibilitychange', onVis)
+    return () => document.removeEventListener('visibilitychange', onVis)
+  }, [])
 
   const pulse = async () => {
     setPulsing(true)
@@ -33,6 +44,13 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
 
   const partner = members.find((m) => m.auth_id !== me.auth_id)
 
+  const onIncomingMessage = () => {
+    if (document.visibilityState === 'hidden' || wasHidden.current) {
+      navigator.vibrate?.(60)
+      setUnread((u) => u + 1)
+    }
+  }
+
   return (
     <div className="screen room">
       <header className="room-header">
@@ -43,39 +61,59 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
         </div>
       </header>
 
-      <div className="member-cards">
-        <div className="member-card self">
-          <div className={`avatar ${isOnline(me.last_seen) ? 'online' : 'offline'}`}>
-            {me.name?.[0]?.toUpperCase() || '?'}
+      {tab === 'room' ? (
+        <>
+          <div className="member-cards">
+            <div className="member-card self">
+              <div className={`avatar ${isOnline(me.last_seen) ? 'online' : 'offline'}`}>
+                {me.name?.[0]?.toUpperCase() || '?'}
+              </div>
+              <div className="member-info">
+                <span className="member-name">{me.name} (you)</span>
+                <span className="member-status">{isOnline(me.last_seen) ? 'Online' : 'Away'}</span>
+              </div>
+            </div>
+            <div className="member-card">
+              <div className={`avatar ${partner && isOnline(partner.last_seen) ? 'online' : 'offline'}`}>
+                {partner ? partner.name[0].toUpperCase() : '·'}
+              </div>
+              <div className="member-info">
+                <span className="member-name">{partner ? partner.name : 'Waiting for partner…'}</span>
+                <span className="member-status">
+                  {partner ? (isOnline(partner.last_seen) ? 'Online' : 'Away') : 'Share your room PIN'}
+                </span>
+              </div>
+            </div>
           </div>
-          <div className="member-info">
-            <span className="member-name">{me.name} (you)</span>
-            <span className="member-status">{isOnline(me.last_seen) ? 'Online' : 'Away'}</span>
-          </div>
-        </div>
-        <div className="member-card">
-          <div className={`avatar ${partner && isOnline(partner.last_seen) ? 'online' : 'offline'}`}>
-            {partner ? partner.name[0].toUpperCase() : '·'}
-          </div>
-          <div className="member-info">
-            <span className="member-name">{partner ? partner.name : 'Waiting for partner…'}</span>
-            <span className="member-status">
-              {partner ? (isOnline(partner.last_seen) ? 'Online' : 'Away') : 'Share your room PIN'}
-            </span>
-          </div>
-        </div>
-      </div>
 
-      {!partner && (
-        <p className="hint center-hint">
-          Your partner joins by opening this app and tapping <strong>Join Room</strong> with the PIN you created.
-        </p>
+          {!partner && (
+            <p className="hint center-hint">
+              Your partner joins by opening this app and tapping <strong>Join Room</strong> with the PIN you created.
+            </p>
+          )}
+
+          <button className={`pulse-btn ${pulsing ? 'sent' : ''}`} onClick={pulse}>
+            Send a Pulse
+          </button>
+          <p className="hint">Tapping pulses your partner's phone — a little "thinking of you".</p>
+        </>
+      ) : (
+        <ChatPanel
+          roomId={roomId}
+          me={me}
+          partner={partner}
+          onIncomingMessage={onIncomingMessage}
+        />
       )}
 
-      <button className={`pulse-btn ${pulsing ? 'sent' : ''}`} onClick={pulse}>
-        Send a Pulse
-      </button>
-      <p className="hint">Tapping pulses your partner's phone — a little "thinking of you".</p>
+      <nav className="tab-bar">
+        <button className={tab === 'room' ? 'tab active' : 'tab'} onClick={() => setTab('room')}>
+          💞 Us
+        </button>
+        <button className={tab === 'chat' ? 'tab active' : 'tab'} onClick={() => { setTab('chat'); setUnread(0) }}>
+          💬 Chat {unread > 0 && <span className="badge">{unread}</span>}
+        </button>
+      </nav>
 
       {glow && <div className="pulse-glow" />}
     </div>
