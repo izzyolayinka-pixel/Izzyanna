@@ -158,7 +158,7 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
     try {
       await sendMessage({ roomId, senderId: me.id, kind: 'text', body })
       load()
-    } catch (e) { console.error(e); setText(body) }
+    } catch (e) { console.error(e); alert('Send failed: ' + (e.message || e)); setText(body) }
   }
 
   const onTyping = () => {
@@ -196,7 +196,7 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
       })
       setPendingImage(null)
       load()
-    } catch (err) { console.error(err); alert('Could not send photo') }
+    } catch (err) { console.error(err); alert('Could not send photo: ' + (err.message || err)) }
   }
 
   // ---- Voice ----

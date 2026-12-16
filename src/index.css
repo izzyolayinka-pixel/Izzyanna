@@ -14,6 +14,7 @@
 
 html, body, #root {
   height: 100%;
+  overflow-x: hidden;
   background: radial-gradient(120% 100% at 50% 0%, #241a3d 0%, var(--bg) 60%);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -227,9 +228,10 @@ html, body, #root {
   padding: 1px 6px;
 }
 
-.chat-panel { flex: 1; display: flex; flex-direction: column; min-height: 0; margin-top: 10px; }
+.chat-panel { flex: 1; display: flex; flex-direction: column; min-height: 0; min-width: 0; margin-top: 10px; }
 .chat-list {
   flex: 1;
+  min-width: 0;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -239,7 +241,7 @@ html, body, #root {
 }
 .chat-empty { color: var(--muted); text-align: center; margin-top: 30%; font-size: 0.9rem; }
 
-.msg-row { display: flex; flex-direction: column; max-width: 82%; }
+.msg-row { display: flex; flex-direction: column; max-width: 82%; min-width: 0; }
 .msg-row.mine { align-self: flex-end; align-items: flex-end; }
 .msg-row.theirs { align-self: flex-start; align-items: flex-start; }
 .msg-sender { font-size: 0.7rem; color: var(--accent-2); margin: 0 6px 2px; }
@@ -309,11 +311,13 @@ html, body, #root {
 .typing-line { color: var(--muted); font-size: 0.78rem; font-style: italic; padding: 4px 8px; }
 
 .emoji-row {
-  display: flex; gap: 2px; overflow-x: auto;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
   padding: 8px 4px;
   border-top: 1px solid rgba(255,255,255,0.07);
 }
-.emoji-row button { background: none; border: none; font-size: 1.3rem; padding: 4px 6px; cursor: pointer; }
+.emoji-row button { background: none; border: none; font-size: 1.45rem; padding: 6px 2px; cursor: pointer; text-align: center; }
 .emoji-row button:active { transform: scale(1.25); }
 
 .rec-bar {
@@ -338,6 +342,7 @@ html, body, #root {
 .icon-btn.mic.recording { color: #ff5f6d; animation: pulse 1s infinite; }
 .chat-text {
   flex: 1;
+  min-width: 0;
   padding: 11px 14px;
   border-radius: 22px;
   border: 1px solid rgba(255,255,255,0.12);
