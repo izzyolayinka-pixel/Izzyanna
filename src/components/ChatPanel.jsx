@@ -1,13 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   fetchMessages, sendMessage, deleteMessage, updateMessageText, markViewed, setExpiresAt,
-  toggleReaction, setPinned, uploadMedia, getMediaUrl, deleteMedia,
+  toggleReaction, setPinned, uploadMedia, getMediaUrl, deleteMedia, clearMediaPath,
   subscribeMessages, typingChannel,
 } from '../lib/chat'
 
-const QUICK_EMOJI = ['❤️', '😘', '🔥', '😂', '🥵', '😍', '😏', '🥺', '😈', '💋', '🤭', '😳', '💕', '😮‍💨', '🫦', '✨']
+// Full emoji keyboard: entire heart family + favorites
+const QUICK_EMOJI = [
+  '❤️', '🧡', '💛', '💚', '💙', '💜', '🖤', '🤍',
+  '💗', '💖', '💘', '💝', '💕', '💞', '💓', '❤️‍🔥',
+  '🔥', '😍', '🥵', '😏', '🥺', '😈', '💋', '😘',
+  '🤤', '😳', '🫦', '🥰', '😻', '💯', '✨', '🫶',
+]
 
-// WhatsApp-style quick reactions + full picker behind the + button
 const QUICK_REACT = ['❤️', '💖', '🥰', '😏', '🙈', '💘']
 const ALL_REACT = ['❤️', '🧡', '💛', '💚', '💙', '💜', '🖤', '🤍', '🤎',
   '💗', '💖', '💘', '💝', '💕', '💞', '💓', '❤️‍🔥', '💔',
@@ -15,6 +20,7 @@ const ALL_REACT = ['❤️', '🧡', '💛', '💚', '💙', '💜', '🖤', '�
 
 const EMOJI_ONLY_RE = /^[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D\s]+$/u
 const HIDDEN_KEY = 'iz_hidden_msgs'
+const MEDIA_TTL_MS = 24 * 60 * 60 * 1000 // all media auto-deletes after 24h
 
 function isOnlyEmoji(text) {
   const t = text.trim()
@@ -31,11 +37,21 @@ function isExpired(msg) {
 
 function previewOf(m) {
   if (m.kind === 'image') return '📷 Photo'
+  if (m.kind === 'video') return '🎬 Video'
   if (m.kind === 'voice') return '🎤 Voice note'
+  if (m.kind === 'file') return `📄 ${m.body || 'File'}`
   return m.body || ''
 }
 
-// ---- Single media message (image or voice) ----
+function fmtLeft(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000))
+  if (s < 60) return `${s}s`
+  const m = Math.floor(s / 60)
+  if (m < 60) return `${m}m`
+  return `${Math.floor(m / 60)}h`
+}
+
+// ---- Single media message (image / video / voice / file) ----
 function MediaMessage({ msg, me, onExpire }) {
   const [url, setUrl] = useState(null)
   const [revealed, setRevealed] = useState(false)
@@ -43,9 +59,12 @@ function MediaMessage({ msg, me, onExpire }) {
   const [err, setErr] = useState(false)
 
   const needsBlur = msg.blur && !revealed && msg.sender_id !== me.id
-  const counting = !!msg.expires_at && !isExpired(msg)
+  // countdown only worth showing in the last 2 minutes (covers burn-after-view)
+  const counting = !!msg.expires_at && !isExpired(msg) &&
+    new Date(msg.expires_at).getTime() - Date.now() < 120_000
 
   useEffect(() => {
+    if (!msg.media_path) return
     let dead = false
     getMediaUrl(msg.media_path)
       .then((u) => !dead && setUrl(u))
@@ -54,14 +73,14 @@ function MediaMessage({ msg, me, onExpire }) {
   }, [msg.media_path])
 
   useEffect(() => {
-    if (!counting) return
+    if (!msg.expires_at) return
     const t = setInterval(() => {
-      const s = Math.max(0, Math.ceil((new Date(msg.expires_at) - Date.now()) / 1000))
-      setLeft(s)
-      if (s === 0) onExpire(msg)
-    }, 500)
+      const remain = new Date(msg.expires_at).getTime() - Date.now()
+      if (remain <= 0) { onExpire(msg); return }
+      if (remain < 120_000) setLeft(fmtLeft(remain))
+    }, 1000)
     return () => clearInterval(t)
-  }, [counting, msg, onExpire])
+  }, [msg.expires_at, msg, onExpire])
 
   const reveal = async () => {
     if (!needsBlur) return
@@ -72,6 +91,10 @@ function MediaMessage({ msg, me, onExpire }) {
     }
   }
 
+  // media was auto-deleted after 24h — keep a graceful placeholder
+  if (!msg.media_path) {
+    return <div className="media-expired">⏳ {previewOf(msg)} — expired</div>
+  }
   if (err) return <div className="media-msg error-mini">Media unavailable</div>
   if (!url) return <div className="media-msg loading-mini">…</div>
 
@@ -80,8 +103,35 @@ function MediaMessage({ msg, me, onExpire }) {
       <div className="voice-msg" onClick={reveal}>
         {needsBlur && <span className="blur-tag">🔒 tap to reveal</span>}
         <audio controls src={url} style={{ width: '100%', height: 36 }} />
-        {counting && <span className="timer-tag">⏳ {left}s</span>}
+        {counting && <span className="timer-tag">⏳ {left}</span>}
       </div>
+    )
+  }
+
+  if (msg.kind === 'video') {
+    return (
+      <div className={`media-msg ${needsBlur ? 'blurred' : ''}`} onClick={reveal}>
+        <video src={url} controls playsInline style={{ width: '100%', maxWidth: 260, borderRadius: 12 }} />
+        {needsBlur && <div className="blur-overlay"><span>🔒 tap to reveal</span></div>}
+        {counting && <span className="timer-tag">⏳ {left}</span>}
+      </div>
+    )
+  }
+
+  if (msg.kind === 'file') {
+    return (
+      <a
+        className="file-msg"
+        href={url}
+        target="_blank"
+        rel="noreferrer"
+        onClick={reveal}
+        style={{ textDecoration: 'none' }}
+      >
+        <span className="file-icon">📄</span>
+        <span className="file-name">{msg.body || 'File'}</span>
+        {counting && <span className="timer-tag">⏳ {left}</span>}
+      </a>
     )
   }
 
@@ -89,7 +139,7 @@ function MediaMessage({ msg, me, onExpire }) {
     <div className={`media-msg ${needsBlur ? 'blurred' : ''}`} onClick={reveal}>
       <img src={url} alt="" className={needsBlur ? 'blur-img' : ''} />
       {needsBlur && <div className="blur-overlay"><span>🔒 tap to reveal</span></div>}
-      {counting && <span className="timer-tag">⏳ {left}s</span>}
+      {counting && <span className="timer-tag">⏳ {left}</span>}
     </div>
   )
 }
@@ -100,20 +150,21 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
   const [text, setText] = useState('')
   const [showEmoji, setShowEmoji] = useState(false)
   const [partnerTyping, setPartnerTyping] = useState(false)
-  const [menuMsg, setMenuMsg] = useState(null) // message id with action menu open
+  const [menuMsg, setMenuMsg] = useState(null)
   const [menuExpanded, setMenuExpanded] = useState(false)
   const [editing, setEditing] = useState(null)
   const [recState, setRecState] = useState('idle')
   const [recSeconds, setRecSeconds] = useState(0)
   const [previewUrl, setPreviewUrl] = useState(null)
-  const [pendingImage, setPendingImage] = useState(null)
-  const [imgOpts, setImgOpts] = useState({ blur: false, expires: null })
+  const [pendingMedia, setPendingMedia] = useState(null) // {url, blob, name, kind}
+  const [imgOpts, setImgOpts] = useState({ blur: false, burn: false })
   const [hiddenIds, setHiddenIds] = useState(() => {
     try { return new Set(JSON.parse(localStorage.getItem(HIDDEN_KEY) || '[]')) } catch { return new Set() }
   })
 
   const listRef = useRef(null)
   const inputRef = useRef(null)
+  const camRef = useRef(null)
   const fileRef = useRef(null)
   const recorderRef = useRef(null)
   const recChunks = useRef([])
@@ -127,9 +178,7 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
   const loadedOnce = useRef(false)
   const didInitialScroll = useRef(false)
 
-  const persistHidden = (set) => {
-    localStorage.setItem(HIDDEN_KEY, JSON.stringify([...set]))
-  }
+  const persistHidden = (set) => localStorage.setItem(HIDDEN_KEY, JSON.stringify([...set]))
 
   const load = useCallback(async () => {
     try {
@@ -141,7 +190,6 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
       rows.forEach((r) => knownIds.current.add(r.id))
       loadedOnce.current = true
       setMessages(rows)
-      // scroll: always on first load, afterwards only if already near bottom
       requestAnimationFrame(() => {
         const el = listRef.current
         if (!el) return
@@ -168,26 +216,27 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
       }
     })
     typingChannelRef.current = ch
-    return () => { unsub(); ch.unsubscribe(); clearTimeout(ch._t) }
+    // safety-net poll: realtime can silently drop on mobile networks
+    const poll = setInterval(load, 30_000)
+    return () => { unsub(); ch.unsubscribe(); clearTimeout(ch._t); clearInterval(poll) }
   }, [roomId, load])
 
   // close menu on outside tap
   useEffect(() => {
     if (!menuMsg) return
     const close = () => { setMenuMsg(null); setMenuExpanded(false) }
-    // slight delay so the opening tap doesn't instantly close it
     const t = setTimeout(() => document.addEventListener('click', close), 50)
     return () => { clearTimeout(t); document.removeEventListener('click', close) }
   }, [menuMsg])
 
-  // expiry sweeper
+  // expiry sweeper: media auto-deletes after 24h (or burn timer) — message stays as placeholder
   useEffect(() => {
     const t = setInterval(async () => {
       for (const m of messages) {
         if (m.media_path && isExpired(m)) {
           await deleteMedia(m.media_path).catch(() => {})
-          await deleteMessage(m.id).catch(() => {})
-          setMessages((prev) => prev.filter((x) => x.id !== m.id))
+          await clearMediaPath(m.id).catch(() => {})
+          setMessages((prev) => prev.map((x) => x.id === m.id ? { ...x, media_path: null, expires_at: null } : x))
         }
       }
     }, 1000)
@@ -239,28 +288,51 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
 
   const insertEmoji = (e) => setText((t) => t + e)
 
-  // ---- Photo ----
-  const onPickImage = async (e) => {
+  // ---- Media (photo / video / file) ----
+  const kindOf = (file) =>
+    file.type.startsWith('image/') ? 'image'
+    : file.type.startsWith('video/') ? 'video'
+    : 'file'
+
+  const extOf = (file, kind) => {
+    if (kind === 'image') return 'jpg'
+    if (kind === 'video') return 'mp4'
+    const m = file.name.match(/\.([a-z0-9]+)$/i)
+    return m ? m[1].toLowerCase().slice(0, 5) : 'bin'
+  }
+
+  const onPickMedia = (e, forcedKind = null) => {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
-    setPendingImage({ url: URL.createObjectURL(file), blob: file, name: file.name })
-    setImgOpts({ blur: false, expires: null })
+    const kind = forcedKind || kindOf(file)
+    setPendingMedia({ url: URL.createObjectURL(file), blob: file, name: file.name || 'file', kind })
+    setImgOpts({ blur: kind === 'image', burn: false })
   }
 
-  const sendImage = async () => {
-    if (!pendingImage) return
+  const sendMedia = async () => {
+    if (!pendingMedia) return
+    const { blob: original, name, kind } = pendingMedia
     try {
-      const blob = await compressImage(pendingImage.blob)
-      const ext = blob.type.includes('png') ? 'png' : 'jpg'
-      const path = await uploadMedia(roomId, me.id, blob, ext)
+      let uploadBlob = original
+      if (kind === 'image') uploadBlob = await compressImage(original)
+      const ext = extOf(original, kind)
+      const path = await uploadMedia(roomId, me.id, uploadBlob, ext)
+      const expiresAt = kind === 'file' || kind === 'image' || kind === 'video'
+        ? new Date(Date.now() + MEDIA_TTL_MS).toISOString()
+        : null
       await sendMessage({
-        roomId, senderId: me.id, kind: 'image', mediaPath: path,
-        blur: imgOpts.blur, expiresSeconds: imgOpts.expires,
+        roomId, senderId: me.id, kind,
+        body: kind === 'file' ? name : null,
+        mediaPath: path,
+        blur: imgOpts.blur && kind === 'image',
+        expiresSeconds: imgOpts.burn && kind === 'image' ? 10 : null,
+        expiresAt,
       })
-      setPendingImage(null)
+      URL.revokeObjectURL(pendingMedia.url)
+      setPendingMedia(null)
       load()
-    } catch (err) { console.error(err); alert('Could not send photo: ' + (err.message || err)) }
+    } catch (err) { console.error(err); alert('Could not send: ' + (err.message || err)) }
   }
 
   // ---- Voice recording ----
@@ -371,9 +443,15 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
 
   const deleteForEveryone = async (m) => {
     setMenuMsg(null)
-    if (m.media_path) await deleteMedia(m.media_path).catch(() => {})
-    await deleteMessage(m.id).catch((e) => console.error(e))
-    setMessages((prev) => prev.filter((x) => x.id !== m.id))
+    try {
+      if (m.media_path) await deleteMedia(m.media_path)
+      await deleteMessage(m.id)
+      setMessages((prev) => prev.filter((x) => x.id !== m.id))
+      load()
+    } catch (e) {
+      console.error(e)
+      alert('Delete failed: ' + (e.message || e))
+    }
   }
 
   const saveEdit = async () => {
@@ -387,10 +465,11 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
     } catch (e) { console.error(e); alert('Edit failed: ' + (e.message || e)) }
   }
 
-  const expireNow = async (msg) => {
+  // burn timer reached: remove media but keep the message as an expired placeholder
+  const expireMedia = async (msg) => {
     if (msg.media_path) await deleteMedia(msg.media_path).catch(() => {})
-    await deleteMessage(msg.id).catch(() => {})
-    setMessages((prev) => prev.filter((x) => x.id !== msg.id))
+    await clearMediaPath(msg.id).catch(() => {})
+    setMessages((prev) => prev.map((x) => x.id === msg.id ? { ...x, media_path: null, expires_at: null } : x))
   }
 
   const visible = useMemo(
@@ -428,10 +507,7 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
           const isEditing = editing?.id === m.id
           const menuOpen = menuMsg === m.id
           return (
-            <div
-              key={m.id}
-              className={`msg-row ${mine ? 'mine' : 'theirs'}`}
-            >
+            <div key={m.id} className={`msg-row ${mine ? 'mine' : 'theirs'}`}>
               {!mine && <span className="msg-sender">{partner?.name || 'Partner'}</span>}
               <div
                 className={`bubble ${m.kind !== 'text' ? 'media-bubble' : ''} ${expired ? 'expired' : ''} ${sticker ? 'sticker' : ''}`}
@@ -464,9 +540,9 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
                 ) : m.kind === 'text' ? (
                   <span className="msg-text">{m.body}</span>
                 ) : (
-                  <MediaMessage msg={m} me={me} onExpire={expireNow} />
+                  <MediaMessage msg={m} me={me} onExpire={expireMedia} />
                 )}
-                {m.body && m.kind !== 'text' && <span className="msg-caption">{m.body}</span>}
+                {m.body && m.kind === 'file' && <span className="msg-caption">{m.body}</span>}
                 <span className="msg-time">
                   {timeOf(m.created_at)}{m.edited ? ' · edited' : ''}
                 </span>
@@ -546,14 +622,21 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
       )}
 
       <div className="chat-input">
-        <button className="icon-btn" onMouseDown={(e) => e.preventDefault()} onClick={() => fileRef.current?.click()}>📷</button>
+        <button className="icon-btn" onMouseDown={(e) => e.preventDefault()} onClick={() => camRef.current?.click()}>📷</button>
+        <input
+          ref={camRef}
+          type="file"
+          accept="image/*,video/*"
+          capture="environment"
+          hidden
+          onChange={onPickMedia}
+        />
+        <button className="icon-btn" onMouseDown={(e) => e.preventDefault()} onClick={() => fileRef.current?.click()}>📎</button>
         <input
           ref={fileRef}
           type="file"
-          accept="image/*"
-          capture="environment"
           hidden
-          onChange={onPickImage}
+          onChange={onPickMedia}
         />
         <button className={`icon-btn ${showEmoji ? 'active' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowEmoji((s) => !s)}>😊</button>
         <input
@@ -575,21 +658,37 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
         )}
       </div>
 
-      {pendingImage && (
-        <div className="img-preview-overlay" onClick={() => setPendingImage(null)}>
+      {pendingMedia && (
+        <div className="img-preview-overlay" onClick={() => { URL.revokeObjectURL(pendingMedia.url); setPendingMedia(null) }}>
           <div className="img-preview-card" onClick={(e) => e.stopPropagation()}>
-            <img src={pendingImage.url} alt="preview" />
-            <div className="img-opts">
-              <button className={imgOpts.blur ? 'opt on' : 'opt'} onClick={() => setImgOpts((o) => ({ ...o, blur: !o.blur }))}>
-                🔒 Blur until tapped
-              </button>
-              <button className={imgOpts.expires ? 'opt on' : 'opt'} onClick={() => setImgOpts((o) => ({ ...o, expires: o.expires ? null : 10 }))}>
-                ⏳ Burn after 10s view
-              </button>
-            </div>
+            {pendingMedia.kind === 'image' ? (
+              <img src={pendingMedia.url} alt="preview" />
+            ) : pendingMedia.kind === 'video' ? (
+              <video src={pendingMedia.url} controls playsInline style={{ width: '100%', borderRadius: 12 }} />
+            ) : (
+              <div className="file-preview">
+                <span className="file-icon big">📄</span>
+                <span className="file-name">{pendingMedia.name}</span>
+              </div>
+            )}
+            <p className="hint center-hint" style={{ marginTop: 0 }}>
+              {pendingMedia.kind === 'file' ? 'Files auto-delete after 24 hours' :
+               pendingMedia.kind === 'video' ? 'Videos auto-delete after 24 hours' :
+               'Photos auto-delete after 24 hours'}
+            </p>
+            {pendingMedia.kind === 'image' && (
+              <div className="img-opts">
+                <button className={imgOpts.blur ? 'opt on' : 'opt'} onClick={() => setImgOpts((o) => ({ ...o, blur: !o.blur }))}>
+                  🔒 Blur until tapped
+                </button>
+                <button className={imgOpts.burn ? 'opt on' : 'opt'} onClick={() => setImgOpts((o) => ({ ...o, burn: !o.burn }))}>
+                  ⏳ Burn 10s after view
+                </button>
+              </div>
+            )}
             <div className="img-preview-actions">
-              <button className="btn ghost" onClick={() => setPendingImage(null)}>Cancel</button>
-              <button className="btn primary" onClick={sendImage}>Send</button>
+              <button className="btn ghost" onClick={() => { URL.revokeObjectURL(pendingMedia.url); setPendingMedia(null) }}>Cancel</button>
+              <button className="btn primary" onClick={sendMedia}>Send</button>
             </div>
           </div>
         </div>

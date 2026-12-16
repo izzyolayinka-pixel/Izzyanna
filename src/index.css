@@ -537,3 +537,22 @@ html, body, #root {
 }
 .tab-pane.active { visibility: visible; pointer-events: auto; }
 .tab-pane .chat-panel { flex: 1; }
+
+/* ===== Media: video, file, expired ===== */
+.file-msg {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 12px;
+  padding: 10px 14px;
+  min-width: 170px;
+  color: var(--text);
+  position: relative;
+}
+.file-icon { font-size: 1.3rem; }
+.file-icon.big { font-size: 2.6rem; }
+.file-name { font-size: 0.85rem; word-break: break-all; flex: 1; }
+.file-preview { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px; }
+.media-expired {
+  color: var(--muted); font-size: 0.8rem; font-style: italic;
+  padding: 8px 12px;
+}
