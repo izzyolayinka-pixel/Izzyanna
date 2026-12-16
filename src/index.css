@@ -506,3 +506,21 @@ html, body, #root {
 .pin-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
 .pin-x { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.8rem; padding: 2px 4px; }
 .pin-dot { position: absolute; top: 4px; right: 6px; font-size: 0.7rem; }
+
+/* ===== Scroll behavior ===== */
+.tab-pane { flex: 1; min-height: 0; min-width: 0; flex-direction: column; }
+.scroll-down-btn {
+  position: absolute;
+  right: 18px;
+  bottom: 76px;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: var(--card);
+  color: var(--text);
+  font-size: 1.1rem;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+  z-index: 20;
+}
+.chat-panel { position: relative; }

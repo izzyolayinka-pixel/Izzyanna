@@ -120,8 +120,11 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
   const typingChannelRef = useRef(null)
   const typingSentAt = useRef(0)
   const pressTimer = useRef(null)
+  const stickToBottom = useRef(true)
+  const [showScrollDown, setShowScrollDown] = useState(false)
   const knownIds = useRef(new Set())
   const loadedOnce = useRef(false)
+  const didInitialScroll = useRef(false)
 
   const persistHidden = (set) => {
     localStorage.setItem(HIDDEN_KEY, JSON.stringify([...set]))
@@ -137,6 +140,16 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
       rows.forEach((r) => knownIds.current.add(r.id))
       loadedOnce.current = true
       setMessages(rows)
+      // scroll: always on first load, afterwards only if already near bottom
+      requestAnimationFrame(() => {
+        const el = listRef.current
+        if (!el) return
+        if (!didInitialScroll.current || stickToBottom.current) {
+          el.scrollTop = el.scrollHeight
+          didInitialScroll.current = true
+        }
+        setShowScrollDown(el.scrollHeight - el.scrollTop - el.clientHeight > 120)
+      })
     } catch (e) { console.error(e) }
   }, [roomId, me.id, onIncomingMessage])
 
@@ -180,9 +193,21 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
     return () => clearInterval(t)
   }, [messages])
 
-  useEffect(() => {
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })
-  }, [messages.length, partnerTyping, editing])
+  const onListScroll = () => {
+    const el = listRef.current
+    if (!el) return
+    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 120
+    stickToBottom.current = nearBottom
+    setShowScrollDown(!nearBottom)
+  }
+
+  const scrollToBottom = () => {
+    const el = listRef.current
+    if (!el) return
+    stickToBottom.current = true
+    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
+    setShowScrollDown(false)
+  }
 
   const sendText = async () => {
     const body = text.trim()
@@ -385,7 +410,7 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
         </div>
       )}
 
-      <div className="chat-list" ref={listRef}>
+      <div className="chat-list" ref={listRef} onScroll={onListScroll}>
         {visible.length === 0 && <p className="chat-empty">No messages yet — say something sweet 💌</p>}
         {visible.map((m) => {
           const mine = m.sender_id === me.id
@@ -482,6 +507,10 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
         })}
         {partnerTyping && <div className="typing-line">{partner?.name || 'Partner'} is typing…</div>}
       </div>
+
+      {showScrollDown && (
+        <button className="scroll-down-btn" onClick={scrollToBottom}>↓</button>
+      )}
 
       {showEmoji && (
         <div className="emoji-row">

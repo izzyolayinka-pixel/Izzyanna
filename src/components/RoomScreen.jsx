@@ -61,50 +61,51 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
         </div>
       </header>
 
-      {tab === 'room' ? (
-        <>
-          <div className="member-cards">
-            <div className="member-card self">
-              <div className={`avatar ${isOnline(me.last_seen) ? 'online' : 'offline'}`}>
-                {me.name?.[0]?.toUpperCase() || '?'}
-              </div>
-              <div className="member-info">
-                <span className="member-name">{me.name} (you)</span>
-                <span className="member-status">{isOnline(me.last_seen) ? 'Online' : 'Away'}</span>
-              </div>
+      <div className="tab-pane" style={{ display: tab === 'room' ? 'flex' : 'none' }}>
+        <div className="member-cards">
+          <div className="member-card self">
+            <div className={`avatar ${isOnline(me.last_seen) ? 'online' : 'offline'}`}>
+              {me.name?.[0]?.toUpperCase() || '?'}
             </div>
-            <div className="member-card">
-              <div className={`avatar ${partner && isOnline(partner.last_seen) ? 'online' : 'offline'}`}>
-                {partner ? partner.name[0].toUpperCase() : '·'}
-              </div>
-              <div className="member-info">
-                <span className="member-name">{partner ? partner.name : 'Waiting for partner…'}</span>
-                <span className="member-status">
-                  {partner ? (isOnline(partner.last_seen) ? 'Online' : 'Away') : 'Share your room PIN'}
-                </span>
-              </div>
+            <div className="member-info">
+              <span className="member-name">{me.name} (you)</span>
+              <span className="member-status">{isOnline(me.last_seen) ? 'Online' : 'Away'}</span>
             </div>
           </div>
+          <div className="member-card">
+            <div className={`avatar ${partner && isOnline(partner.last_seen) ? 'online' : 'offline'}`}>
+              {partner ? partner.name[0].toUpperCase() : '·'}
+            </div>
+            <div className="member-info">
+              <span className="member-name">{partner ? partner.name : 'Waiting for partner…'}</span>
+              <span className="member-status">
+                {partner ? (isOnline(partner.last_seen) ? 'Online' : 'Away') : 'Share your room PIN'}
+              </span>
+            </div>
+          </div>
+        </div>
 
-          {!partner && (
-            <p className="hint center-hint">
-              Your partner joins by opening this app and tapping <strong>Join Room</strong> with the PIN you created.
-            </p>
-          )}
+        {!partner && (
+          <p className="hint center-hint">
+            Your partner joins by opening this app and tapping <strong>Join Room</strong> with the PIN you created.
+          </p>
+        )}
 
-          <button className={`pulse-btn ${pulsing ? 'sent' : ''}`} onClick={pulse}>
-            Send a Pulse
-          </button>
-          <p className="hint">Tapping pulses your partner's phone — a little "thinking of you".</p>
-        </>
-      ) : (
+        <button className={`pulse-btn ${pulsing ? 'sent' : ''}`} onClick={pulse}>
+          Send a Pulse
+        </button>
+        <p className="hint">Tapping pulses your partner's phone — a little "thinking of you".</p>
+      </div>
+
+      {/* Chat stays mounted (hidden) so scroll position & state survive tab switches */}
+      <div className="tab-pane" style={{ display: tab === 'chat' ? 'flex' : 'none' }}>
         <ChatPanel
           roomId={roomId}
           me={me}
           partner={partner}
           onIncomingMessage={onIncomingMessage}
         />
-      )}
+      </div>
 
       <nav className="tab-bar">
         <button className={tab === 'room' ? 'tab active' : 'tab'} onClick={() => setTab('room')}>
