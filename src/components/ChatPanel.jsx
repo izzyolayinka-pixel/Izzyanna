@@ -621,31 +621,24 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
       )}
 
       <div className="chat-input">
-        <button className="icon-btn" onMouseDown={(e) => e.preventDefault()} onClick={() => camRef.current?.click()}>📷</button>
-        <input
-          ref={camRef}
-          type="file"
-          accept="image/*,video/*"
-          capture="environment"
-          hidden
-          onChange={onPickMedia}
-        />
         <button className="icon-btn" onMouseDown={(e) => e.preventDefault()} onClick={() => fileRef.current?.click()}>📎</button>
         <input
           ref={fileRef}
           type="file"
+          accept="*/*"
           hidden
           onChange={onPickMedia}
         />
-        <button className={`icon-btn ${showEmoji ? 'active' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowEmoji((s) => !s)}>😊</button>
         <input
           ref={inputRef}
           className="chat-text"
-          placeholder="Message…"
+          placeholder="Say something…"
+          enterKeyHint="send"
           value={text}
           onChange={(e) => { setText(e.target.value); onTyping() }}
           onKeyDown={(e) => e.key === 'Enter' && sendText()}
         />
+        <button className={`icon-btn ${showEmoji ? 'active' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowEmoji((s) => !s)}>😊</button>
         {text.trim() ? (
           <button className="send-btn" onMouseDown={(e) => e.preventDefault()} onClick={sendText}>➤</button>
         ) : (
