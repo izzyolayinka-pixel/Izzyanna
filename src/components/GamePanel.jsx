@@ -109,6 +109,9 @@ export default function GamePanel({ roomId, me, partner }) {
   const fileRef = useRef(null)
 
   const { state, question, answers } = game
+  // Once a game is running, the mode comes from the DB — not local state —
+  // so both phones always show the same game.
+  const gmode = state?.mode || mode
   const phase = state?.phase || 'lobby'
   const myAnswer = answers.find((a) => a.member_id === me.id)
   const theirAnswer = answers.find((a) => a.member_id !== me.id)
@@ -137,10 +140,10 @@ export default function GamePanel({ roomId, me, partner }) {
   // Auto-reveal for mini-games once both players have answered.
   // Questions mode reveals manually — the asker controls the moment.
   useEffect(() => {
-    if (phase === 'answering' && mode !== 'questions' && state && answers.length >= 2) {
+    if (phase === 'answering' && gmode !== 'questions' && state && answers.length >= 2) {
       revealGame(roomId).catch((e) => console.error(e))
     }
-  }, [phase, mode, answers.length, state, roomId])
+  }, [phase, gmode, answers.length, state, roomId])
 
   // ---- Config ----
   const pickMode = (m) => {
@@ -292,7 +295,7 @@ export default function GamePanel({ roomId, me, partner }) {
 
   const handleReveal = async () => {
     // questions mode: only the partner's answer matters; mini-games need both
-    const pending = mode === 'questions' ? !theirAnswer : (!myAnswer || !theirAnswer)
+    const pending = gmode === 'questions' ? !theirAnswer : (!myAnswer || !theirAnswer)
     if (pending && !window.confirm('Reveal now? Not everyone has answered yet.')) return
     try { await revealGame(roomId); await load() } catch (e) { await load() }
   }
@@ -346,7 +349,7 @@ export default function GamePanel({ roomId, me, partner }) {
     )
   }
 
-  const dilemmaOpts = mode === 'dilemma' && question ? parseDilemma(question.prompt) : null
+  const dilemmaOpts = gmode === 'dilemma' && question ? parseDilemma(question.prompt) : null
 
   // ---- PICKING ----
   if (phase === 'picking') {
@@ -358,7 +361,7 @@ export default function GamePanel({ roomId, me, partner }) {
         </div>
 
         {isPicker ? (
-          mode === 'questions' ? (
+          gmode === 'questions' ? (
             <>
               <p className="hint center-hint">Pick a number — it holds your question 💫</p>
               <div className="number-grid">
@@ -395,7 +398,7 @@ export default function GamePanel({ roomId, me, partner }) {
   // ---- ANSWERING ----
   if (phase === 'answering') {
     // Questions mode: the picker ASKS, the partner ANSWERS. Solo = picker answers own question.
-    const askerView = mode === 'questions' && isPicker && partner
+    const askerView = gmode === 'questions' && isPicker && partner
 
     if (askerView) {
       return (
@@ -440,7 +443,7 @@ export default function GamePanel({ roomId, me, partner }) {
         <div className="game-status">
           <span className="round-tag">Round {state.round}</span>
           <span className="turn-tag">
-            {mode === 'questions' ? `Answer ${isPicker ? (me.name || 'your') : partnerName}'s question` : 'Answer secretly 🤫'}
+            {gmode === 'questions' ? `Answer ${isPicker ? (me.name || 'your') : partnerName}'s question` : 'Answer secretly 🤫'}
           </span>
         </div>
 
@@ -451,8 +454,8 @@ export default function GamePanel({ roomId, me, partner }) {
               <span className="q-badge sub">{question.subcategory?.replace(/_/g, ' ')}</span>
             </div>
             <p className="q-prompt">{question.prompt}</p>
-            {mode === 'questions' && <p className="q-hint">{ACTION_HINT[question.action_type] || ACTION_HINT.text}</p>}
-            {mode === 'dilemma' && dilemmaOpts && (
+            {gmode === 'questions' && <p className="q-hint">{ACTION_HINT[question.action_type] || ACTION_HINT.text}</p>}
+            {gmode === 'dilemma' && dilemmaOpts && (
               <div className="dilemma-opts">
                 <span className="dilemma-opt">A · {dilemmaOpts[0]}</span>
                 <span className="dilemma-opt">B · {dilemmaOpts[1]}</span>
@@ -462,7 +465,7 @@ export default function GamePanel({ roomId, me, partner }) {
         )}
 
         {/* secret answer status */}
-        {mode === 'questions' ? (
+        {gmode === 'questions' ? (
           <p className="hint center-hint">
             {myAnswer
               ? `✓ Locked in — waiting for ${isPicker ? 'yourself' : partnerName} to reveal…`
@@ -476,7 +479,7 @@ export default function GamePanel({ roomId, me, partner }) {
         )}
 
         {/* answer inputs per mode */}
-        {mode === 'questions' ? (
+        {gmode === 'questions' ? (
           <div className="answer-inputs">
             <div className="input-mode-row">
               {[['text', '💬'], ['voice', '🎤'], ['photo', '📷']].map(([k, icon]) => (
@@ -519,7 +522,7 @@ export default function GamePanel({ roomId, me, partner }) {
             )}
             <input ref={fileRef} type="file" accept="image/*" capture="environment" hidden onChange={onPickPhoto} />
           </div>
-        ) : mode === 'likelier' ? (
+        ) : gmode === 'likelier' ? (
           <div className="choice-row two">
             <button className={`choice-btn ${myAnswer?.kind === 'me' ? 'on' : ''}`} onClick={() => sendChoice('me')}>
               🙋 {me.name || 'Me'}
@@ -528,7 +531,7 @@ export default function GamePanel({ roomId, me, partner }) {
               💁 {partnerName}
             </button>
           </div>
-        ) : mode === 'confession' ? (
+        ) : gmode === 'confession' ? (
           <div className="confess-box">
             <div className="choice-row two">
               <button className={`choice-btn ${myAnswer?.kind === 'yes' ? 'on' : ''}`} onClick={() => sendNote('yes')}>🙋 I've done it</button>
@@ -544,7 +547,7 @@ export default function GamePanel({ roomId, me, partner }) {
               <button className="btn ghost" onClick={() => sendNote(myAnswer.kind)}>Update note</button>
             )}
           </div>
-        ) : mode === 'dilemma' && dilemmaOpts ? (
+        ) : gmode === 'dilemma' && dilemmaOpts ? (
           <div className="choice-col">
             <button className={`choice-btn wide ${myAnswer?.kind === 'a' ? 'on' : ''}`} onClick={() => sendChoice('a')}>
               A · {dilemmaOpts[0]}
@@ -555,12 +558,12 @@ export default function GamePanel({ roomId, me, partner }) {
           </div>
         ) : null}
 
-        {justAnswered && mode !== 'questions' && (
+        {justAnswered && gmode !== 'questions' && (
           <p className="answer-saved">✓ Answer locked in — waiting for {partnerName}…</p>
         )}
 
         <div className="game-actions">
-          {mode !== 'questions' && (
+          {gmode !== 'questions' && (
             <button className="btn primary" onClick={handleReveal}>👀 Reveal</button>
           )}
           {isPicker && (
@@ -575,7 +578,7 @@ export default function GamePanel({ roomId, me, partner }) {
   // ---- REVEALED ----
   // Questions mode: only the non-picker answered — show their single answer
   const answererMemberId = partner ? (isPicker ? partner.id : me.id) : me.id
-  const answererAnswer = mode === 'questions'
+  const answererAnswer = gmode === 'questions'
     ? answers.find((a) => a.member_id === answererMemberId) || null
     : null
   const answererName = partner ? (isPicker ? partnerName : (me.name || 'You')) : 'You'
@@ -590,13 +593,13 @@ export default function GamePanel({ roomId, me, partner }) {
       {question && (
         <div className="question-card revealed">
           <p className="q-prompt">{question.prompt}</p>
-          {mode === 'questions' && (
+          {gmode === 'questions' && (
             <p className="q-hint">Asked by {isPicker ? (me.name || 'you') : partnerName} → answered by {answererName}</p>
           )}
         </div>
       )}
 
-      {mode === 'questions' ? (
+      {gmode === 'questions' ? (
         <div className="answers-grid single">
           <AnswerView answer={answererAnswer} label={answererName} perspective="self" dilemmaOpts={dilemmaOpts} />
         </div>

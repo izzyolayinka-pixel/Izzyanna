@@ -51,7 +51,14 @@ export async function saveGameConfig(roomId, { mode, levels }) {
 }
 
 // ---- Start a new game: round 1, first picker = starter ----
+// Wipes old answers first — round numbers restart at 1, so leftover
+// answers from a previous session would resurrect as "old answers".
 export async function startGame(roomId, starterMemberId) {
+  const { error: delErr } = await supabase
+    .from('game_answers')
+    .delete()
+    .eq('room_id', roomId)
+  if (delErr) throw delErr
   const { data, error } = await supabase
     .from('game_state')
     .update({
