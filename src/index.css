@@ -904,3 +904,110 @@ html, body, #root {
   margin-top: 18px; font-size: 0.72rem; color: var(--muted);
   letter-spacing: 0.04em; opacity: 0.8;
 }
+
+/* ================= Light theme — full polish ================= */
+[data-theme="light"] {
+  --bg: #faf7ff;
+  --bg-soft: #f0eaf9;
+  --card: #ffffff;
+  --accent: #c2546a;
+  --accent-2: #7d5bb5;
+  --text: #2b2144;
+  --muted: #756a94;
+  --online: #2ea86a;
+  --offline: #b3a8cc;
+  --line: rgba(43, 33, 68, 0.14);
+  --line-soft: rgba(43, 33, 68, 0.08);
+  --tint: rgba(43, 33, 68, 0.05);
+}
+
+/* readable gradient background */
+html[data-theme="light"], body[data-theme="light"], #root[data-theme="light"] {
+  background: radial-gradient(120% 100% at 50% 0%, #efe6fb 0%, var(--bg) 60%);
+}
+[data-theme="light"] body { background: radial-gradient(120% 100% at 50% 0%, #efe6fb 0%, var(--bg) 60%); }
+
+/* borders: white-alpha → dark-alpha on every surface */
+[data-theme="light"] .btn,
+[data-theme="light"] .input,
+[data-theme="light"] .numpad-key,
+[data-theme="light"] .member-card,
+[data-theme="light"] .leave-btn,
+[data-theme="light"] .mode-card,
+[data-theme="light"] .level-chip,
+[data-theme="light"] .choice-btn,
+[data-theme="light"] .num-key,
+[data-theme="light"] .theme-btn,
+[data-theme="light"] .width-btn,
+[data-theme="light"] .qm-panel,
+[data-theme="light"] .vault-card,
+[data-theme="light"] .canvas-frame,
+[data-theme="light"] .chat-text,
+[data-theme="light"] .opt,
+[data-theme="light"] .tab.active,
+[data-theme="light"] .react-bar {
+  border-color: var(--line);
+}
+
+/* hairline separators */
+[data-theme="light"] .tab-bar,
+[data-theme="light"] .chat-input,
+[data-theme="light"] .emoji-row,
+[data-theme="light"] .msg-menu,
+[data-theme="light"] .edit-box {
+  border-color: var(--line-soft);
+}
+
+/* tinted backgrounds that were white-alpha */
+[data-theme="light"] .reaction { background: var(--tint); }
+[data-theme="light"] .reaction.mine { background: rgba(194, 84, 106, 0.18); }
+[data-theme="light"] .edit-box textarea { background: var(--tint); border-color: var(--line); }
+[data-theme="light"] .edit-ok { background: #3d9e6f; }
+[data-theme="light"] .edit-x { background: var(--tint); }
+[data-theme="light"] .answer-badge { background: var(--tint); }
+[data-theme="light"] .icon-btn.active { background: var(--card); box-shadow: 0 0 0 1px var(--line); }
+
+/* softer shadows */
+[data-theme="light"] .react-bar,
+[data-theme="light"] .msg-menu,
+[data-theme="light"] .mode-card,
+[data-theme="light"] .qm-panel,
+[data-theme="light"] .vault-card {
+  box-shadow: 0 4px 18px rgba(43, 33, 68, 0.10);
+}
+
+/* chat bubbles get definition on light bg */
+[data-theme="light"] .bubble {
+  border: 1px solid var(--line-soft);
+  box-shadow: 0 1px 3px rgba(43, 33, 68, 0.06);
+}
+[data-theme="light"] .msg-row.mine .bubble {
+  background: linear-gradient(135deg, #f3d9de, #e6d4f2);
+  border-color: rgba(194, 84, 106, 0.25);
+}
+
+/* colored buttons keep white text but get light-friendly borders */
+[data-theme="light"] .btn.primary,
+[data-theme="light"] .pulse-btn,
+[data-theme="light"] .send-btn,
+[data-theme="light"] .rec-cancel {
+  border-color: transparent;
+}
+[data-theme="light"] .choice-btn.on,
+[data-theme="light"] .level-chip.on,
+[data-theme="light"] .mode-card.on,
+[data-theme="light"] .theme-btn.on,
+[data-theme="light"] .width-btn.on,
+[data-theme="light"] .color-dot.on {
+  border-color: var(--accent);
+}
+[data-theme="light"] .choice-btn.on { background: rgba(194, 84, 106, 0.10); }
+[data-theme="light"] .tab.active { color: var(--accent); font-weight: 700; }
+
+/* dots */
+[data-theme="light"] .dot { border-color: var(--muted); }
+[data-theme="light"] .dot.filled { background: var(--accent); border-color: var(--accent); }
+
+/* overlays stay dark but soften */
+[data-theme="light"] .img-preview-overlay { background: rgba(30, 20, 50, 0.55); }
+[data-theme="light"] .blur-tag { background: rgba(30, 20, 50, 0.65); }
