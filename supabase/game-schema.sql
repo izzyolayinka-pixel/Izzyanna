@@ -1,6 +1,6 @@
 -- ============================================================
 -- Izzyanna — Game tables (Pick a Number + mini-games)
--- Run this ENTIRE file once in Supabase SQL Editor.
+-- Run this ENTIRE file in Supabase SQL Editor. Safe to re-run.
 -- Requires: rooms, members, questions, played_questions tables
 --           and the is_member(uuid) function from the main schema.
 -- ============================================================
@@ -21,6 +21,10 @@ create table if not exists game_state (
 );
 
 alter table game_state enable row level security;
+
+drop policy if exists "members read game" on game_state;
+drop policy if exists "members update game" on game_state;
+drop policy if exists "members insert game" on game_state;
 
 create policy "members read game" on game_state for select
   using (is_member(room_id));
@@ -46,6 +50,11 @@ create table if not exists game_answers (
 
 alter table game_answers enable row level security;
 
+drop policy if exists "members read answers" on game_answers;
+drop policy if exists "members insert answers" on game_answers;
+drop policy if exists "members update answers" on game_answers;
+drop policy if exists "members delete answers" on game_answers;
+
 create policy "members read answers" on game_answers for select
   using (is_member(room_id));
 create policy "members insert answers" on game_answers for insert
@@ -57,9 +66,18 @@ create policy "members delete answers" on game_answers for delete
 
 grant select, insert, update, delete on game_answers to authenticated;
 
--- Realtime
-alter publication supabase_realtime add table game_state;
-alter publication supabase_realtime add table game_answers;
+-- Realtime (skip if already added)
+do $$
+begin
+  if not exists (select 1 from pg_publication_tables
+                 where pubname = 'supabase_realtime' and tablename = 'game_state') then
+    alter publication supabase_realtime add table game_state;
+  end if;
+  if not exists (select 1 from pg_publication_tables
+                 where pubname = 'supabase_realtime' and tablename = 'game_answers') then
+    alter publication supabase_realtime add table game_answers;
+  end if;
+end $$;
 
 -- Draw a random unplayed question for the room's chosen levels.
 -- Marks it played immediately so it can never repeat (deck reset = delete played_questions rows).
