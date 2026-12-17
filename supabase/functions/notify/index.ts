@@ -1,14 +1,80 @@
 // Izzyanna push notifier — called by Supabase Database Webhooks on INSERT.
-// Sends Web Push to every subscribed device in the room (except the sender's).
+// Sends Web Push (browser) and/or FCM (Capacitor app) to room subscribers.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
+import * as jose from 'npm:jose@5.9.6'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-const VAPID_PUBLIC = Deno.env.get('VAPID_PUBLIC_KEY')!
-const VAPID_PRIVATE = Deno.env.get('VAPID_PRIVATE_KEY')!
+const VAPID_PUBLIC = Deno.env.get('VAPID_PUBLIC_KEY')
+const VAPID_PRIVATE = Deno.env.get('VAPID_PRIVATE_KEY')
+// Firebase service-account JSON (one line) — enables FCM for the Android app.
+const FCM_SA_RAW = Deno.env.get('FCM_SERVICE_ACCOUNT')
 
-webpush.setVapidDetails('mailto:izzyanna@localhost', VAPID_PUBLIC, VAPID_PRIVATE)
+if (VAPID_PUBLIC && VAPID_PRIVATE) {
+  webpush.setVapidDetails('mailto:izzyanna@localhost', VAPID_PUBLIC, VAPID_PRIVATE)
+}
+
+let fcmSa: any = null
+try { fcmSa = FCM_SA_RAW ? JSON.parse(FCM_SA_RAW) : null } catch { fcmSa = null }
+
+// --- FCM HTTP v1 auth: sign a JWT with the service account, swap for an access token ---
+let cachedToken: { token: string; exp: number } | null = null
+async function fcmAccessToken(): Promise<string | null> {
+  if (!fcmSa) return null
+  if (cachedToken && cachedToken.exp > Date.now() + 60_000) return cachedToken.token
+  const now = Math.floor(Date.now() / 1000)
+  const key = await jose.importPKCS8(fcmSa.private_key, 'RS256')
+  const jwt = await new jose.SignJWT({ scope: 'https://www.googleapis.com/auth/firebase.messaging' })
+    .setProtectedHeader({ alg: 'RS256', typ: 'JWT' })
+    .setIssuer(fcmSa.client_email)
+    .setSubject(fcmSa.client_email)
+    .setAudience('https://oauth2.googleapis.com/token')
+    .setIssuedAt(now)
+    .setExpirationTime(now + 3600)
+    .sign(key)
+  const res = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+      assertion: jwt,
+    }),
+  })
+  const data = await res.json()
+  if (!data.access_token) { console.error('fcm token exchange failed', data); return null }
+  cachedToken = { token: data.access_token, exp: Date.now() + (data.expires_in || 3600) * 1000 }
+  return cachedToken.token
+}
+
+async function sendFcm(token: string, title: string, body: string, tag: string, sb: any) {
+  const sub = token // full endpoint minus prefix handled by caller
+  const access = await fcmAccessToken()
+  if (!access || !fcmSa) return
+  const res = await fetch(
+    `https://fcm.googleapis.com/v1/projects/${fcmSa.project_id}/messages:send`,
+    {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${access}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: {
+          token: sub,
+          notification: { title, body },
+          data: { url: '/', tag },
+          android: { priority: 'HIGH' },
+        },
+      }),
+    }
+  )
+  if (!res.ok) {
+    const err = await res.text()
+    // UNREGISTERED / invalid token → prune the dead subscription
+    if (err.includes('UNREGISTERED') || err.includes('INVALID_ARGUMENT')) {
+      sb.from('push_subscriptions').delete().eq('endpoint', `fcm:${sub}`).then(() => {})
+    }
+    console.error('fcm send failed', res.status, err.slice(0, 200))
+  }
+}
 
 const KIND_LABEL = {
   image: '📷 Photo',
@@ -58,19 +124,25 @@ Deno.serve(async (req) => {
   }
 
   const targets = subs.filter((s: any) => s.member_id !== excludeMember)
-  await Promise.allSettled(
-    targets.map((s: any) =>
-      webpush.sendNotification(
-        { endpoint: s.endpoint, keys: s.keys },
-        JSON.stringify({ title, body, tag, url: '/' })
-      ).catch((e: any) => {
-        // prune dead subscriptions (410/404 = unsubscribed)
-        if (e.statusCode === 404 || e.statusCode === 410) {
-          sb.from('push_subscriptions').delete().eq('endpoint', s.endpoint).then(() => {})
-        }
-      })
-    )
-  )
+  const fcmTargets = targets.filter((s: any) => s.endpoint?.startsWith('fcm:'))
+  const webTargets = targets.filter((s: any) => !s.endpoint?.startsWith('fcm:'))
+
+  const jobs: Promise<unknown>[] = []
+
+  jobs.push(...webTargets.map((s: any) =>
+    webpush.sendNotification(
+      { endpoint: s.endpoint, keys: s.keys },
+      JSON.stringify({ title, body, tag, url: '/' })
+    ).catch((e: any) => {
+      if (e.statusCode === 404 || e.statusCode === 410) {
+        sb.from('push_subscriptions').delete().eq('endpoint', s.endpoint).then(() => {})
+      }
+    })
+  ))
+
+  jobs.push(...fcmTargets.map((s: any) => sendFcm(s.endpoint.slice(4), title, body, tag, sb)))
+
+  await Promise.allSettled(jobs)
 
   return new Response('ok')
 })

@@ -270,6 +270,7 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
     if (!body) return
     setText('')
     setShowEmoji(false)
+    if (inputRef.current) inputRef.current.style.height = 'auto'
     try {
       await sendMessage({ roomId, senderId: me.id, kind: 'text', body })
       load()
@@ -629,14 +630,26 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
           hidden
           onChange={onPickMedia}
         />
-        <input
+        <textarea
           ref={inputRef}
           className="chat-text"
           placeholder="Say something…"
           enterKeyHint="send"
+          rows={1}
           value={text}
-          onChange={(e) => { setText(e.target.value); onTyping() }}
-          onKeyDown={(e) => e.key === 'Enter' && sendText()}
+          onChange={(e) => {
+            setText(e.target.value)
+            onTyping()
+            const el = e.target
+            el.style.height = 'auto'
+            el.style.height = Math.min(el.scrollHeight, 132) + 'px'
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault()
+              sendText()
+            }
+          }}
         />
         <button className={`icon-btn ${showEmoji ? 'active' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowEmoji((s) => !s)}>😊</button>
         {text.trim() ? (

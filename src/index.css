@@ -349,7 +349,13 @@ html, body, #root {
   background: var(--bg-soft);
   color: var(--text);
   font-size: 0.95rem;
+  font-family: inherit;
+  line-height: 1.35;
   outline: none;
+  resize: none;
+  max-height: 132px;
+  overflow-y: auto;
+  display: block;
 }
 .send-btn {
   width: 42px; height: 42px; border-radius: 50%;
