@@ -898,3 +898,9 @@ html, body, #root {
 .mini-text-answer { margin-top: 10px; }
 .mini-text-answer .input { width: 100%; }
 .mini-text-answer .btn { width: 100%; margin-top: 8px; }
+
+/* ---------- Credit ---------- */
+.credit {
+  margin-top: 18px; font-size: 0.72rem; color: var(--muted);
+  letter-spacing: 0.04em; opacity: 0.8;
+}

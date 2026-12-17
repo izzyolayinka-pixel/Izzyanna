@@ -120,7 +120,7 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
               {me.name?.[0]?.toUpperCase() || '?'}
             </div>
             <div className="member-info">
-              <span className="member-name">{me.name} (you)</span>
+              <span className="member-name">{me.name} (me)</span>
               <span className="member-status">{isOnline(me.last_seen) ? 'Online' : 'Away'}</span>
             </div>
           </div>
@@ -129,9 +129,9 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
               {partner ? partner.name[0].toUpperCase() : '·'}
             </div>
             <div className="member-info">
-              <span className="member-name">{partner ? partner.name : 'Waiting for partner…'}</span>
+              <span className="member-name">{partner ? partner.name : 'Waiting for them…'}</span>
               <span className="member-status">
-                {partner ? (isOnline(partner.last_seen) ? 'Online' : 'Away') : 'Share your room PIN'}
+                {partner ? (isOnline(partner.last_seen) ? 'Online' : 'Away') : 'Share our PIN'}
               </span>
             </div>
           </div>
@@ -139,14 +139,14 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
 
         {!partner && (
           <p className="hint center-hint">
-            Your partner joins by opening this app and tapping <strong>Join Room</strong> with the PIN you created.
+            They join by opening this app and tapping <strong>Join Room</strong> with the PIN you created.
           </p>
         )}
 
         <button className={`pulse-btn ${pulsing ? 'sent' : ''}`} onClick={pulse}>
           Send a Pulse
         </button>
-        <p className="hint">Tapping pulses your partner's phone — a little "thinking of you".</p>
+        <p className="hint">Tapping sends — a little "thinking of you".</p>
 
         <div className="theme-row">
           {THEMES.map(([t, label]) => (
@@ -163,6 +163,8 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
             </label>
           )}
         </div>
+
+        <p className="credit">Created by Israel Olayinka 💕</p>
       </div>
 
       {/* Chat stays mounted (visibility-hidden) so scroll position & state survive tab switches */}

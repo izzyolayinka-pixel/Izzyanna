@@ -23,7 +23,7 @@ export default function LoginScreen({ onCreate, onJoin, busy }) {
     return (
       <div className="screen center">
         <h1 className="app-title">Izzyanna</h1>
-        <p className="tagline">Your private space, together</p>
+        <p className="tagline">Our private space, together</p>
         <div className="mode-buttons">
           <button className="btn primary" onClick={() => setMode('create')} disabled={busy}>
             Create Room
@@ -32,6 +32,7 @@ export default function LoginScreen({ onCreate, onJoin, busy }) {
             Join Room
           </button>
         </div>
+        <p className="credit">Created by Israel Olayinka 💕</p>
       </div>
     )
   }
@@ -41,8 +42,8 @@ export default function LoginScreen({ onCreate, onJoin, busy }) {
       <h1 className="app-title small">Izzyanna</h1>
       <p className="tagline">
         {mode === 'create'
-          ? 'Create a room, then share the 6-digit PIN with your partner.'
-          : 'Enter the 6-digit PIN your partner shared with you.'}
+          ? 'Create a room for us, then share the 6-digit PIN.'
+          : 'Enter the 6-digit PIN they shared with you.'}
       </p>
       <form onSubmit={submit} className="form">
         <input
@@ -70,8 +71,9 @@ export default function LoginScreen({ onCreate, onJoin, busy }) {
         </button>
       </form>
       {mode === 'create' && (
-        <p className="hint">The PIN you type becomes your room PIN — share it only with your partner.</p>
+        <p className="hint">The PIN you type becomes our room PIN — share it only with them.</p>
       )}
+      <p className="credit">Created by Israel Olayinka 💕</p>
     </div>
   )
 }

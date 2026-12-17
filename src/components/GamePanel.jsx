@@ -357,8 +357,8 @@ export default function GamePanel({ roomId, me, partner }) {
   if (phase === 'lobby' || !state) {
     return (
       <div className="game-panel">
-        <h2 className="game-title">🎲 Game Night</h2>
-        <p className="hint">Pick a game — you both answer secretly, then reveal together.</p>
+        <h2 className="game-title">🎲 Games</h2>
+        <p className="hint">Pick a game — we both answer secretly, then reveal together.</p>
 
         <div className="mode-grid">
           {MODES.map((m) => (
@@ -423,7 +423,7 @@ export default function GamePanel({ roomId, me, partner }) {
         {isPicker ? (
           gmode === 'questions' ? (
             <>
-              <p className="hint center-hint">Pick a number — it holds your question 💫</p>
+              <p className="hint center-hint">Pick a number — it holds our question 💫</p>
               <div className="number-grid">
                 {Array.from({ length: 50 }, (_, i) => i + 1).map((n) => {
                   const used = (state.used_numbers || []).includes(n)
