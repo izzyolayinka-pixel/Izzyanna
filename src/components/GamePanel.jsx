@@ -98,6 +98,7 @@ export default function GamePanel({ roomId, me, partner }) {
   const [busy, setBusy] = useState(false)
   const [inputMode, setInputMode] = useState('auto') // auto | text | voice | photo
   const [text, setText] = useState('')
+  const [miniText, setMiniText] = useState('')
   const [note, setNote] = useState('')
   const [recState, setRecState] = useState('idle') // idle | recording | sending
   const [recSecs, setRecSecs] = useState(0)
@@ -136,6 +137,11 @@ export default function GamePanel({ roomId, me, partner }) {
       document.removeEventListener('visibilitychange', onFocus)
     }
   }, [roomId, load])
+
+  // Clear answer drafts whenever a new round/question begins
+  useEffect(() => {
+    setText(''); setMiniText(''); setNote(''); setJustAnswered(false)
+  }, [state?.round, state?.question_id])
 
   // Auto-reveal for mini-games once both players have answered.
   // Questions mode reveals manually — the asker controls the moment.
@@ -226,6 +232,14 @@ export default function GamePanel({ roomId, me, partner }) {
 
   const sendNote = async (kind) => {
     try { await doSubmit({ kind, body: note.trim() || null }) } catch (e) { alert('Answer failed: ' + (e.message || e)) }
+  }
+
+  // Mini-games: free-text answer — tap a button for quick, or type your own
+  const sendMiniText = async () => {
+    const body = miniText.trim()
+    if (!body) return
+    setMiniText('')
+    try { await doSubmit({ kind: 'text', body }) } catch (e) { alert('Answer failed: ' + (e.message || e)); setMiniText(body) }
   }
 
   // voice recording — tap to start, tap again to stop & send
@@ -557,6 +571,22 @@ export default function GamePanel({ roomId, me, partner }) {
             </button>
           </div>
         ) : null}
+
+        {/* free-text answer for mini-games — buttons for quick, typing for more */}
+        {gmode !== 'questions' && (
+          <div className="text-answer mini-text-answer">
+            <input
+              className="input"
+              placeholder="…or type your own answer"
+              value={miniText}
+              onChange={(e) => setMiniText(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') sendMiniText() }}
+            />
+            <button className="btn ghost" onClick={sendMiniText} disabled={!miniText.trim()}>
+              Lock it in 🔒
+            </button>
+          </div>
+        )}
 
         {justAnswered && gmode !== 'questions' && (
           <p className="answer-saved">✓ Answer locked in — waiting for {partnerName}…</p>
