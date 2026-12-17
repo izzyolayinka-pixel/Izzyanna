@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { sendPulse } from '../lib/db'
 import ChatPanel from './ChatPanel'
+import GamePanel from './GamePanel'
 
 function isOnline(lastSeen) {
   if (!lastSeen) return false
@@ -10,7 +11,7 @@ function isOnline(lastSeen) {
 export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave }) {
   const [pulsing, setPulsing] = useState(false)
   const [glow, setGlow] = useState(false)
-  const [tab, setTab] = useState('room') // 'room' | 'chat'
+  const [tab, setTab] = useState('room') // 'room' | 'chat' | 'game'
   const [unread, setUnread] = useState(0)
   const glowTimer = useRef(null)
   const wasHidden = useRef(false)
@@ -111,6 +112,10 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
           onIncomingMessage={onIncomingMessage}
         />
       </div>
+
+      <div className={`tab-pane ${tab === 'game' ? 'active' : ''}`}>
+        <GamePanel roomId={roomId} me={me} partner={partner} />
+      </div>
       </div>
 
       <nav className="tab-bar">
@@ -119,6 +124,9 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
         </button>
         <button className={tab === 'chat' ? 'tab active' : 'tab'} onClick={() => { setTab('chat'); setUnread(0) }}>
           💬 Chat {unread > 0 && <span className="badge">{unread}</span>}
+        </button>
+        <button className={tab === 'game' ? 'tab active' : 'tab'} onClick={() => setTab('game')}>
+          🎲 Play
         </button>
       </nav>
 

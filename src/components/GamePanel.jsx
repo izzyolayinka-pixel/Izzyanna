@@ -1,0 +1,562 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  fetchGame, saveGameConfig, startGame, pickNumber, drawAndAnswer,
+  submitAnswer, revealGame, nextTurn, endGame, resetDeck, subscribeGame,
+} from '../lib/game'
+import { uploadMedia, getMediaUrl } from '../lib/chat'
+
+const MODES = [
+  { id: 'questions', label: '❓ Questions', desc: 'Pick a number, answer secretly' },
+  { id: 'matcher', label: '💘 Fantasy Matcher', desc: 'Yes / Maybe / No — see what you share', level: 6 },
+  { id: 'likelier', label: '⚖️ Who\u2019s More Likely', desc: 'Pick who — then compare', level: 7 },
+  { id: 'confession', label: '🙊 Never Have I Ever', desc: 'Confess yes or no', level: 8 },
+  { id: 'dilemma', label: '🤔 Would You Rather', desc: 'Choose — then reveal', level: 9 },
+]
+
+const LEVEL_LABELS = { 1: 'Playful', 2: 'Deep', 3: 'Flirty', 4: 'After Hours' }
+const ACTION_HINT = { text: '💬 Type your answer', voice: '🎤 Record your answer', photo: '📷 Send a photo answer' }
+
+const YES_NO = { yes: '✅ Yes', maybe: '🤔 Maybe', no: '❌ No' }
+
+function parseDilemma(prompt) {
+  const m = (prompt || '').match(/would you rather\s+(.+)\s+or\s+(.+?)\??\s*$/i)
+  if (!m) return null
+  return [m[1].trim(), m[2].trim()]
+}
+
+function fmtTime(s) {
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+}
+
+async function compressImage(file) {
+  try {
+    const bmp = await createImageBitmap(file)
+    const max = 1600
+    const scale = Math.min(1, max / Math.max(bmp.width, bmp.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(bmp.width * scale)
+    canvas.height = Math.round(bmp.height * scale)
+    canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height)
+    bmp.close?.()
+    return await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.85))
+  } catch {
+    return file
+  }
+}
+
+// Renders one revealed answer (text / voice / photo / choice buttons)
+// perspective: 'self' for your card, 'other' for partner's (flips me/partner labels)
+function AnswerView({ answer, label, perspective = 'self', dilemmaOpts = null }) {
+  const [url, setUrl] = useState(null)
+  useEffect(() => {
+    if (!answer?.media_path) return
+    let dead = false
+    getMediaUrl(answer.media_path).then((u) => !dead && setUrl(u)).catch(() => {})
+    return () => { dead = true }
+  }, [answer?.media_path])
+
+  if (!answer) {
+    return (
+      <div className="answer-card">
+        <span className="answer-who">{label}</span>
+        <p className="answer-pending">still thinking… 🤫</p>
+      </div>
+    )
+  }
+
+  let body
+  if (answer.kind === 'voice') {
+    body = url ? <audio controls src={url} style={{ width: '100%', height: 34 }} /> : <p className="answer-pending">loading…</p>
+  } else if (answer.kind === 'photo') {
+    body = url ? <img src={url} alt="answer" className="answer-photo" /> : <p className="answer-pending">loading…</p>
+  } else if (answer.kind === 'yes' || answer.kind === 'maybe' || answer.kind === 'no') {
+    body = <span className="answer-badge">{YES_NO[answer.kind]}</span>
+  } else if (answer.kind === 'me' || answer.kind === 'partner') {
+    const pickedSelf = perspective === 'self' ? answer.kind === 'me' : answer.kind === 'partner'
+    body = <span className="answer-badge">{pickedSelf ? '🙋 Themselves' : '💁 The other one'}</span>
+  } else if (answer.kind === 'a' || answer.kind === 'b') {
+    const opt = dilemmaOpts ? dilemmaOpts[answer.kind === 'a' ? 0 : 1] : null
+    body = <span className="answer-badge">{opt ? `${answer.kind.toUpperCase()} · ${opt}` : `Option ${answer.kind.toUpperCase()}`}</span>
+  } else {
+    body = <p className="answer-text">{answer.body}</p>
+  }
+
+  return (
+    <div className="answer-card">
+      <span className="answer-who">{label}</span>
+      {body}
+      {answer.body && (answer.kind === 'voice' || answer.kind === 'photo') && (
+        <p className="answer-caption">{answer.body}</p>
+      )}
+    </div>
+  )
+}
+
+// Verdict line shown under the two answers after reveal
+function Verdict({ mode, mine, theirs, question, partnerName }) {
+  if (!mine && !theirs) return null
+  if (mode === 'matcher' && mine && theirs) {
+    if (mine.kind === 'yes' && theirs.kind === 'yes') return <p className="verdict hot">💞 You BOTH said yes — that's a match!</p>
+    if (mine.kind === 'no' && theirs.kind === 'no') return <p className="verdict">😌 You both said no — maybe save it for later?</p>
+    if (mine.kind === theirs.kind) return <p className="verdict">🤝 You agreed — {YES_NO[mine.kind]}</p>
+    return <p className="verdict">🔀 Different answers — one's a maybe, one's a no… interesting 👀</p>
+  }
+  if (mode === 'likelier' && mine && theirs) {
+    // theirs.kind is from the partner's perspective — flip it to mine
+    const theirPick = theirs.kind === 'me' ? 'partner' : 'me'
+    const same = mine.kind === theirPick
+    const target = mine.kind // 'me' or 'partner' in MY perspective
+    return (
+      <p className="verdict">
+        {same
+          ? `You both picked ${target === 'me' ? 'you' : partnerName || 'your partner'} — ${target === 'me' ? 'bold of you both 😏' : 'you know each other well 👀'}`
+          : 'You read each other differently this time'}
+      </p>
+    )
+  }
+  if (mode === 'confession' && mine && theirs) {
+    if (mine.kind === theirs.kind) return <p className="verdict">🙊 You both confessed the same — no secrets left!</p>
+    return <p className="verdict">🤫 One of you kept a secret… for now.</p>
+  }
+  if (mode === 'dilemma' && mine && theirs) {
+    return mine.kind === theirs.kind
+      ? <p className="verdict">✨ Same choice — you're more alike than you think.</p>
+      : <p className="verdict">🎲 You'd pick differently — that's what makes it interesting.</p>
+  }
+  return null
+}
+
+export default function GamePanel({ roomId, me, partner }) {
+  const [game, setGame] = useState({ state: null, question: null, answers: [] })
+  const [mode, setMode] = useState('questions')
+  const [levels, setLevels] = useState([1, 2, 3, 4])
+  const [busy, setBusy] = useState(false)
+  const [inputMode, setInputMode] = useState('auto') // auto | text | voice | photo
+  const [text, setText] = useState('')
+  const [note, setNote] = useState('')
+  const [recState, setRecState] = useState('idle') // idle | recording | sending
+  const [recSecs, setRecSecs] = useState(0)
+  const [justAnswered, setJustAnswered] = useState(false)
+
+  const recRef = useRef(null)
+  const chunksRef = useRef([])
+  const recTimer = useRef(null)
+  const fileRef = useRef(null)
+
+  const { state, question, answers } = game
+  const phase = state?.phase || 'lobby'
+  const myAnswer = answers.find((a) => a.member_id === me.id)
+  const theirAnswer = answers.find((a) => a.member_id !== me.id)
+  const isPicker = state?.picker_id === me.id
+  const partnerName = partner?.name || 'Partner'
+
+  const load = useCallback(async () => {
+    try { setGame(await fetchGame(roomId)) } catch (e) { console.error(e) }
+  }, [roomId])
+
+  useEffect(() => {
+    load()
+    const unsub = subscribeGame(roomId, load)
+    const poll = setInterval(load, 30_000) // realtime safety net
+    return () => { unsub(); clearInterval(poll) }
+  }, [roomId, load])
+
+  // Auto-reveal once both players have answered
+  useEffect(() => {
+    if (phase === 'answering' && state && answers.length >= 2) {
+      revealGame(roomId).catch((e) => console.error(e))
+    }
+  }, [phase, answers.length, state, roomId])
+
+  // ---- Config ----
+  const pickMode = (m) => {
+    setMode(m.id)
+    if (m.level) setLevels([m.level])
+  }
+  const toggleLevel = (l) => {
+    setLevels((prev) => (prev.includes(l) ? prev.filter((x) => x !== l) : [...prev, l]))
+  }
+
+  const effectiveLevels = () => {
+    const m = MODES.find((x) => x.id === mode)
+    return m.level ? [m.level] : levels
+  }
+
+  const handleStart = async () => {
+    setBusy(true)
+    try {
+      const lv = effectiveLevels()
+      if (mode === 'questions' && lv.length === 0) { alert('Pick at least one level'); return }
+      await saveGameConfig(roomId, { mode, levels: lv })
+      await startGame(roomId, me.id)
+      await load()
+    } catch (e) { alert('Could not start: ' + (e.message || e)) } finally { setBusy(false) }
+  }
+
+  const handleEnd = async () => {
+    if (!window.confirm('End this game? You can start a new one anytime.')) return
+    try { await endGame(roomId); await load() } catch (e) { console.error(e) }
+  }
+
+  const handleResetDeck = async () => {
+    if (!window.confirm('Reset the played-question history? Every question becomes drawable again.')) return
+    try { await resetDeck(roomId); alert('Deck reset ✓') } catch (e) { alert(e.message || e) }
+  }
+
+  // ---- Drawing ----
+  const handlePickNumber = async (n) => {
+    if (busy) return
+    setBusy(true)
+    try { await pickNumber(roomId, n, state.levels); await load() }
+    catch (e) { alert('Draw failed: ' + (e.message || e)) } finally { setBusy(false) }
+  }
+
+  const handleDraw = async () => {
+    if (busy) return
+    setBusy(true)
+    try { await drawAndAnswer(roomId, state.levels); await load() }
+    catch (e) { alert('Draw failed: ' + (e.message || e)) } finally { setBusy(false) }
+  }
+
+  // ---- Answering ----
+  const effInput = inputMode === 'auto'
+    ? (question?.action_type === 'voice' ? 'voice' : question?.action_type === 'photo' ? 'photo' : 'text')
+    : inputMode
+
+  const doSubmit = async ({ kind, body = null, mediaPath = null }) => {
+    await submitAnswer(roomId, state.round, me.id, { kind, body, mediaPath })
+    setJustAnswered(true)
+    setTimeout(() => setJustAnswered(false), 2500)
+    await load()
+  }
+
+  const sendText = async () => {
+    const body = text.trim()
+    if (!body) return
+    setText('')
+    try { await doSubmit({ kind: 'text', body }) } catch (e) { alert('Answer failed: ' + (e.message || e)); setText(body) }
+  }
+
+  const sendChoice = async (kind) => {
+    try { await doSubmit({ kind }) } catch (e) { alert('Answer failed: ' + (e.message || e)) }
+  }
+
+  const sendNote = async (kind) => {
+    try { await doSubmit({ kind, body: note.trim() || null }) } catch (e) { alert('Answer failed: ' + (e.message || e)) }
+  }
+
+  // voice recording — tap to start, tap again to stop & send
+  const toggleRec = async () => {
+    if (recState === 'recording') {
+      try { recRef.current?.stop() } catch {}
+      return
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : ''
+      const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined)
+      chunksRef.current = []
+      rec.ondataavailable = (e) => e.data.size && chunksRef.current.push(e.data)
+      rec.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop())
+        clearInterval(recTimer.current)
+        setRecState('sending')
+        const blob = new Blob(chunksRef.current, { type: rec.mimeType || 'audio/webm' })
+        chunksRef.current = []
+        try {
+          const path = await uploadMedia(roomId, me.id, blob, 'webm')
+          await doSubmit({ kind: 'voice', mediaPath: path })
+        } catch (e) {
+          alert('Voice answer failed: ' + (e.message || e))
+        } finally {
+          setRecState('idle')
+        }
+      }
+      recRef.current = rec
+      rec.start()
+      setRecSecs(0)
+      recTimer.current = setInterval(() => setRecSecs((s) => s + 1), 1000)
+      setRecState('recording')
+    } catch {
+      alert('Microphone permission needed for voice answers')
+    }
+  }
+
+  useEffect(() => () => {
+    clearInterval(recTimer.current)
+    try { recRef.current?.stream?.getTracks?.().forEach((t) => t.stop()) } catch {}
+  }, [])
+
+  // photo answer — camera capture
+  const onPickPhoto = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    try {
+      const blob = await compressImage(file)
+      const path = await uploadMedia(roomId, me.id, blob, 'jpg')
+      await doSubmit({ kind: 'photo', mediaPath: path })
+    } catch (err) {
+      alert('Photo answer failed: ' + (err.message || err))
+    }
+  }
+
+  const handleReveal = async () => {
+    const pending = !myAnswer || !theirAnswer
+    if (pending && !window.confirm('Reveal now? Not everyone has answered yet.')) return
+    try { await revealGame(roomId) } catch (e) { alert(e.message || e) }
+  }
+
+  const handleNext = async () => {
+    const nextPicker = partner?.id || me.id
+    try { await nextTurn(roomId, nextPicker); await load() } catch (e) { alert(e.message || e) }
+  }
+
+  // ================= RENDER =================
+
+  // ---- LOBBY ----
+  if (phase === 'lobby' || !state) {
+    return (
+      <div className="game-panel">
+        <h2 className="game-title">🎲 Game Night</h2>
+        <p className="hint">Pick a game — you both answer secretly, then reveal together.</p>
+
+        <div className="mode-grid">
+          {MODES.map((m) => (
+            <button
+              key={m.id}
+              className={`mode-card ${mode === m.id ? 'on' : ''}`}
+              onClick={() => pickMode(m)}
+            >
+              <span className="mode-label">{m.label}</span>
+              <span className="mode-desc">{m.desc}</span>
+            </button>
+          ))}
+        </div>
+
+        {mode === 'questions' && (
+          <div className="level-chips">
+            {[1, 2, 3, 4].map((l) => (
+              <button
+                key={l}
+                className={`level-chip ${levels.includes(l) ? 'on' : ''}`}
+                onClick={() => toggleLevel(l)}
+              >
+                {l} · {LEVEL_LABELS[l]}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <button className="btn primary game-start" onClick={handleStart} disabled={busy}>
+          {busy ? 'Starting…' : '▶ Start Game'}
+        </button>
+        <button className="btn ghost game-reset" onClick={handleResetDeck}>🔀 Reset question deck</button>
+      </div>
+    )
+  }
+
+  const dilemmaOpts = mode === 'dilemma' && question ? parseDilemma(question.prompt) : null
+
+  // ---- PICKING ----
+  if (phase === 'picking') {
+    return (
+      <div className="game-panel">
+        <div className="game-status">
+          <span className="round-tag">Round {state.round}</span>
+          <span className="turn-tag">{isPicker ? 'Your turn to draw' : `${partnerName} is drawing…`}</span>
+        </div>
+
+        {isPicker ? (
+          mode === 'questions' ? (
+            <>
+              <p className="hint center-hint">Pick a number — it holds your question 💫</p>
+              <div className="number-grid">
+                {Array.from({ length: 50 }, (_, i) => i + 1).map((n) => {
+                  const used = (state.used_numbers || []).includes(n)
+                  return (
+                    <button
+                      key={n}
+                      className={`num-key ${used ? 'used' : ''}`}
+                      disabled={used || busy}
+                      onClick={() => handlePickNumber(n)}
+                    >{n}</button>
+                  )
+                })}
+              </div>
+            </>
+          ) : (
+            <button className="btn primary game-draw" onClick={handleDraw} disabled={busy}>
+              {busy ? 'Drawing…' : '🎲 Draw a prompt'}
+            </button>
+          )
+        ) : (
+          <div className="waiting-card">
+            <div className="pulse-dot" />
+            <p>{partnerName} is choosing…</p>
+          </div>
+        )}
+
+        <button className="btn ghost game-end" onClick={handleEnd}>End game</button>
+      </div>
+    )
+  }
+
+  // ---- ANSWERING ----
+  if (phase === 'answering') {
+    return (
+      <div className="game-panel">
+        <div className="game-status">
+          <span className="round-tag">Round {state.round}</span>
+          <span className="turn-tag">Answer secretly 🤫</span>
+        </div>
+
+        {question && (
+          <div className="question-card">
+            <div className="q-meta">
+              <span className="q-badge">{question.category}</span>
+              <span className="q-badge sub">{question.subcategory?.replace(/_/g, ' ')}</span>
+            </div>
+            <p className="q-prompt">{question.prompt}</p>
+            {mode === 'questions' && <p className="q-hint">{ACTION_HINT[question.action_type] || ACTION_HINT.text}</p>}
+            {mode === 'dilemma' && dilemmaOpts && (
+              <div className="dilemma-opts">
+                <span className="dilemma-opt">A · {dilemmaOpts[0]}</span>
+                <span className="dilemma-opt">B · {dilemmaOpts[1]}</span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* secret answer status */}
+        <div className="secret-row">
+          <span className={myAnswer ? 'secret on' : 'secret'}>You {myAnswer ? '✓ locked in' : '— unanswered'}</span>
+          <span className={theirAnswer ? 'secret on' : 'secret'}>{partnerName} {theirAnswer ? '✓ locked in' : '— unanswered'}</span>
+        </div>
+
+        {/* answer inputs per mode */}
+        {mode === 'questions' ? (
+          <div className="answer-inputs">
+            <div className="input-mode-row">
+              {[['text', '💬'], ['voice', '🎤'], ['photo', '📷']].map(([k, icon]) => (
+                <button
+                  key={k}
+                  className={`mode-btn ${effInput === k ? 'on' : ''}`}
+                  onClick={() => { setInputMode(k); if (k === 'photo') fileRef.current?.click() }}
+                >{icon}</button>
+              ))}
+            </div>
+
+            {effInput === 'text' && (
+              <div className="text-answer">
+                <textarea
+                  className="input answer-textarea"
+                  placeholder="Your secret answer…"
+                  rows={3}
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                />
+                <button className="btn primary" onClick={sendText} disabled={!text.trim()}>Lock it in 🔒</button>
+              </div>
+            )}
+
+            {effInput === 'voice' && (
+              <button
+                className={`btn ${recState === 'recording' ? 'danger-rec' : 'primary'} game-mic`}
+                onClick={toggleRec}
+                disabled={recState === 'sending'}
+              >
+                {recState === 'recording' ? `⏺ ${fmtTime(recSecs)} — tap to send` :
+                 recState === 'sending' ? 'Sending…' : '🎤 Tap to record your answer'}
+              </button>
+            )}
+
+            {effInput === 'photo' && (
+              <button className="btn primary" onClick={() => fileRef.current?.click()}>
+                📷 Take / pick a photo answer
+              </button>
+            )}
+            <input ref={fileRef} type="file" accept="image/*" capture="environment" hidden onChange={onPickPhoto} />
+          </div>
+        ) : mode === 'matcher' ? (
+          <div className="choice-row">
+            {['yes', 'maybe', 'no'].map((k) => (
+              <button key={k} className={`choice-btn ${myAnswer?.kind === k ? 'on' : ''}`} onClick={() => sendChoice(k)}>
+                {YES_NO[k]}
+              </button>
+            ))}
+          </div>
+        ) : mode === 'likelier' ? (
+          <div className="choice-row two">
+            <button className={`choice-btn ${myAnswer?.kind === 'me' ? 'on' : ''}`} onClick={() => sendChoice('me')}>
+              🙋 {me.name || 'Me'}
+            </button>
+            <button className={`choice-btn ${myAnswer?.kind === 'partner' ? 'on' : ''}`} onClick={() => sendChoice('partner')}>
+              💁 {partnerName}
+            </button>
+          </div>
+        ) : mode === 'confession' ? (
+          <div className="confess-box">
+            <div className="choice-row two">
+              <button className={`choice-btn ${myAnswer?.kind === 'yes' ? 'on' : ''}`} onClick={() => sendNote('yes')}>🙋 I've done it</button>
+              <button className={`choice-btn ${myAnswer?.kind === 'no' ? 'on' : ''}`} onClick={() => sendNote('no')}>🙅 Never</button>
+            </div>
+            <input
+              className="input"
+              placeholder="Optional: add a short note…"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+            />
+            {myAnswer && note.trim() && (
+              <button className="btn ghost" onClick={() => sendNote(myAnswer.kind)}>Update note</button>
+            )}
+          </div>
+        ) : mode === 'dilemma' && dilemmaOpts ? (
+          <div className="choice-col">
+            <button className={`choice-btn wide ${myAnswer?.kind === 'a' ? 'on' : ''}`} onClick={() => sendChoice('a')}>
+              A · {dilemmaOpts[0]}
+            </button>
+            <button className={`choice-btn wide ${myAnswer?.kind === 'b' ? 'on' : ''}`} onClick={() => sendChoice('b')}>
+              B · {dilemmaOpts[1]}
+            </button>
+          </div>
+        ) : null}
+
+        {justAnswered && <p className="answer-saved">✓ Answer locked in — waiting for {partnerName}…</p>}
+
+        <div className="game-actions">
+          <button className="btn primary" onClick={handleReveal}>👀 Reveal</button>
+          <button className="btn ghost game-end" onClick={handleEnd}>End</button>
+        </div>
+      </div>
+    )
+  }
+
+  // ---- REVEALED ----
+  return (
+    <div className="game-panel">
+      <div className="game-status">
+        <span className="round-tag">Round {state.round}</span>
+        <span className="turn-tag">Revealed 💥</span>
+      </div>
+
+      {question && (
+        <div className="question-card revealed">
+          <p className="q-prompt">{question.prompt}</p>
+        </div>
+      )}
+
+      <div className="answers-grid">
+        <AnswerView answer={myAnswer} label="You" perspective="self" dilemmaOpts={dilemmaOpts} />
+        <AnswerView answer={theirAnswer} label={partnerName} perspective="other" dilemmaOpts={dilemmaOpts} />
+      </div>
+
+      <Verdict mode={mode} mine={myAnswer} theirs={theirAnswer} question={question} partnerName={partnerName} />
+
+      <div className="game-actions">
+        <button className="btn primary" onClick={handleNext}>Next turn ➜</button>
+        <button className="btn ghost game-end" onClick={handleEnd}>End game</button>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,211 @@
+import { supabase } from './supabase'
+
+// ---- Fetch everything the game UI needs in one shot ----
+export async function fetchGame(roomId) {
+  const { data: state, error } = await supabase
+    .from('game_state')
+    .select('*')
+    .eq('room_id', roomId)
+    .maybeSingle()
+  if (error) throw error
+  if (!state) return { state: null, question: null, answers: [] }
+
+  let question = null
+  if (state.question_id) {
+    const { data: q } = await supabase
+      .from('questions')
+      .select('id, level, category, subcategory, prompt, action_type')
+      .eq('id', state.question_id)
+      .maybeSingle()
+    question = q
+  }
+
+  const { data: answers, error: aErr } = await supabase
+    .from('game_answers')
+    .select('*')
+    .eq('room_id', roomId)
+    .eq('round', state.round)
+  if (aErr) throw aErr
+
+  return { state, question, answers: answers || [] }
+}
+
+// ---- Lobby: create or reconfigure the game row ----
+export async function saveGameConfig(roomId, { mode, levels }) {
+  const { data, error } = await supabase
+    .from('game_state')
+    .upsert({
+      room_id: roomId,
+      mode,
+      levels,
+      phase: 'lobby',
+      picker_id: null,
+      question_id: null,
+      round: 0,
+      used_numbers: [],
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'room_id' })
+    .select()
+    .single()
+  if (error) throw error
+  return data
+}
+
+// ---- Start a new game: round 1, first picker = starter ----
+export async function startGame(roomId, starterMemberId) {
+  const { data, error } = await supabase
+    .from('game_state')
+    .update({
+      phase: 'picking',
+      picker_id: starterMemberId,
+      question_id: null,
+      round: 1,
+      used_numbers: [],
+      updated_at: new Date().toISOString(),
+    })
+    .eq('room_id', roomId)
+    .select()
+    .single()
+  if (error) throw error
+  return data
+}
+
+// ---- Picker draws a prompt (RPC picks a random unplayed question) ----
+export async function drawPrompt(roomId, levels) {
+  const { data: q, error } = await supabase.rpc('draw_question', {
+    p_room_id: roomId,
+    p_levels: levels,
+  })
+  if (error) throw error
+  return q
+}
+
+// Questions mode: pick a number on the board, then draw the question
+export async function pickNumber(roomId, number, levels) {
+  const { data: q, error } = await supabase.rpc('draw_question', {
+    p_room_id: roomId,
+    p_levels: levels,
+  })
+  if (error) throw error
+  const { data: cur, error: fErr } = await supabase
+    .from('game_state')
+    .select('used_numbers')
+    .eq('room_id', roomId)
+    .single()
+  if (fErr) throw fErr
+  const used = [...new Set([...(cur?.used_numbers || []), number])]
+  const { error: upErr } = await supabase
+    .from('game_state')
+    .update({
+      phase: 'answering',
+      question_id: q.id,
+      used_numbers: used,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('room_id', roomId)
+  if (upErr) throw upErr
+  return q
+}
+
+// Mini-game modes: picker taps draw — no number grid
+export async function drawAndAnswer(roomId, levels) {
+  const q = await drawPrompt(roomId, levels)
+  const { error } = await supabase
+    .from('game_state')
+    .update({
+      phase: 'answering',
+      question_id: q.id,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('room_id', roomId)
+  if (error) throw error
+  return q
+}
+
+// ---- Submit / update a secret answer (upsert: can change mind before reveal) ----
+export async function submitAnswer(roomId, round, memberId, { kind, body = null, mediaPath = null }) {
+  const { error } = await supabase
+    .from('game_answers')
+    .upsert({
+      room_id: roomId,
+      round,
+      member_id: memberId,
+      kind,
+      body,
+      media_path: mediaPath,
+    }, { onConflict: 'room_id,round,member_id' })
+  if (error) throw error
+}
+
+export async function deleteAnswer(roomId, round, memberId) {
+  const { error } = await supabase
+    .from('game_answers')
+    .delete()
+    .eq('room_id', roomId)
+    .eq('round', round)
+    .eq('member_id', memberId)
+  if (error) throw error
+}
+
+// ---- Phase transitions ----
+export async function revealGame(roomId) {
+  const { error } = await supabase
+    .from('game_state')
+    .update({ phase: 'revealed', updated_at: new Date().toISOString() })
+    .eq('room_id', roomId)
+  if (error) throw error
+}
+
+// Next turn: other player becomes picker, answers stay in DB for history
+export async function nextTurn(roomId, nextPickerId) {
+  const { data: cur, error: fErr } = await supabase
+    .from('game_state')
+    .select('round')
+    .eq('room_id', roomId)
+    .single()
+  if (fErr) throw fErr
+  const { error } = await supabase
+    .from('game_state')
+    .update({
+      phase: 'picking',
+      picker_id: nextPickerId,
+      question_id: null,
+      round: cur.round + 1,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('room_id', roomId)
+  if (error) throw error
+}
+
+export async function endGame(roomId) {
+  const { error } = await supabase
+    .from('game_state')
+    .update({
+      phase: 'lobby',
+      picker_id: null,
+      question_id: null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('room_id', roomId)
+  if (error) throw error
+}
+
+// Wipe the room's played-question history so the deck reshuffles
+export async function resetDeck(roomId) {
+  const { error } = await supabase.from('played_questions').delete().eq('room_id', roomId)
+  if (error) throw error
+}
+
+// ---- Realtime ----
+export function subscribeGame(roomId, onChange) {
+  const channel = supabase
+    .channel(`game-${roomId}`)
+    .on('postgres_changes',
+      { event: '*', schema: 'public', table: 'game_state', filter: `room_id=eq.${roomId}` },
+      () => onChange && onChange())
+    .on('postgres_changes',
+      { event: '*', schema: 'public', table: 'game_answers', filter: `room_id=eq.${roomId}` },
+      () => onChange && onChange())
+    .subscribe()
+  return () => supabase.removeChannel(channel)
+}
