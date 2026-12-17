@@ -92,40 +92,6 @@ function AnswerView({ answer, label, perspective = 'self', dilemmaOpts = null })
   )
 }
 
-// Verdict line shown under the two answers after reveal
-function Verdict({ mode, mine, theirs, question, partnerName }) {
-  if (!mine && !theirs) return null
-  if (mode === 'matcher' && mine && theirs) {
-    if (mine.kind === 'yes' && theirs.kind === 'yes') return <p className="verdict hot">💞 You BOTH said yes — that's a match!</p>
-    if (mine.kind === 'no' && theirs.kind === 'no') return <p className="verdict">😌 You both said no — maybe save it for later?</p>
-    if (mine.kind === theirs.kind) return <p className="verdict">🤝 You agreed — {YES_NO[mine.kind]}</p>
-    return <p className="verdict">🔀 Different answers — one's a maybe, one's a no… interesting 👀</p>
-  }
-  if (mode === 'likelier' && mine && theirs) {
-    // theirs.kind is from the partner's perspective — flip it to mine
-    const theirPick = theirs.kind === 'me' ? 'partner' : 'me'
-    const same = mine.kind === theirPick
-    const target = mine.kind // 'me' or 'partner' in MY perspective
-    return (
-      <p className="verdict">
-        {same
-          ? `You both picked ${target === 'me' ? 'you' : partnerName || 'your partner'} — ${target === 'me' ? 'bold of you both 😏' : 'you know each other well 👀'}`
-          : 'You read each other differently this time'}
-      </p>
-    )
-  }
-  if (mode === 'confession' && mine && theirs) {
-    if (mine.kind === theirs.kind) return <p className="verdict">🙊 You both confessed the same — no secrets left!</p>
-    return <p className="verdict">🤫 One of you kept a secret… for now.</p>
-  }
-  if (mode === 'dilemma' && mine && theirs) {
-    return mine.kind === theirs.kind
-      ? <p className="verdict">✨ Same choice — you're more alike than you think.</p>
-      : <p className="verdict">🎲 You'd pick differently — that's what makes it interesting.</p>
-  }
-  return null
-}
-
 export default function GamePanel({ roomId, me, partner }) {
   const [game, setGame] = useState({ state: null, question: null, answers: [] })
   const [mode, setMode] = useState('questions')
@@ -158,7 +124,15 @@ export default function GamePanel({ roomId, me, partner }) {
     load()
     const unsub = subscribeGame(roomId, load)
     const poll = setInterval(load, 30_000) // realtime safety net
-    return () => { unsub(); clearInterval(poll) }
+    // resync whenever the app/tab regains focus (mobile realtime can drop silently)
+    const onFocus = () => load()
+    window.addEventListener('focus', onFocus)
+    document.addEventListener('visibilitychange', onFocus)
+    return () => {
+      unsub(); clearInterval(poll)
+      window.removeEventListener('focus', onFocus)
+      document.removeEventListener('visibilitychange', onFocus)
+    }
   }, [roomId, load])
 
   // Auto-reveal for mini-games once both players have answered.
@@ -208,15 +182,21 @@ export default function GamePanel({ roomId, me, partner }) {
   const handlePickNumber = async (n) => {
     if (busy) return
     setBusy(true)
-    try { await pickNumber(roomId, n, state.levels); await load() }
-    catch (e) { alert('Draw failed: ' + (e.message || e)) } finally { setBusy(false) }
+    try { await pickNumber(roomId, n, state.levels, me.id); await load() }
+    catch (e) {
+      if (e.message !== 'not-your-turn') alert('Draw failed: ' + (e.message || e))
+      await load() // someone else moved first — resync silently
+    } finally { setBusy(false) }
   }
 
   const handleDraw = async () => {
     if (busy) return
     setBusy(true)
-    try { await drawAndAnswer(roomId, state.levels); await load() }
-    catch (e) { alert('Draw failed: ' + (e.message || e)) } finally { setBusy(false) }
+    try { await drawAndAnswer(roomId, state.levels, me.id); await load() }
+    catch (e) {
+      if (e.message !== 'not-your-turn') alert('Draw failed: ' + (e.message || e))
+      await load()
+    } finally { setBusy(false) }
   }
 
   // ---- Answering ----
@@ -304,18 +284,23 @@ export default function GamePanel({ roomId, me, partner }) {
 
   // Skip the drawn prompt — free: returns to deck, same turn continues
   const handleSkip = async () => {
-    try { await skipPrompt(roomId); await load() } catch (e) { alert('Skip failed: ' + (e.message || e)) }
+    try { await skipPrompt(roomId, me.id); await load() }
+    catch (e) {
+      if (e.message !== 'not-your-turn') alert('Skip failed: ' + (e.message || e))
+      await load()
+    }
   }
 
   const handleReveal = async () => {
-    const pending = !myAnswer || !theirAnswer
+    // questions mode: only the partner's answer matters; mini-games need both
+    const pending = mode === 'questions' ? !theirAnswer : (!myAnswer || !theirAnswer)
     if (pending && !window.confirm('Reveal now? Not everyone has answered yet.')) return
-    try { await revealGame(roomId) } catch (e) { alert(e.message || e) }
+    try { await revealGame(roomId); await load() } catch (e) { await load() }
   }
 
   const handleNext = async () => {
     const nextPicker = partner?.id || me.id
-    try { await nextTurn(roomId, nextPicker); await load() } catch (e) { alert(e.message || e) }
+    try { await nextTurn(roomId, nextPicker); await load() } catch (e) { await load() }
   }
 
   // ================= RENDER =================
@@ -630,8 +615,6 @@ export default function GamePanel({ roomId, me, partner }) {
             <AnswerView answer={myAnswer} label="You" perspective="self" dilemmaOpts={dilemmaOpts} />
             <AnswerView answer={theirAnswer} label={partnerName} perspective="other" dilemmaOpts={dilemmaOpts} />
           </div>
-
-          <Verdict mode={mode} mine={myAnswer} theirs={theirAnswer} question={question} partnerName={partnerName} />
         </>
       )}
 

@@ -20,12 +20,11 @@ export async function fetchGame(roomId) {
     question = q
   }
 
-  const { data: answers, error: aErr } = await supabase
+  const { data: answers } = await supabase
     .from('game_answers')
     .select('*')
     .eq('room_id', roomId)
     .eq('round', state.round)
-  if (aErr) throw aErr
 
   return { state, question, answers: answers || [] }
 }
@@ -80,8 +79,9 @@ export async function drawPrompt(roomId, levels) {
   return q
 }
 
-// Questions mode: pick a number on the board, then draw the question
-export async function pickNumber(roomId, number, levels) {
+// Questions mode: pick a number on the board, then draw the question.
+// Guarded: only works while it's still this player's picking turn.
+export async function pickNumber(roomId, number, levels, memberId) {
   const { data: q, error } = await supabase.rpc('draw_question', {
     p_room_id: roomId,
     p_levels: levels,
@@ -94,7 +94,7 @@ export async function pickNumber(roomId, number, levels) {
     .single()
   if (fErr) throw fErr
   const used = [...new Set([...(cur?.used_numbers || []), number])]
-  const { error: upErr } = await supabase
+  const { data: updated, error: upErr } = await supabase
     .from('game_state')
     .update({
       phase: 'answering',
@@ -103,14 +103,18 @@ export async function pickNumber(roomId, number, levels) {
       updated_at: new Date().toISOString(),
     })
     .eq('room_id', roomId)
+    .eq('phase', 'picking')
+    .eq('picker_id', memberId)
+    .select('id')
   if (upErr) throw upErr
+  if (!updated || updated.length === 0) throw new Error('not-your-turn')
   return q
 }
 
-// Mini-game modes: picker taps draw — no number grid
-export async function drawAndAnswer(roomId, levels) {
+// Mini-game modes: picker taps draw — no number grid. Same turn guard.
+export async function drawAndAnswer(roomId, levels, memberId) {
   const q = await drawPrompt(roomId, levels)
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from('game_state')
     .update({
       phase: 'answering',
@@ -118,7 +122,11 @@ export async function drawAndAnswer(roomId, levels) {
       updated_at: new Date().toISOString(),
     })
     .eq('room_id', roomId)
+    .eq('phase', 'picking')
+    .eq('picker_id', memberId)
+    .select('id')
   if (error) throw error
+  if (!updated || updated.length === 0) throw new Error('not-your-turn')
   return q
 }
 
@@ -149,7 +157,8 @@ export async function deleteAnswer(roomId, round, memberId) {
 
 // Skip a drawn prompt: refund it to the deck (un-mark played), restore the
 // number, and hand the turn back to picking — same player, same round.
-export async function skipPrompt(roomId) {
+// Guarded: only the picker, only while answering.
+export async function skipPrompt(roomId, memberId) {
   const { data: cur, error } = await supabase
     .from('game_state')
     .select('question_id, used_numbers')
@@ -157,15 +166,7 @@ export async function skipPrompt(roomId) {
     .single()
   if (error) throw error
 
-  if (cur.question_id) {
-    await supabase
-      .from('played_questions')
-      .delete()
-      .eq('room_id', roomId)
-      .eq('question_id', cur.question_id)
-  }
-
-  const { error: upErr } = await supabase
+  const { data: updated, error: upErr } = await supabase
     .from('game_state')
     .update({
       phase: 'picking',
@@ -174,19 +175,36 @@ export async function skipPrompt(roomId) {
       updated_at: new Date().toISOString(),
     })
     .eq('room_id', roomId)
+    .eq('phase', 'answering')
+    .eq('picker_id', memberId)
+    .select('id')
   if (upErr) throw upErr
+  if (!updated || updated.length === 0) throw new Error('not-your-turn')
+
+  // Only refund the question after the skip actually went through
+  if (cur.question_id) {
+    await supabase
+      .from('played_questions')
+      .delete()
+      .eq('room_id', roomId)
+      .eq('question_id', cur.question_id)
+  }
 }
 
-// ---- Phase transitions ----
+// ---- Phase transitions (all guarded — return [] if someone else moved first) ----
 export async function revealGame(roomId) {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('game_state')
     .update({ phase: 'revealed', updated_at: new Date().toISOString() })
     .eq('room_id', roomId)
+    .eq('phase', 'answering')
+    .select('id')
   if (error) throw error
+  return data
 }
 
-// Next turn: other player becomes picker, answers stay in DB for history
+// Next turn: other player becomes picker, answers stay in DB for history.
+// Guarded: only advances from 'revealed' — a second tap is a no-op.
 export async function nextTurn(roomId, nextPickerId) {
   const { data: cur, error: fErr } = await supabase
     .from('game_state')
@@ -194,7 +212,7 @@ export async function nextTurn(roomId, nextPickerId) {
     .eq('room_id', roomId)
     .single()
   if (fErr) throw fErr
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('game_state')
     .update({
       phase: 'picking',
@@ -204,7 +222,10 @@ export async function nextTurn(roomId, nextPickerId) {
       updated_at: new Date().toISOString(),
     })
     .eq('room_id', roomId)
+    .eq('phase', 'revealed')
+    .select('id')
   if (error) throw error
+  return data
 }
 
 export async function endGame(roomId) {
