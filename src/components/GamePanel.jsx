@@ -154,7 +154,15 @@ export default function GamePanel({ roomId, me, partner }) {
   // ---- Config ----
   const pickMode = (m) => {
     setMode(m.id)
-    if (m.level) setLevels([m.level])
+    if (m.level) {
+      setLevels([m.level])
+    } else {
+      // Questions mode only draws levels 1–4 — drop any mini-game level left over
+      setLevels((prev) => {
+        const kept = prev.filter((l) => l >= 1 && l <= 4)
+        return kept.length ? kept : [1, 2, 3, 4]
+      })
+    }
   }
   const toggleLevel = (l) => {
     setLevels((prev) => (prev.includes(l) ? prev.filter((x) => x !== l) : [...prev, l]))
@@ -162,7 +170,10 @@ export default function GamePanel({ roomId, me, partner }) {
 
   const effectiveLevels = () => {
     const m = MODES.find((x) => x.id === mode)
-    return m.level ? [m.level] : levels
+    if (m.level) return [m.level]
+    // Questions mode: never let mini-game levels (6+) leak into the draw
+    const lv = levels.filter((l) => l >= 1 && l <= 4)
+    return lv.length ? lv : [1, 2, 3, 4]
   }
 
   const handleStart = async () => {
@@ -186,11 +197,20 @@ export default function GamePanel({ roomId, me, partner }) {
     try { await resetDeck(roomId); alert('Deck reset ✓') } catch (e) { alert(e.message || e) }
   }
 
+  // Levels actually used for drawing — sanitized against the running mode so a
+  // stale config can never pull mini-game questions into Questions mode.
+  const drawLevels = () => {
+    const m = MODES.find((x) => x.id === gmode)
+    if (m?.level) return [m.level]
+    const lv = (state?.levels || []).filter((l) => l >= 1 && l <= 4)
+    return lv.length ? lv : [1, 2, 3, 4]
+  }
+
   // ---- Drawing ----
   const handlePickNumber = async (n) => {
     if (busy) return
     setBusy(true)
-    try { await pickNumber(roomId, n, state.levels, me.id); await load() }
+    try { await pickNumber(roomId, n, drawLevels(), me.id); await load() }
     catch (e) {
       if (e.message !== 'not-your-turn') alert('Draw failed: ' + (e.message || e))
       await load() // someone else moved first — resync silently
@@ -200,7 +220,7 @@ export default function GamePanel({ roomId, me, partner }) {
   const handleDraw = async () => {
     if (busy) return
     setBusy(true)
-    try { await drawAndAnswer(roomId, state.levels, me.id); await load() }
+    try { await drawAndAnswer(roomId, drawLevels(), me.id); await load() }
     catch (e) {
       if (e.message !== 'not-your-turn') alert('Draw failed: ' + (e.message || e))
       await load()
