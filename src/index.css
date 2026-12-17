@@ -788,3 +788,5 @@ html, body, #root {
   padding-top: 8px;
 }
 .game-actions .btn { flex: 1; max-width: 200px; }
+
+.answers-grid.single { grid-template-columns: 1fr; max-width: 420px; margin: 0 auto; width: 100%; }

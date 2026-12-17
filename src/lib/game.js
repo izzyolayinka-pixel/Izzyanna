@@ -147,6 +147,36 @@ export async function deleteAnswer(roomId, round, memberId) {
   if (error) throw error
 }
 
+// Skip a drawn prompt: refund it to the deck (un-mark played), restore the
+// number, and hand the turn back to picking — same player, same round.
+export async function skipPrompt(roomId) {
+  const { data: cur, error } = await supabase
+    .from('game_state')
+    .select('question_id, used_numbers')
+    .eq('room_id', roomId)
+    .single()
+  if (error) throw error
+
+  if (cur.question_id) {
+    await supabase
+      .from('played_questions')
+      .delete()
+      .eq('room_id', roomId)
+      .eq('question_id', cur.question_id)
+  }
+
+  const { error: upErr } = await supabase
+    .from('game_state')
+    .update({
+      phase: 'picking',
+      question_id: null,
+      used_numbers: (cur.used_numbers || []).slice(0, -1),
+      updated_at: new Date().toISOString(),
+    })
+    .eq('room_id', roomId)
+  if (upErr) throw upErr
+}
+
 // ---- Phase transitions ----
 export async function revealGame(roomId) {
   const { error } = await supabase

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   fetchGame, saveGameConfig, startGame, pickNumber, drawAndAnswer,
-  submitAnswer, revealGame, nextTurn, endGame, resetDeck, subscribeGame,
+  submitAnswer, revealGame, nextTurn, endGame, resetDeck, subscribeGame, skipPrompt,
 } from '../lib/game'
 import { uploadMedia, getMediaUrl } from '../lib/chat'
 
@@ -161,12 +161,13 @@ export default function GamePanel({ roomId, me, partner }) {
     return () => { unsub(); clearInterval(poll) }
   }, [roomId, load])
 
-  // Auto-reveal once both players have answered
+  // Auto-reveal for mini-games once both players have answered.
+  // Questions mode reveals manually — the asker controls the moment.
   useEffect(() => {
-    if (phase === 'answering' && state && answers.length >= 2) {
+    if (phase === 'answering' && mode !== 'questions' && state && answers.length >= 2) {
       revealGame(roomId).catch((e) => console.error(e))
     }
-  }, [phase, answers.length, state, roomId])
+  }, [phase, mode, answers.length, state, roomId])
 
   // ---- Config ----
   const pickMode = (m) => {
@@ -301,6 +302,11 @@ export default function GamePanel({ roomId, me, partner }) {
     }
   }
 
+  // Skip the drawn prompt — free: returns to deck, same turn continues
+  const handleSkip = async () => {
+    try { await skipPrompt(roomId); await load() } catch (e) { alert('Skip failed: ' + (e.message || e)) }
+  }
+
   const handleReveal = async () => {
     const pending = !myAnswer || !theirAnswer
     if (pending && !window.confirm('Reveal now? Not everyone has answered yet.')) return
@@ -404,11 +410,54 @@ export default function GamePanel({ roomId, me, partner }) {
 
   // ---- ANSWERING ----
   if (phase === 'answering') {
+    // Questions mode: the picker ASKS, the partner ANSWERS. Solo = picker answers own question.
+    const askerView = mode === 'questions' && isPicker && partner
+
+    if (askerView) {
+      return (
+        <div className="game-panel">
+          <div className="game-status">
+            <span className="round-tag">Round {state.round}</span>
+            <span className="turn-tag">{partnerName} is answering…</span>
+          </div>
+
+          {question && (
+            <div className="question-card">
+              <div className="q-meta">
+                <span className="q-badge">{question.category}</span>
+                <span className="q-badge sub">{question.subcategory?.replace(/_/g, ' ')}</span>
+              </div>
+              <p className="q-prompt">{question.prompt}</p>
+              <p className="q-hint">Asked to {partnerName} — their answer stays secret until you reveal</p>
+            </div>
+          )}
+
+          <div className="secret-row">
+            <span className={theirAnswer ? 'secret on' : 'secret'}>
+              {partnerName} {theirAnswer ? '✓ answered — ready to reveal' : '— still thinking…'}
+            </span>
+          </div>
+
+          <p className="hint center-hint">Your turn to listen — ask them out loud if you like 🎤</p>
+
+          <div className="game-actions">
+            <button className="btn primary" onClick={handleReveal} disabled={!theirAnswer}>
+              👀 Reveal
+            </button>
+            <button className="btn ghost" onClick={handleSkip}>⏭ Skip</button>
+            <button className="btn ghost game-end" onClick={handleEnd}>End</button>
+          </div>
+        </div>
+      )
+    }
+
     return (
       <div className="game-panel">
         <div className="game-status">
           <span className="round-tag">Round {state.round}</span>
-          <span className="turn-tag">Answer secretly 🤫</span>
+          <span className="turn-tag">
+            {mode === 'questions' ? `Answer ${isPicker ? (me.name || 'your') : partnerName}'s question` : 'Answer secretly 🤫'}
+          </span>
         </div>
 
         {question && (
@@ -429,10 +478,18 @@ export default function GamePanel({ roomId, me, partner }) {
         )}
 
         {/* secret answer status */}
-        <div className="secret-row">
-          <span className={myAnswer ? 'secret on' : 'secret'}>You {myAnswer ? '✓ locked in' : '— unanswered'}</span>
-          <span className={theirAnswer ? 'secret on' : 'secret'}>{partnerName} {theirAnswer ? '✓ locked in' : '— unanswered'}</span>
-        </div>
+        {mode === 'questions' ? (
+          <p className="hint center-hint">
+            {myAnswer
+              ? `✓ Locked in — waiting for ${isPicker ? 'yourself' : partnerName} to reveal…`
+              : `Answer secretly — ${isPicker ? 'you' : partnerName} can't see it until reveal`}
+          </p>
+        ) : (
+          <div className="secret-row">
+            <span className={myAnswer ? 'secret on' : 'secret'}>You {myAnswer ? '✓ locked in' : '— unanswered'}</span>
+            <span className={theirAnswer ? 'secret on' : 'secret'}>{partnerName} {theirAnswer ? '✓ locked in' : '— unanswered'}</span>
+          </div>
+        )}
 
         {/* answer inputs per mode */}
         {mode === 'questions' ? (
@@ -522,10 +579,17 @@ export default function GamePanel({ roomId, me, partner }) {
           </div>
         ) : null}
 
-        {justAnswered && <p className="answer-saved">✓ Answer locked in — waiting for {partnerName}…</p>}
+        {justAnswered && mode !== 'questions' && (
+          <p className="answer-saved">✓ Answer locked in — waiting for {partnerName}…</p>
+        )}
 
         <div className="game-actions">
-          <button className="btn primary" onClick={handleReveal}>👀 Reveal</button>
+          {mode !== 'questions' && (
+            <button className="btn primary" onClick={handleReveal}>👀 Reveal</button>
+          )}
+          {isPicker && (
+            <button className="btn ghost" onClick={handleSkip}>⏭ Skip</button>
+          )}
           <button className="btn ghost game-end" onClick={handleEnd}>End</button>
         </div>
       </div>
@@ -533,6 +597,13 @@ export default function GamePanel({ roomId, me, partner }) {
   }
 
   // ---- REVEALED ----
+  // Questions mode: only the non-picker answered — show their single answer
+  const answererMemberId = partner ? (isPicker ? partner.id : me.id) : me.id
+  const answererAnswer = mode === 'questions'
+    ? answers.find((a) => a.member_id === answererMemberId) || null
+    : null
+  const answererName = partner ? (isPicker ? partnerName : (me.name || 'You')) : 'You'
+
   return (
     <div className="game-panel">
       <div className="game-status">
@@ -543,15 +614,26 @@ export default function GamePanel({ roomId, me, partner }) {
       {question && (
         <div className="question-card revealed">
           <p className="q-prompt">{question.prompt}</p>
+          {mode === 'questions' && (
+            <p className="q-hint">Asked by {isPicker ? (me.name || 'you') : partnerName} → answered by {answererName}</p>
+          )}
         </div>
       )}
 
-      <div className="answers-grid">
-        <AnswerView answer={myAnswer} label="You" perspective="self" dilemmaOpts={dilemmaOpts} />
-        <AnswerView answer={theirAnswer} label={partnerName} perspective="other" dilemmaOpts={dilemmaOpts} />
-      </div>
+      {mode === 'questions' ? (
+        <div className="answers-grid single">
+          <AnswerView answer={answererAnswer} label={answererName} perspective="self" dilemmaOpts={dilemmaOpts} />
+        </div>
+      ) : (
+        <>
+          <div className="answers-grid">
+            <AnswerView answer={myAnswer} label="You" perspective="self" dilemmaOpts={dilemmaOpts} />
+            <AnswerView answer={theirAnswer} label={partnerName} perspective="other" dilemmaOpts={dilemmaOpts} />
+          </div>
 
-      <Verdict mode={mode} mine={myAnswer} theirs={theirAnswer} question={question} partnerName={partnerName} />
+          <Verdict mode={mode} mine={myAnswer} theirs={theirAnswer} question={question} partnerName={partnerName} />
+        </>
+      )}
 
       <div className="game-actions">
         <button className="btn primary" onClick={handleNext}>Next turn ➜</button>
