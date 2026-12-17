@@ -1,0 +1,482 @@
+```csv
+level,category,subcategory,prompt,action_type
+9,dilemma,scenarios,Would you rather reunite at a crowded airport with a dramatic run or at home with a quiet long embrace?,text
+9,dilemma,scenarios,Would you rather spend our first weekend in a beach cottage or a city penthouse?,text
+9,dilemma,scenarios,Would you rather get snowed in together with board games or stranded at a seaside hotel with room service?,text
+9,dilemma,scenarios,Would you rather have our first date in a hidden jazz bar or at a night market full of weird food?,text
+9,dilemma,scenarios,Would you rather take a midnight road trip with no destination or a sunrise train ride with a planned itinerary?,text
+9,dilemma,scenarios,Would you rather spend a rainy day building a blanket fort or exploring a museum hand in hand?,text
+9,dilemma,scenarios,Would you rather have a surprise reunion at your workplace or a surprise visit at your front door?,text
+9,dilemma,scenarios,Would you rather go on a couples cooking class or a private dance lesson?,text
+9,dilemma,scenarios,Would you rather spend one night in a treehouse or one night on a yacht?,text
+9,dilemma,scenarios,Would you rather celebrate our anniversary with a glamorous party or an entire weekend completely alone?,text
+9,dilemma,scenarios,Would you rather explore my hometown as a tourist or show me your childhood neighbourhood?,text
+9,dilemma,scenarios,Would you rather share a tiny cabin in the mountains or a huge suite overlooking the ocean?,text
+9,dilemma,scenarios,Would you rather get lost together in an unfamiliar city or miss the last train and improvise?,text
+9,dilemma,scenarios,Would you rather have our first holiday be an adventurous road trip or a lazy resort escape?,text
+9,dilemma,scenarios,Would you rather dance together at a wedding until closing time or sneak away for midnight food?,text
+9,dilemma,scenarios,Would you rather spend a weekend camping under the stars or glamping with a hot tub?,text
+9,dilemma,scenarios,Would you rather have a surprise picnic beside a waterfall or a private dinner on a rooftop?,text
+9,dilemma,scenarios,Would you rather revisit the place we first met online or visit the place we dream about most?,text
+9,dilemma,scenarios,Would you rather share a hotel balcony during a thunderstorm or a private pool beneath the stars?,text
+9,dilemma,scenarios,Would you rather spend a full day exploring a new city or stay in and order everything we crave?,text
+9,dilemma,scenarios,Would you rather have a spontaneous date planned by me or a detailed date planned together?,text
+9,dilemma,scenarios,Would you rather visit a country neither of us knows or return to a place one of us loves?,text
+9,dilemma,scenarios,Would you rather have our first reunion captured by a photographer or keep the whole moment private?,text
+9,dilemma,scenarios,Would you rather take a scenic train across a country or drive along a dramatic coastline?,text
+9,dilemma,scenarios,Would you rather spend a night in a castle hotel or a glass cabin in the forest?,text
+9,dilemma,scenarios,Would you rather cook a complicated dinner together or visit three places for one unforgettable food crawl?,text
+9,dilemma,scenarios,Would you rather have a weekend with no visitors or a lively house full of our favourite people?,text
+9,dilemma,scenarios,Would you rather wake up together in a new country or fall asleep together in our future home?,text
+9,dilemma,scenarios,Would you rather spend a day at an amusement park or a full evening at an outdoor concert?,text
+9,dilemma,scenarios,Would you rather have a romantic date interrupted by unexpected rain or by an unexpected adventure?,text
+9,dilemma,scenarios,Would you rather plan a secret getaway for me or let me plan one for you?,text
+9,dilemma,scenarios,Would you rather share a long sunset boat ride or a late-night walk through an illuminated city?,text
+9,dilemma,scenarios,Would you rather attend a masquerade ball together or host a private themed dinner at home?,text
+9,dilemma,scenarios,Would you rather spend a weekend in a busy city or a week in a quiet village?,text
+9,dilemma,scenarios,Would you rather have our first trip include a luxury spa or a thrilling adventure excursion?,text
+9,dilemma,scenarios,Would you rather arrive early for a whole day together or arrive late for one unforgettable night?,text
+9,dilemma,scenarios,Would you rather celebrate a milestone with a surprise party or a handwritten letter and dinner?,text
+9,dilemma,scenarios,Would you rather explore a haunted historical hotel together or a mysterious abandoned village with a guide?,text
+9,dilemma,scenarios,Would you rather spend one evening recreating our first online conversation or invent a completely new first date?,text
+9,dilemma,scenarios,Would you rather share a sunrise breakfast on a balcony or a midnight dessert picnic on the floor?,text
+9,dilemma,scenarios,Would you rather have a spontaneous dance in the street or a private slow dance in the kitchen?,text
+9,dilemma,scenarios,Would you rather spend a holiday visiting our friends or disappear together somewhere nobody knows us?,text
+9,dilemma,scenarios,Would you rather take a scenic flight over a coastline or sail slowly beside it?,text
+9,dilemma,desires,Would you rather receive a long slow kiss or a thousand tiny kisses throughout the day?,text
+9,dilemma,desires,Would you rather be held from behind while cooking or pulled close during a slow dance?,text
+9,dilemma,desires,Would you rather have me plan a surprise romantic evening or whisper exactly what I want?,text
+9,dilemma,desires,Would you rather spend an afternoon cuddling in bed or an evening exploring each other's favourite touches?,text
+9,dilemma,desires,Would you rather hear a heartfelt love letter read aloud or receive a daring voice note?,text
+9,dilemma,desires,Would you rather have a kiss that starts softly or one that begins with irresistible confidence?,text
+9,dilemma,desires,Would you rather fall asleep tangled together or wake up to breakfast beside the bed?,text
+9,dilemma,desires,Would you rather have a full-body massage or a slow dance that turns into a long embrace?,text
+9,dilemma,desires,Would you rather be kissed on the neck or have your hair gently played with?,text
+9,dilemma,desires,Would you rather choose the pace of our first intimate night or let the moment unfold naturally together?,text
+9,dilemma,desires,Would you rather discover my favourite way to be kissed or teach me yours first?,text
+9,dilemma,desires,Would you rather have a day of affectionate teasing or an evening of uninterrupted tenderness?,text
+9,dilemma,desires,Would you rather wear my oversized shirt or have me wear yours?,text
+9,dilemma,desires,Would you rather receive spontaneous compliments all day or one deeply personal declaration at midnight?,text
+9,dilemma,desires,Would you rather have me initiate our first kiss or make the first move yourself?,text
+9,dilemma,desires,Would you rather share a private bubble bath or a warm shower after a long day?,text
+9,dilemma,desires,Would you rather be surprised with flowers or with a carefully planned experience?,text
+9,dilemma,desires,Would you rather have a playful makeout challenge or a slow romantic evening with no agenda?,text
+9,dilemma,desires,Would you rather tell me your boldest fantasy or hear mine first?,text
+9,dilemma,desires,Would you rather be kissed against a doorway or pulled into a kiss while dancing?,text
+9,dilemma,desires,Would you rather have a weekend devoted to cuddling or a weekend devoted to exploring new places?,text
+9,dilemma,desires,Would you rather have me choose your outfit for a date or choose mine?,text
+9,dilemma,desires,Would you rather exchange secret wishes in a jar or daring questions in a deck of cards?,text
+9,dilemma,desires,Would you rather be woken with forehead kisses or welcomed home with a long embrace?,text
+9,dilemma,desires,Would you rather have a bedroom full of soft pillows or a huge bed with crisp hotel sheets?,text
+9,dilemma,desires,Would you rather enjoy affectionate touches while watching a film or passionate kisses during the credits?,text
+9,dilemma,desires,Would you rather have me describe what I adore about you or demonstrate it through little gestures?,text
+9,dilemma,desires,Would you rather have an intimate evening with music or a quiet evening guided by whispered words?,text
+9,dilemma,desires,Would you rather be kissed in the rain or beneath a sky full of stars?,text
+9,dilemma,desires,Would you rather explore a new romantic experience together or perfect a favourite shared ritual?,text
+9,dilemma,desires,Would you rather receive a surprise love note in your bag or find one beneath your pillow?,text
+9,dilemma,desires,Would you rather spend an hour making out or an hour talking about every secret desire?,text
+9,dilemma,desires,Would you rather have me pull you onto my lap or curl up beside me?,text
+9,dilemma,desires,Would you rather share a slow dance in the bedroom or a spontaneous dance in the kitchen?,text
+9,dilemma,desires,Would you rather have me plan a romantic scavenger hunt or a secret candlelit dinner?,text
+9,dilemma,desires,Would you rather be told exactly how attractive you look or caught being admired silently?,text
+9,dilemma,desires,Would you rather try a playful roleplay date or a mysterious first-date recreation?,text
+9,dilemma,desires,Would you rather have a long reunion hug or a kiss that makes the whole airport disappear?,text
+9,dilemma,desires,Would you rather give each other massages or take turns choosing romantic dares?,text
+9,dilemma,desires,Would you rather explore a new kind of affection or invent a private couple tradition?,text
+9,dilemma,desires,Would you rather spend our first morning together talking in bed or making breakfast together?,text
+9,dilemma,desires,Would you rather have a surprise kiss during an ordinary moment or a planned kiss at a perfect location?,text
+9,dilemma,desires,Would you rather hear my most romantic thought or my most mischievous one?,text
+9,dilemma,emotional,Would you rather hear me say exactly when I knew or describe the future I imagine with you?,text
+9,dilemma,emotional,Would you rather be comforted with a long hug or with a conversation that lasts until dawn?,text
+9,dilemma,emotional,Would you rather share your biggest fear first or hear mine first?,text
+9,dilemma,emotional,Would you rather have me remember every important date or every tiny detail you casually mention?,text
+9,dilemma,emotional,Would you rather resolve every disagreement before sleeping or wake up ready to talk gently?,text
+9,dilemma,emotional,Would you rather receive reassurance through words or through consistent everyday actions?,text
+9,dilemma,emotional,Would you rather know every difficult chapter of my past or every hope I have for our future?,text
+9,dilemma,emotional,Would you rather have a partner who reads your silence or one who always asks what you need?,text
+9,dilemma,emotional,Would you rather be loved loudly in public or cherished quietly in private?,text
+9,dilemma,emotional,Would you rather hear an honest difficult truth immediately or a gentle truth after time to prepare?,text
+9,dilemma,emotional,Would you rather have me defend you in public or challenge you privately when I disagree?,text
+9,dilemma,emotional,Would you rather share a dream you fear is impossible or a regret you rarely discuss?,text
+9,dilemma,emotional,Would you rather forgive a clumsy mistake quickly or receive a thoughtful apology before moving on?,text
+9,dilemma,emotional,Would you rather know what makes me feel insecure or what makes me feel most alive?,text
+9,dilemma,emotional,Would you rather have one deep conversation every night or little affectionate check-ins throughout the day?,text
+9,dilemma,emotional,Would you rather be surprised by a grand romantic gesture or a perfectly timed act of support?,text
+9,dilemma,emotional,Would you rather feel completely understood or constantly be discovering new things about each other?,text
+9,dilemma,emotional,Would you rather talk through a difficult feeling immediately or take time to understand it first?,text
+9,dilemma,emotional,Would you rather hear what I admire about your mind or what I find beautiful about your heart?,text
+9,dilemma,emotional,Would you rather share your most embarrassing memory or your most private ambition?,text
+9,dilemma,emotional,Would you rather have me notice when you need space or when you secretly need extra affection?,text
+9,dilemma,emotional,Would you rather rebuild trust through honest conversations or through steady actions over time?,text
+9,dilemma,emotional,Would you rather know every reason I choose you or every way you have changed my life?,text
+9,dilemma,emotional,Would you rather have a partner who makes you laugh when stressed or one who helps you make a plan?,text
+9,dilemma,emotional,Would you rather receive a handwritten apology or hear a sincere apology face to face?,text
+9,dilemma,emotional,Would you rather be celebrated for your achievements or supported when nobody notices your struggles?,text
+9,dilemma,emotional,Would you rather talk about our hardest future challenge or our happiest future possibility?,text
+9,dilemma,emotional,Would you rather have me ask difficult questions or volunteer difficult truths without being asked?,text
+9,dilemma,emotional,Would you rather feel safe enough to be silly or safe enough to be completely vulnerable?,text
+9,dilemma,emotional,Would you rather hear my unfiltered opinion or my most carefully considered advice?,text
+9,dilemma,emotional,Would you rather be reminded of our promises or shown how we are keeping them?,text
+9,dilemma,emotional,Would you rather have a partner who remembers your exact words or understands what you meant?,text
+9,dilemma,emotional,Would you rather cry together over a beautiful moment or laugh together through a terrible day?,text
+9,dilemma,emotional,Would you rather talk about the family we came from or the family we might build?,text
+9,dilemma,emotional,Would you rather be loved patiently during a difficult season or encouraged to grow beyond your comfort zone?,text
+9,dilemma,emotional,Would you rather have me share my worries first or invite you to share yours first?,text
+9,dilemma,emotional,Would you rather receive a voice message about how proud I am or a letter explaining why?,text
+9,dilemma,emotional,Would you rather be completely accepted as you are or lovingly challenged to become your best self?,text
+9,dilemma,emotional,Would you rather know my most irrational fear or my most secret hope?,text
+9,dilemma,emotional,Would you rather have a relationship with very few arguments or one where every conflict leads to deeper understanding?,text
+9,dilemma,emotional,Would you rather revisit our sweetest memory or hear what I hope our sweetest memory will be?,text
+9,dilemma,emotional,Would you rather feel chosen every day through small acts or hear a grand promise once a year?,text
+9,dilemma,emotional,Would you rather have me notice your hidden effort or openly celebrate your visible wins?,text
+9,dilemma,hypotheticals,Would you rather pause time for one perfect weekend together or replay our first meeting whenever you wish?,text
+9,dilemma,hypotheticals,Would you rather read my thoughts for one hour or let me read yours for one hour?,text
+9,dilemma,hypotheticals,Would you rather trade cities for a year or live together in a place neither has visited?,text
+9,dilemma,hypotheticals,Would you rather know the exact date we will marry or the exact place we will grow old?,text
+9,dilemma,hypotheticals,Would you rather have one wish granted for our future or ten wishes granted for ordinary days?,text
+9,dilemma,hypotheticals,Would you rather relive our best conversation or preview one ordinary day of our married life?,text
+9,dilemma,hypotheticals,Would you rather teleport to each other once a month or share the same home starting tomorrow?,text
+9,dilemma,hypotheticals,Would you rather have a whole year together with no internet or ten years together with perfect video calls?,text
+9,dilemma,hypotheticals,Would you rather swap voices for a day or swap wardrobes for a week?,text
+9,dilemma,hypotheticals,Would you rather know every dream I have tonight or every thought I have during our next date?,text
+9,dilemma,hypotheticals,Would you rather live in a world where distance disappears or one where time moves twice as slowly together?,text
+9,dilemma,hypotheticals,Would you rather meet each other ten years earlier or discover each other ten years later with everything else unchanged?,text
+9,dilemma,hypotheticals,Would you rather have unlimited money for travel or unlimited time with no work obligations?,text
+9,dilemma,hypotheticals,Would you rather know what our future child will be like or what our future home will look like?,text
+9,dilemma,hypotheticals,Would you rather spend one day in each other's body or one day in each other's childhood?,text
+9,dilemma,hypotheticals,Would you rather have every photo together come true or every shared daydream become a memory?,text
+9,dilemma,hypotheticals,Would you rather be able to hear each other's heartbeat across distance or send a real hug through a phone?,text
+9,dilemma,hypotheticals,Would you rather have a rewind button for awkward moments or a fast-forward button for goodbyes?,text
+9,dilemma,hypotheticals,Would you rather be famous as a couple or anonymous with a wonderfully peaceful life?,text
+9,dilemma,hypotheticals,Would you rather know our biggest future adventure or our quietest happiest ordinary day?,text
+9,dilemma,hypotheticals,Would you rather be stuck together in an airport for twenty-four hours or on a train for two days?,text
+9,dilemma,hypotheticals,Would you rather have to communicate only through songs or only through handwritten notes for a week?,text
+9,dilemma,hypotheticals,Would you rather switch jobs for a month or switch daily routines for a month?,text
+9,dilemma,hypotheticals,Would you rather have a personal chef for life or a personal travel planner for life?,text
+9,dilemma,hypotheticals,Would you rather visit our future home for one hour or spend one hour with our future selves?,text
+9,dilemma,hypotheticals,Would you rather be able to summon one perfect date anytime or one perfect reunion anytime?,text
+9,dilemma,hypotheticals,Would you rather lose every chess game together but never argue or win every game but debate every move?,text
+9,dilemma,hypotheticals,Would you rather know the ending of every film or the punchline of every joke before hearing it?,text
+9,dilemma,hypotheticals,Would you rather be able to understand every animal or speak every human language?,text
+9,dilemma,hypotheticals,Would you rather have one extra hour together every day or one extra month together every year?,text
+9,dilemma,hypotheticals,Would you rather have a surprise wedding or plan every detail together?,text
+9,dilemma,hypotheticals,Would you rather be stranded on an island with a luxury villa or in a city with unlimited spending money?,text
+9,dilemma,hypotheticals,Would you rather experience one day with no responsibilities or one month with no deadlines?,text
+9,dilemma,hypotheticals,Would you rather have your favourite fictional couple as neighbours or your favourite fictional family as in-laws?,text
+9,dilemma,hypotheticals,Would you rather travel the world together without a home base or build a dream home and travel occasionally?,text
+9,dilemma,hypotheticals,Would you rather know how we met in another lifetime or how we will meet in the next one?,text
+9,dilemma,hypotheticals,Would you rather have a memory vault you can revisit or a message from your future selves every anniversary?,text
+9,dilemma,hypotheticals,Would you rather be able to freeze one kiss in time or replay one embrace whenever you miss each other?,text
+9,dilemma,hypotheticals,Would you rather have to plan every date together or let one person plan every date for a year?,text
+9,dilemma,hypotheticals,Would you rather spend a year living by the ocean or a year living in the mountains?,text
+9,dilemma,hypotheticals,Would you rather know what always makes me laugh or what always calms me?,text
+9,dilemma,hypotheticals,Would you rather have a house that moves anywhere or a garden that grows anything you imagine?,text
+9,dilemma,hypotheticals,Would you rather discover a hidden talent together or master a difficult skill together?,text
+9,dilemma,playful_spicy,Would you rather play a kissing game with a timer or a teasing game with a mystery prize?,text
+9,dilemma,playful_spicy,Would you rather give me a daring instruction or follow one I choose for you?,text
+9,dilemma,playful_spicy,Would you rather have a kiss interrupted by a phone ringing or by someone knocking?,text
+9,dilemma,playful_spicy,Would you rather play truth or dare with only romantic questions or only outrageous challenges?,text
+9,dilemma,playful_spicy,Would you rather choose the music for our first night or choose the outfit I wear?,text
+9,dilemma,playful_spicy,Would you rather have a slow teasing dance or a spontaneous makeout session after a playful bet?,text
+9,dilemma,playful_spicy,Would you rather reveal your boldest fantasy in a whisper or write it in a sealed note?,text
+9,dilemma,playful_spicy,Would you rather be the one planning a surprise bedroom game or the one discovering it?,text
+9,dilemma,playful_spicy,Would you rather lose a bet and owe me a romantic favour or win and choose my reward?,text
+9,dilemma,playful_spicy,Would you rather have a no-touch flirting challenge or a no-talking kissing challenge?,text
+9,dilemma,playful_spicy,Would you rather roleplay as strangers at a hotel bar or as reunited lovers at a train station?,text
+9,dilemma,playful_spicy,Would you rather let me choose our couple's costume or choose a secret theme for our date?,text
+9,dilemma,playful_spicy,Would you rather take turns giving compliments for ten minutes or take turns giving kisses for ten minutes?,text
+9,dilemma,playful_spicy,Would you rather have a playful wrestling match on a soft bed or a pillow fight that gets out of hand?,text
+9,dilemma,playful_spicy,Would you rather use a deck of spicy questions or a wheel of romantic dares?,text
+9,dilemma,playful_spicy,Would you rather be surprised with a blindfolded dessert tasting or a blindfolded kiss guessing game?,text
+9,dilemma,playful_spicy,Would you rather kiss in every room of our future home or dance in every room?,text
+9,dilemma,playful_spicy,Would you rather have me narrate a romantic scene or improvise one together?,text
+9,dilemma,playful_spicy,Would you rather choose the first kiss location or let fate choose it?,text
+9,dilemma,playful_spicy,Would you rather play a game where every wrong answer earns a cuddle or every right answer earns a kiss?,text
+9,dilemma,playful_spicy,Would you rather have a romantic scavenger hunt with clues or a treasure chest of secret wishes?,text
+9,dilemma,playful_spicy,Would you rather send a daring voice note before a date or whisper the same words in person?,text
+9,dilemma,playful_spicy,Would you rather be challenged to keep a straight face during flirtation or to keep eye contact during a kiss?,text
+9,dilemma,playful_spicy,Would you rather choose a secret code word for kisses or a secret code word for date nights?,text
+9,dilemma,playful_spicy,Would you rather have a surprise outfit reveal or a surprise dance performance?,text
+9,dilemma,playful_spicy,Would you rather take a couples dance class in public or practise a very private routine at home?,text
+9,dilemma,playful_spicy,Would you rather have a playful arm-wrestling rematch or a staring contest with a kiss as the prize?,text
+9,dilemma,playful_spicy,Would you rather plan a romantic evening using only five random objects or only five random songs?,text
+9,dilemma,playful_spicy,Would you rather let me pick your next date activity or your next romantic nickname?,text
+9,dilemma,playful_spicy,Would you rather play chess for a kiss per captured piece or cards for a kiss per lost hand?,text
+9,dilemma,playful_spicy,Would you rather have a surprise kiss in the kitchen or a surprise cuddle during a film?,text
+9,dilemma,playful_spicy,Would you rather make the first move during a date or leave clues until I make it?,text
+9,dilemma,playful_spicy,Would you rather give me a very specific compliment or receive one you cannot argue with?,text
+9,dilemma,playful_spicy,Would you rather wear matching silk robes or matching oversized hoodies for a private date?,text
+9,dilemma,playful_spicy,Would you rather have a secret rendezvous planned by me or a spontaneous adventure planned by you?,text
+9,dilemma,playful_spicy,Would you rather try a romantic roleplay with costumes or one that relies only on conversation?,text
+9,dilemma,playful_spicy,Would you rather have a kiss marathon with breaks for laughter or a slow dance marathon with no breaks?,text
+9,dilemma,playful_spicy,Would you rather choose one daring question for me or answer three daring questions yourself?,text
+9,dilemma,playful_spicy,Would you rather have me whisper a compliment in public or save it for behind closed doors?,text
+9,dilemma,playful_spicy,Would you rather make a bet about who initiates our next kiss or who falls asleep first?,text
+9,dilemma,playful_spicy,Would you rather play a guessing game using only touches or one using only whispered clues?,text
+9,dilemma,playful_spicy,Would you rather receive a romantic dare by text at noon or a surprise in person at midnight?,text
+9,dilemma,playful_spicy,Would you rather have a private date with a strict no-phone rule or a playful photo challenge?,text
+9,dilemma,chess_brain,Would you rather sacrifice your queen to save our relationship or sacrifice your pride to save an argument?,text
+9,dilemma,chess_brain,Would you rather win every opening and struggle in the endgame or start badly and finish brilliantly?,text
+9,dilemma,chess_brain,Would you rather face my strongest opening or my most unpredictable romantic surprise?,text
+9,dilemma,chess_brain,Would you rather play blindfold chess while I whisper distractions or play speed chess while I flirt?,text
+9,dilemma,chess_brain,Would you rather trade queens for peace or keep the tension and fight for a beautiful checkmate?,text
+9,dilemma,chess_brain,Would you rather win a match and owe me a date or lose a match and choose the date?,text
+9,dilemma,chess_brain,Would you rather have a perfect chess memory or a perfect memory of every sweet thing I say?,text
+9,dilemma,chess_brain,Would you rather be my toughest opponent or my favourite teammate?,text
+9,dilemma,chess_brain,Would you rather spend an evening analysing one brilliant game or inventing a new game together?,text
+9,dilemma,chess_brain,Would you rather risk a daring gambit for a quick win or build a slow position for a certain finish?,text
+9,dilemma,chess_brain,Would you rather be able to predict my next chess move or my next romantic move?,text
+9,dilemma,chess_brain,Would you rather play one long classical game or ten chaotic bullet games?,text
+9,dilemma,chess_brain,Would you rather win by a spectacular sacrifice or by a sneaky pawn promotion?,text
+9,dilemma,chess_brain,Would you rather have me teach you a secret opening or teach me a secret way to distract you?,text
+9,dilemma,chess_brain,Would you rather be checkmated by a pawn or outsmarted by a move you suggested?,text
+9,dilemma,chess_brain,Would you rather play chess on a rooftop at midnight or on a beach at sunrise?,text
+9,dilemma,chess_brain,Would you rather lose your rook for a kiss or lose your bishop for a weekend getaway?,text
+9,dilemma,chess_brain,Would you rather have a chess clock that adds time for every kiss or one that pauses during hugs?,text
+9,dilemma,chess_brain,Would you rather defend a difficult position together or attack a strong opponent together?,text
+9,dilemma,chess_brain,Would you rather have a rematch immediately after losing or make the loser plan our next date?,text
+9,dilemma,chess_brain,Would you rather know every opening trap I know or every endgame trick I have learned?,text
+9,dilemma,chess_brain,Would you rather play a tournament as a team or compete individually for one ridiculous trophy?,text
+9,dilemma,chess_brain,Would you rather sacrifice a piece to create an unforgettable attack or protect every piece and grind out a win?,text
+9,dilemma,chess_brain,Would you rather have our relationship represented by a king and queen or by two knights working together?,text
+9,dilemma,chess_brain,Would you rather play a game where every check earns a compliment or every capture earns a kiss?,text
+9,dilemma,chess_brain,Would you rather have to explain every move aloud or play silently while making dramatic faces?,text
+9,dilemma,chess_brain,Would you rather beat me with a brilliant strategy or lose after I make a hilarious blunder?,text
+9,dilemma,chess_brain,Would you rather have a chessboard with pieces named after our inside jokes or pieces shaped like tiny versions of us?,text
+9,dilemma,chess_brain,Would you rather let me choose your opening or let me choose your romantic reward?,text
+9,dilemma,chess_brain,Would you rather face a surprise opening you have never studied or a position with only thirty seconds left?,text
+9,dilemma,chess_brain,Would you rather castle kingside for safety or launch an attack and trust me to cover you?,text
+9,dilemma,chess_brain,Would you rather promote a pawn to a queen or keep it as a pawn for sentimental reasons?,text
+9,dilemma,chess_brain,Would you rather have a perfect draw together or a dramatic win where one of us blunders at the end?,text
+9,dilemma,chess_brain,Would you rather play chess while sharing one chair or play separately with a kiss between every move?,text
+9,dilemma,chess_brain,Would you rather be famous for a legendary chess match or for the most romantic chess-themed proposal?,text
+9,dilemma,chess_brain,Would you rather let the loser cook dinner or let the winner choose the next weekend destination?,text
+9,dilemma,chess_brain,Would you rather have a chess puzzle named after our relationship or a chess opening named after our first date?,text
+9,dilemma,chess_brain,Would you rather spend a whole night solving chess puzzles together or inventing impossible chess variants?,text
+9,dilemma,chess_brain,Would you rather be the king who needs protection or the queen who controls the whole board?,text
+9,dilemma,chess_brain,Would you rather win with a quiet positional squeeze or a wild queen sacrifice?,text
+9,dilemma,chess_brain,Would you rather have your chess rating rise together or have your ability to read each other rise together?,text
+9,dilemma,chess_brain,Would you rather play a final match for bragging rights or a final match for a very tempting prize?,text
+9,dilemma,chess_brain,Would you rather be forced to play only pawns for a game or play with your pieces starting on random squares?,text
+9,dilemma,unhinged,Would you rather have a tiny orchestra follow us everywhere or a narrator announce our daily decisions?,text
+9,dilemma,unhinged,Would you rather fight one horse-sized pigeon or fifty pigeon-sized horses?,text
+9,dilemma,unhinged,Would you rather have your thoughts appear as subtitles or have your dreams broadcast as a morning news report?,text
+9,dilemma,unhinged,Would you rather share a house with a polite ghost or a sarcastic talking parrot?,text
+9,dilemma,unhinged,Would you rather have to sing every password or dance every time a door opens?,text
+9,dilemma,unhinged,Would you rather own a fridge that judges your snacks or a mirror that gives brutally honest fashion advice?,text
+9,dilemma,unhinged,Would you rather have spaghetti for hair or popcorn that falls out whenever you laugh?,text
+9,dilemma,unhinged,Would you rather be followed by dramatic theme music or by a person who announces your entrance?,text
+9,dilemma,unhinged,Would you rather have a pet dragon the size of a cat or a cat the size of a dragon?,text
+9,dilemma,unhinged,Would you rather speak only in movie quotes for a day or communicate only through sound effects?,text
+9,dilemma,unhinged,Would you rather have unlimited pizza but no plates or unlimited cake but no forks?,text
+9,dilemma,unhinged,Would you rather be able to teleport only into supermarkets or fly only while holding a shopping bag?,text
+9,dilemma,unhinged,Would you rather have every sneeze produce confetti or every hiccup play a trumpet sound?,text
+9,dilemma,unhinged,Would you rather be haunted by a ghost who gives relationship advice or a ghost who critiques your chess moves?,text
+9,dilemma,unhinged,Would you rather have a personal hype person or a personal fact-checker following you around?,text
+9,dilemma,unhinged,Would you rather wear shoes that squeak compliments or a hat that reveals your mood?,text
+9,dilemma,unhinged,Would you rather have to name every pigeon you meet or salute every dog that passes?,text
+9,dilemma,unhinged,Would you rather live in a house where the stairs move or one where every cupboard contains a surprise?,text
+9,dilemma,unhinged,Would you rather have a robot that argues with you or a toaster that tells your secrets?,text
+9,dilemma,unhinged,Would you rather have your laugh replaced by a goat sound or your sneeze replaced by a foghorn?,text
+9,dilemma,unhinged,Would you rather be able to understand babies or negotiate with mosquitoes?,text
+9,dilemma,unhinged,Would you rather have a personal chef who only cooks breakfast or a butler who only gives dramatic announcements?,text
+9,dilemma,unhinged,Would you rather have to wear a cape every Tuesday or a crown every Saturday?,text
+9,dilemma,unhinged,Would you rather discover that your houseplants gossip about you or that your shoes have formed a union?,text
+9,dilemma,unhinged,Would you rather have a pet penguin that follows you everywhere or a miniature elephant that sleeps in your bathtub?,text
+9,dilemma,unhinged,Would you rather fight a goose for your lunch or negotiate with a raccoon for your car keys?,text
+9,dilemma,unhinged,Would you rather have to explain every meme to your grandparents or every family tradition to an alien?,text
+9,dilemma,unhinged,Would you rather receive a mysterious package every Monday or an anonymous compliment every Friday?,text
+9,dilemma,unhinged,Would you rather have a doorbell that plays your most embarrassing voice note or a phone ringtone that reveals your crush?,text
+9,dilemma,unhinged,Would you rather be able to pause everyone else's dancing or control the background music of every room?,text
+9,dilemma,unhinged,Would you rather have a tiny version of yourself giving advice or a giant version of your partner cheering you on?,text
+9,dilemma,unhinged,Would you rather have to wear matching outfits with a stranger or swap wardrobes with your partner for a week?,text
+9,dilemma,unhinged,Would you rather be trapped in a lift with a magician or on a bus with a conspiracy theorist?,text
+9,dilemma,unhinged,Would you rather have every lie trigger a dramatic drumroll or every truth trigger a choir?,text
+9,dilemma,unhinged,Would you rather have a personal cloud that rains only over you or a sunbeam that follows you indoors?,text
+9,dilemma,unhinged,Would you rather have to communicate with aliens using chess moves or with dolphins using karaoke?,text
+9,dilemma,unhinged,Would you rather find a secret room full of board games or a secret room full of desserts?,text
+9,dilemma,unhinged,Would you rather have your pet choose your hairstyle or your neighbour choose your wedding playlist?,text
+9,dilemma,unhinged,Would you rather be famous for inventing a useless gadget or for winning an absurd world championship?,text
+9,dilemma,unhinged,Would you rather have a tiny marching band in your kitchen or a dramatic fog machine in your bathroom?,text
+9,dilemma,unhinged,Would you rather have to wear oven mitts for a day or roller skates for a week?,text
+9,dilemma,unhinged,Would you rather have a dramatic announcer narrate your grocery shopping or a choir sing whenever you find a bargain?,text
+```csv
+9,dilemma,scenarios,Would you rather spend seven days together in Paris with no itinerary or seven days in Bali with every adventure planned?,text
+9,dilemma,scenarios,Would you rather have our first reunion during a thunderstorm or beneath a spectacular sunset?,text
+9,dilemma,scenarios,Would you rather spend a weekend in a castle with secret rooms or a luxury island villa with a private beach?,text
+9,dilemma,scenarios,Would you rather take a spontaneous midnight flight somewhere or wake up to discover I secretly planned our vacation?,text
+9,dilemma,scenarios,Would you rather get trapped together in a luxury hotel during a storm or stranded at an airport overnight?,text
+9,dilemma,scenarios,Would you rather explore an unfamiliar country by motorcycle or explore it by luxury train?,text
+9,dilemma,scenarios,Would you rather have a romantic dinner in a glass restaurant underwater or a private restaurant suspended above a city?,text
+9,dilemma,scenarios,Would you rather spend Christmas together in a snowy cabin or New Year's Eve on a tropical island?,text
+9,dilemma,scenarios,Would you rather have a surprise reunion at the airport or discover me waiting outside your house?,text
+9,dilemma,scenarios,Would you rather spend an entire vacation exploring ancient castles or discovering hidden beaches?,text
+9,dilemma,scenarios,Would you rather go on a spontaneous camping trip with questionable equipment or a luxury cruise with endless entertainment?,text
+9,dilemma,scenarios,Would you rather have our first holiday photographed professionally or documented secretly by ourselves?,text
+9,dilemma,scenarios,Would you rather spend a night in a glass house overlooking a forest or a floating villa overlooking the ocean?,text
+9,dilemma,scenarios,Would you rather attend a glamorous masquerade ball together or throw an outrageous private costume party?,text
+9,dilemma,scenarios,Would you rather spend a whole day exploring my childhood memories or showing me every corner of yours?,text
+9,dilemma,scenarios,Would you rather take a helicopter ride over a beautiful city or a private boat ride around hidden islands?,text
+9,dilemma,scenarios,Would you rather have an entire amusement park reserved for us or an entire cinema reserved for our movie marathon?,text
+9,dilemma,scenarios,Would you rather spend a weekend in a luxury penthouse with room service or a secluded cottage with homemade meals?,text
+9,dilemma,scenarios,Would you rather have our first anniversary celebration planned by strangers or plan every detail together?,text
+9,dilemma,scenarios,Would you rather get matching tattoos during an overseas adventure or exchange meaningful custom jewelry during a private dinner?,text
+9,dilemma,scenarios,Would you rather have a romantic dinner interrupted by a surprise fireworks display or by a surprise musical performance?,text
+9,dilemma,scenarios,Would you rather spend a month travelling around the world together or move into our dream home immediately?,text
+9,dilemma,desires,Would you rather have me kiss you unexpectedly during a conversation or pull you into a slow dance without explanation?,text
+9,dilemma,desires,Would you rather receive a collection of handwritten love letters or a collection of personal voice recordings?,text
+9,dilemma,desires,Would you rather spend an entire night discovering each other's favourite kisses or discovering each other's favourite romantic gestures?,text
+9,dilemma,desires,Would you rather have me whisper your favourite compliments or tell you exactly what makes you irresistible?,text
+9,dilemma,desires,Would you rather have a passionate kiss that leaves you speechless or a tender kiss that makes you feel completely safe?,text
+9,dilemma,desires,Would you rather be surprised with a romantic bedroom makeover or a surprise weekend getaway?,text
+9,dilemma,desires,Would you rather have me initiate every kiss for one day or challenge you to initiate every kiss?,text
+9,dilemma,desires,Would you rather explore a romantic massage together or learn a new couples dance together?,text
+9,dilemma,desires,Would you rather have a playful pillow fight that ends in cuddles or a slow dance that ends in kisses?,text
+9,dilemma,desires,Would you rather receive a seductive voice message during the day or a mysterious romantic invitation at night?,text
+9,dilemma,desires,Would you rather spend a whole afternoon wrapped around each other or a whole evening exploring a new city together?,text
+9,dilemma,desires,Would you rather have me choose your most romantic outfit or choose something you know will distract me?,text
+9,dilemma,desires,Would you rather discover my most unexpected romantic preference or reveal your most secretly desired experience?,text
+9,dilemma,desires,Would you rather have a surprise kiss during breakfast or a surprise embrace while watching the sunset?,text
+9,dilemma,desires,Would you rather spend your first romantic night with spontaneous adventures or carefully planned surprises?,text
+9,dilemma,desires,Would you rather have me serenade you terribly or dance for you surprisingly well?,text
+9,dilemma,desires,Would you rather share a private bubble bath or enjoy a private couples spa experience?,text
+9,dilemma,desires,Would you rather have me tell you a daring fantasy or demonstrate a romantic surprise you never expected?,text
+9,dilemma,desires,Would you rather be kissed slowly while standing or pulled onto a comfortable lap for a long embrace?,text
+9,dilemma,desires,Would you rather have a weekend of spontaneous romantic adventures or a weekend of uninterrupted affection?,text
+9,dilemma,desires,Would you rather receive a surprise midnight kiss or a surprise morning kiss before you wake completely?,text
+9,dilemma,desires,Would you rather have me plan a mysterious romantic challenge or let you design one for me?,text
+9,dilemma,emotional,Would you rather know every secret I have ever kept or every dream I have never told anyone?,text
+9,dilemma,emotional,Would you rather be the person I run to when everything goes wrong or the person I celebrate with when everything goes right?,text
+9,dilemma,emotional,Would you rather hear the moment I realised I loved you or the moment I realised I wanted forever with you?,text
+9,dilemma,emotional,Would you rather share a difficult truth that brings us closer or a beautiful secret that makes us laugh forever?,text
+9,dilemma,emotional,Would you rather have me understand your silence or know exactly when my words are hurting you?,text
+9,dilemma,emotional,Would you rather experience one perfect day together or have a thousand ordinary days where we never stop choosing each other?,text
+9,dilemma,emotional,Would you rather know what I fear losing most or what I secretly hope to become?,text
+9,dilemma,emotional,Would you rather have a partner who challenges your beliefs or one who shares almost all your beliefs?,text
+9,dilemma,emotional,Would you rather hear my honest opinion even when it hurts or receive my gentle reassurance when you feel vulnerable?,text
+9,dilemma,emotional,Would you rather be remembered for making me feel safe or for making me feel alive?,text
+9,dilemma,emotional,Would you rather have me understand your worst day without explanation or celebrate your smallest victory like a major achievement?,text
+9,dilemma,emotional,Would you rather know how I describe you when you are absent or how I imagine our future when I am alone?,text
+9,dilemma,emotional,Would you rather receive a long apology explaining everything or a quiet embrace followed by changed behaviour?,text
+9,dilemma,emotional,Would you rather revisit our earliest conversations or read a letter from our future selves?,text
+9,dilemma,emotional,Would you rather have someone who always knows what to say or someone who always knows when to listen?,text
+9,dilemma,emotional,Would you rather share your biggest disappointment or reveal something you are secretly proud of?,text
+9,dilemma,emotional,Would you rather be completely understood by one person or admired by a million people?,text
+9,dilemma,emotional,Would you rather know every reason I am afraid of losing you or every reason I believe we will last?,text
+9,dilemma,emotional,Would you rather build a marriage based on endless adventure or one built around peaceful everyday companionship?,text
+9,dilemma,emotional,Would you rather hear what I would change about our past or what I would protect at all costs in our future?,text
+9,dilemma,emotional,Would you rather be loved through grand sacrifices or through a million tiny thoughtful decisions?,text
+9,dilemma,hypotheticals,Would you rather switch bodies for twenty-four hours or switch memories for twenty-four hours?,text
+9,dilemma,hypotheticals,Would you rather live forever together in your favourite fictional world or create an entirely new world together?,text
+9,dilemma,hypotheticals,Would you rather know the exact day you will meet your soulmate or the exact day you will achieve your biggest dream?,text
+9,dilemma,hypotheticals,Would you rather have the ability to pause time during kisses or rewind time during arguments?,text
+9,dilemma,hypotheticals,Would you rather receive a letter from your future child or a letter from yourselves fifty years into marriage?,text
+9,dilemma,hypotheticals,Would you rather be able to revisit one childhood day together or preview one future family celebration?,text
+9,dilemma,hypotheticals,Would you rather have one billion dollars with no privacy or a modest fortune with complete freedom?,text
+9,dilemma,hypotheticals,Would you rather discover that we were destined to meet or discover that we accidentally changed each other's destiny?,text
+9,dilemma,hypotheticals,Would you rather have one wish that changes the world or ten wishes that improve our lives?,text
+9,dilemma,hypotheticals,Would you rather spend one year in the past together or ten years in the future together?,text
+9,dilemma,hypotheticals,Would you rather be able to communicate through dreams or teleport to each other once every week?,text
+9,dilemma,hypotheticals,Would you rather know the answer to every question or ask the universe one completely unrestricted question?,text
+9,dilemma,hypotheticals,Would you rather have a house where every room changes with your mood or a house where every room recreates a shared memory?,text
+9,dilemma,hypotheticals,Would you rather become world-famous together or live anonymously while secretly changing thousands of lives?,text
+9,dilemma,hypotheticals,Would you rather spend a day with your teenage self or a day with your eighty-year-old self?,text
+9,dilemma,hypotheticals,Would you rather have the ability to read each other's dreams or exchange dreams every night?,text
+9,dilemma,hypotheticals,Would you rather discover a portal to any country or a portal to any historical period?,text
+9,dilemma,hypotheticals,Would you rather know every language fluently or master every musical instrument?,text
+9,dilemma,hypotheticals,Would you rather have unlimited holidays together or unlimited financial freedom to pursue your individual dreams?,text
+9,dilemma,hypotheticals,Would you rather have one day where nobody can lie or one day where everybody must answer every question?,text
+9,dilemma,hypotheticals,Would you rather be able to relive your happiest memory together or create a new perfect memory every month?,text
+9,dilemma,playful_spicy,Would you rather play a game where the loser removes an accessory or the winner chooses a romantic dare?,text
+9,dilemma,playful_spicy,Would you rather have a ten-minute kissing challenge or a ten-minute whispering challenge?,text
+9,dilemma,playful_spicy,Would you rather let me plan a mysterious bedroom surprise or give me three clues about what you want?,text
+9,dilemma,playful_spicy,Would you rather play romantic truth or dare with a stopwatch or with a mysterious spinning wheel?,text
+9,dilemma,playful_spicy,Would you rather have me describe a fantasy in your ear or write it down for you to discover?,text
+9,dilemma,playful_spicy,Would you rather play a staring contest where the loser gives a kiss or a staring contest where the winner chooses a dare?,text
+9,dilemma,playful_spicy,Would you rather have a spontaneous romantic dance or a deliberately distracting private performance?,text
+9,dilemma,playful_spicy,Would you rather receive an unexpected romantic challenge at breakfast or an unexpected romantic invitation at midnight?,text
+9,dilemma,playful_spicy,Would you rather have me choose your secret nickname or invent a secret gesture that only we understand?,text
+9,dilemma,playful_spicy,Would you rather play a blindfolded taste-testing game or a blindfolded kiss-identification game?,text
+9,dilemma,playful_spicy,Would you rather have an evening of daring questions or an evening of increasingly ridiculous romantic dares?,text
+9,dilemma,playful_spicy,Would you rather let me choose the location of our first kiss or choose the exact moment?,text
+9,dilemma,playful_spicy,Would you rather have a romantic roleplay as secret agents or as two strangers on a luxury cruise?,text
+9,dilemma,playful_spicy,Would you rather exchange your boldest fantasies by voice note or reveal them face to face?,text
+9,dilemma,playful_spicy,Would you rather have me plan a surprise date with a secret dress code or a secret destination?,text
+9,dilemma,playful_spicy,Would you rather play a game where every wrong guess earns a kiss or every correct guess earns a confession?,text
+9,dilemma,playful_spicy,Would you rather receive a surprise massage with romantic music or a surprise dance with romantic whispers?,text
+9,dilemma,playful_spicy,Would you rather spend an evening taking turns controlling the music or controlling the romantic challenges?,text
+9,dilemma,playful_spicy,Would you rather have a secret romantic password or a secret romantic handshake?,text
+9,dilemma,playful_spicy,Would you rather be dared to make me blush or dared to make me speechless?,text
+9,dilemma,playful_spicy,Would you rather have your partner plan a mysterious surprise behind a locked door or a surprise beneath the stars?,text
+9,dilemma,playful_spicy,Would you rather play a game where you can only communicate through kisses or only through whispered compliments?,text
+9,dilemma,chess_brain,Would you rather lose your queen to save my king or lose your entire attack to protect our shared strategy?,text
+9,dilemma,chess_brain,Would you rather beat me with a brilliant opening trap or defeat me with an impossible-looking endgame?,text
+9,dilemma,chess_brain,Would you rather have a chessboard that predicts our arguments or one that predicts our romantic decisions?,text
+9,dilemma,chess_brain,Would you rather play chess for an entire weekend or spend an entire weekend inventing our own chess variant?,text
+9,dilemma,chess_brain,Would you rather have every blunder forgiven immediately or every brilliant move rewarded with a surprise date?,text
+9,dilemma,chess_brain,Would you rather face me in a championship final or partner with me against the world's strongest team?,text
+9,dilemma,chess_brain,Would you rather sacrifice three pieces for a beautiful checkmate or defend every piece for an unforgettable draw?,text
+9,dilemma,chess_brain,Would you rather play on a giant life-sized chessboard or on a floating chessboard above the ocean?,text
+9,dilemma,chess_brain,Would you rather have a chess clock that never runs out or a chessboard that changes position every minute?,text
+9,dilemma,chess_brain,Would you rather know my opening preparation or know every trick I have planned for the endgame?,text
+9,dilemma,chess_brain,Would you rather win a million-dollar chess tournament or win a private tournament where the prize is our dream vacation?,text
+9,dilemma,chess_brain,Would you rather play a game where every move reveals a secret or every capture reveals a romantic confession?,text
+9,dilemma,chess_brain,Would you rather be my permanent chess rival or my permanent partner in doubles chess?,text
+9,dilemma,chess_brain,Would you rather have an engine calculate every move or trust only your intuition and creativity?,text
+9,dilemma,chess_brain,Would you rather win through a queen sacrifice or win through a pawn promotion nobody saw coming?,text
+9,dilemma,chess_brain,Would you rather play chess blindfolded while I describe the board or play normally while I deliberately distract you?,text
+9,dilemma,chess_brain,Would you rather have the power to undo one blunder per game or force me to replay one of mine?,text
+9,dilemma,chess_brain,Would you rather name a chess opening after our love story or have a chess puzzle dedicated to our first meeting?,text
+9,dilemma,chess_brain,Would you rather play a game with only knights and bishops or a game with only rooks and queens?,text
+9,dilemma,chess_brain,Would you rather sacrifice your queen for a romantic reward or sacrifice your pride by admitting I played brilliantly?,text
+9,dilemma,chess_brain,Would you rather have a chess match where the winner chooses dinner or one where the winner chooses the honeymoon destination?,text
+9,dilemma,chess_brain,Would you rather become a grandmaster together or become famous for the most ridiculous chess rivalry ever recorded?,text
+9,dilemma,unhinged,Would you rather have a personal narrator who announces your romantic thoughts or a soundtrack that plays whenever you feel jealous?,text
+9,dilemma,unhinged,Would you rather fight one hundred angry chickens or negotiate a peace treaty with one extremely intelligent chimpanzee?,text
+9,dilemma,unhinged,Would you rather have your dreams reviewed by a panel of judges or your search history narrated on live television?,text
+9,dilemma,unhinged,Would you rather own a talking refrigerator that gives relationship advice or a talking mirror that predicts your future?,text
+9,dilemma,unhinged,Would you rather have every lie turn your hair blue or every embarrassing memory appear as a floating hologram?,text
+9,dilemma,unhinged,Would you rather be chased by a very determined penguin or supervised by a very disappointed giraffe?,text
+9,dilemma,unhinged,Would you rather have a personal theme song that changes with your mood or a personal dance that happens whenever you enter a room?,text
+9,dilemma,unhinged,Would you rather live in a house where the furniture moves at night or a house where the walls occasionally sing?,text
+9,dilemma,unhinged,Would you rather have a pet crocodile that thinks it is a lapdog or a pet lion that thinks it is a house cat?,text
+9,dilemma,unhinged,Would you rather have to explain every decision to a council of sarcastic goats or defend every opinion before a jury of parrots?,text
+9,dilemma,unhinged,Would you rather have your phone automatically send your unspoken thoughts or have your dreams automatically become your status updates?,text
+9,dilemma,unhinged,Would you rather be able to turn invisible only when embarrassed or fly only when extremely excited?,text
+9,dilemma,unhinged,Would you rather have an army of tiny robots that clean everything or an army of tiny chefs that prepare every snack?,text
+9,dilemma,unhinged,Would you rather be married to someone who speaks entirely in riddles or someone who communicates entirely through dramatic opera?,text
+9,dilemma,unhinged,Would you rather discover that your neighbour is secretly an alien or discover that your favourite celebrity lives inside your wardrobe?,text
+9,dilemma,unhinged,Would you rather have to wear a wedding dress to work every Monday or a superhero costume to every family gathering?,text
+9,dilemma,unhinged,Would you rather have a personal army of ducks or a personal army of extremely judgmental cats?,text
+9,dilemma,unhinged,Would you rather have every meal taste like your favourite food or every drink taste like your favourite dessert?,text
+9,dilemma,unhinged,Would you rather be trapped in a supermarket overnight with a comedian or in a library overnight with a magician?,text
+9,dilemma,unhinged,Would you rather have your shadow dance independently or have your reflection constantly disagree with you?,text
+9,dilemma,unhinged,Would you rather be able to summon unlimited balloons or summon unlimited chocolate whenever you sneeze?,text
+9,dilemma,unhinged,Would you rather have a house built entirely from Lego or a house where everything is made from edible chocolate?,text
+9,dilemma,unhinged,Would you rather have a tiny elephant follow you everywhere or a giant hamster demand daily attention?,text
+9,dilemma,unhinged,Would you rather have to fight your own clone in chess or compete against your future self in karaoke?,text
+9,dilemma,unhinged,Would you rather have a personal assistant who tells embarrassing stories about you or a bodyguard who is afraid of butterflies?,text
+9,dilemma,unhinged,Would you rather have to live with a dramatic vampire or share an apartment with an overly friendly zombie?,text
+9,dilemma,unhinged,Would you rather have a magic remote that changes the weather or one that changes everyone's dance moves?,text
+9,dilemma,unhinged,Would you rather become the world's greatest professional napper or the world's most celebrated competitive eater?,text
+9,dilemma,unhinged,Would you rather have a talking dog who reveals your secrets or a talking cat who criticizes your decisions?,text
+9,dilemma,unhinged,Would you rather have every door announce your arrival or every window applaud when you look outside?,text
+9,dilemma,unhinged,Would you rather spend a week speaking only in Shakespearean English or communicating only through badly translated proverbs?,text
+9,dilemma,unhinged,Would you rather have a magical wardrobe that produces perfect outfits or a magical kitchen that produces perfect meals?,text
+9,dilemma,unhinged,Would you rather have a pet octopus that solves puzzles or a pet raven that steals shiny things for you?,text
+9,dilemma,unhinged,Would you rather have to compete in the Olympics for pillow fighting or represent your country in professional hide-and-seek?,text
+9,dilemma,unhinged,Would you rather have your every thought narrated by Morgan Freeman or your every movement accompanied by a dramatic orchestra?,text
+9,dilemma,unhinged,Would you rather discover that your entire life is a reality show or discover that everyone else is secretly an actor?,text
+9,dilemma,unhinged,Would you rather have an invisible roommate who rearranges your furniture or a visible roommate who rearranges your opinions?,text
+9,dilemma,unhinged,Would you rather be able to communicate with furniture or negotiate with extremely stubborn traffic lights?,text
+9,dilemma,unhinged,Would you rather have a personal chef who insults your food choices or a personal trainer who flirts with your couch?,text
+9,dilemma,unhinged,Would you rather have to enter every room doing a backflip or leave every room by moonwalking?,text
+9,dilemma,unhinged,Would you rather have a magical hat that grants confidence or magical socks that grant incredible dancing skills?,text
+9,dilemma,unhinged,Would you rather be followed everywhere by a marching band or have a choir sing your most embarrassing memories?,text
+9,dilemma,unhinged,Would you rather live in a world where everyone is brutally honest or a world where everyone communicates through compliments?,text
+9,dilemma,unhinged,Would you rather have a pet dinosaur that fits in your pocket or a pet whale that follows your boat?,text
+9,dilemma,unhinged,Would you rather be able to control gravity in your bedroom or control time in your kitchen?,text
+9,dilemma,unhinged,Would you rather have every argument settled by a dance battle or every household decision settled by a wrestling match?,text
+9,dilemma,unhinged,Would you rather have a magical phone that answers questions about the future or a magical mirror that reveals alternate versions of you?,text
+9,dilemma,unhinged,Would you rather have to wear a crown every time you lie or wear a cape every time you tell the truth?,text
+9,dilemma,unhinged,Would you rather be famous for inventing the world's most useless invention or for breaking the world record for sleeping?,text

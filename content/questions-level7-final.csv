@@ -1,0 +1,478 @@
+level,category,subcategory,prompt,action_type
+7,likelier,public_moments,Who's more likely to introduce the other as their future husband or wife before anyone asks?,compare
+7,likelier,public_moments,Who's more likely to steal food from the other's plate after claiming they're not hungry?,compare
+7,likelier,public_moments,Who's more likely to turn a five-minute photo stop into a full photoshoot?,compare
+7,likelier,public_moments,Who's more likely to accidentally call the other by a ridiculously embarrassing pet name in public?,compare
+7,likelier,public_moments,Who's more likely to start holding hands and refuse to let go in a crowded market?,compare
+7,likelier,public_moments,Who's more likely to start a friendly argument with a waiter about which dessert is superior?,compare
+7,likelier,public_moments,Who's more likely to kiss the other goodbye repeatedly until someone complains?,compare
+7,likelier,public_moments,Who's more likely to take 47 pictures before approving one couple photograph?,compare
+7,likelier,public_moments,Who's more likely to start dancing in a restaurant when their song unexpectedly plays?,compare
+7,likelier,public_moments,Who's more likely to introduce themselves to another couple and become friends within ten minutes?,compare
+7,likelier,public_moments,Who's more likely to insist on carrying all the shopping bags just to impress the other?,compare
+7,likelier,public_moments,Who's more likely to embarrass the other by loudly singing their favourite love song in public?,compare
+7,likelier,public_moments,Who's more likely to secretly arrange a surprise date without revealing anything beforehand?,compare
+7,likelier,public_moments,Who's more likely to get jealous when someone compliments their partner a little too enthusiastically?,compare
+7,likelier,public_moments,Who's more likely to turn a simple walk into an unplanned three-hour adventure?,compare
+7,likelier,public_moments,Who's more likely to ask a complete stranger to take fifteen couple pictures?,compare
+7,likelier,public_moments,Who's more likely to start laughing uncontrollably during a serious public conversation?,compare
+7,likelier,public_moments,Who's more likely to feed the other a bite of food in front of everyone?,compare
+7,likelier,public_moments,Who's more likely to drag the other into a clothing store just to choose outfits for them?,compare
+7,likelier,public_moments,Who's more likely to turn a family gathering into an opportunity for excessive cuddling?,compare
+7,likelier,public_moments,Who's more likely to defend the other during an argument even before hearing the full story?,compare
+7,likelier,public_moments,Who's more likely to spontaneously buy matching accessories during a shopping trip?,compare
+7,likelier,public_moments,Who's more likely to start a public staring contest just to make the other laugh?,compare
+7,likelier,public_moments,Who's more likely to order an unnecessarily expensive meal because the other mentioned craving it?,compare
+7,likelier,public_moments,Who's more likely to whisper a ridiculous inside joke during a serious church service or ceremony?,compare
+7,likelier,public_moments,Who's more likely to demand a proper goodbye kiss even when the taxi is already waiting?,compare
+7,likelier,public_moments,Who's more likely to accidentally reveal a surprise anniversary plan in front of the person?,compare
+7,likelier,public_moments,Who's more likely to notice someone checking out their partner and immediately move closer?,compare
+7,likelier,public_moments,Who's more likely to turn grocery shopping into a competition over who chooses better products?,compare
+7,likelier,public_moments,Who's more likely to get distracted watching the other walk ahead in a crowded place?,compare
+7,likelier,public_moments,Who's more likely to insist on taking a photograph at every location during a vacation?,compare
+7,likelier,public_moments,Who's more likely to unexpectedly start telling strangers the story of how the relationship began?,compare
+7,likelier,public_moments,Who's more likely to hold the other's hand under the table throughout dinner?,compare
+7,likelier,public_moments,Who's more likely to make a dramatic scene out of being reunited after a short separation?,compare
+7,likelier,private_desires,Who's more likely to initiate our first kiss and then struggle to stop smiling?,compare
+7,likelier,private_desires,Who's more likely to request a kiss that lasts considerably longer than originally planned?,compare
+7,likelier,private_desires,Who's more likely to suggest turning off the lights and enjoying a candlelit evening together?,compare
+7,likelier,private_desires,Who's more likely to initiate a passionate makeout session during our first private evening?,compare
+7,likelier,private_desires,Who's more likely to want a long romantic massage that gradually becomes more intimate?,compare
+7,likelier,private_desires,Who's more likely to suggest wearing nothing but an oversized shirt around our future home?,compare
+7,likelier,private_desires,Who's more likely to request kisses in several unexpected places just to discover what feels best?,compare
+7,likelier,private_desires,Who's more likely to suggest a blindfolded kissing game during a romantic evening?,compare
+7,likelier,private_desires,Who's more likely to become distracted by how attractive the other looks in sleepwear?,compare
+7,likelier,private_desires,Who's more likely to initiate a spontaneous cuddle session that lasts an entire afternoon?,compare
+7,likelier,private_desires,Who's more likely to suggest exploring each other's romantic boundaries through a daring question game?,compare
+7,likelier,private_desires,Who's more likely to request a kiss against the bedroom door during our first reunion?,compare
+7,likelier,private_desires,Who's more likely to want the bedroom decorated with candles before a romantic night?,compare
+7,likelier,private_desires,Who's more likely to initiate a playful wrestling match that ends in an affectionate surrender?,compare
+7,likelier,private_desires,Who's more likely to suggest showering together once we finally have complete privacy?,compare
+7,likelier,private_desires,Who's more likely to get so distracted during a kiss that they forget what they were saying?,compare
+7,likelier,private_desires,Who's more likely to ask for one more kiss at least twenty times before bedtime?,compare
+7,likelier,private_desires,Who's more likely to want a romantic evening with phones switched off and bedroom doors locked?,compare
+7,likelier,private_desires,Who's more likely to suggest experimenting with a playful new romantic roleplay?,compare
+7,likelier,private_desires,Who's more likely to be fascinated by seeing the other dressed up in something unexpected?,compare
+7,likelier,private_desires,Who's more likely to initiate a slow dance that gradually turns into a passionate kiss?,compare
+7,likelier,private_desires,Who's more likely to whisper exactly what they want during an intimate moment?,compare
+7,likelier,private_desires,Who's more likely to request an entire evening dedicated to discovering each other's favourite touches?,compare
+7,likelier,private_desires,Who's more likely to become shy when the other starts undressing for the first time?,compare
+7,likelier,private_desires,Who's more likely to suggest recreating a particularly romantic dream in real life?,compare
+7,likelier,private_desires,Who's more likely to initiate a passionate kiss while the other is preparing to sleep?,compare
+7,likelier,private_desires,Who's more likely to suggest spending an entire morning in bed with absolutely no schedule?,compare
+7,likelier,private_desires,Who's more likely to request a kiss in the middle of a serious conversation?,compare
+7,likelier,private_desires,Who's more likely to be curious about trying a romantic getaway with a private swimming pool?,compare
+7,likelier,private_desires,Who's more likely to suggest a night of taking turns fulfilling each other's romantic fantasies?,compare
+7,likelier,private_desires,Who's more likely to want the first intimate night to unfold slowly without any expectations?,compare
+7,likelier,private_desires,Who's more likely to initiate a surprise romantic encounter while the other is completely unsuspecting?,compare
+7,likelier,private_desires,Who's more likely to request cuddling immediately after an intimate moment rather than getting out of bed?,compare
+7,likelier,emotional_reactions,Who's more likely to cry when the airport reunion finally happens after months of waiting?,compare
+7,likelier,emotional_reactions,Who's more likely to replay a recorded voice message just because they miss the other person's voice?,compare
+7,likelier,emotional_reactions,Who's more likely to secretly count down the days until the next reunion?,compare
+7,likelier,emotional_reactions,Who's more likely to become unusually quiet when a conversation touches an emotional childhood memory?,compare
+7,likelier,emotional_reactions,Who's more likely to write a long emotional paragraph and then pretend it was no big deal?,compare
+7,likelier,emotional_reactions,Who's more likely to worry that a short goodnight message means something is wrong?,compare
+7,likelier,emotional_reactions,Who's more likely to apologize first after an argument despite still feeling slightly offended?,compare
+7,likelier,emotional_reactions,Who's more likely to cry during the wedding vows and completely ruin their makeup?,compare
+7,likelier,emotional_reactions,Who's more likely to remember the exact date and time of their first meaningful conversation?,compare
+7,likelier,emotional_reactions,Who's more likely to secretly screenshot an unusually sweet message and revisit it later?,compare
+7,likelier,emotional_reactions,Who's more likely to become emotional when imagining their future children meeting their grandparents?,compare
+7,likelier,emotional_reactions,Who's more likely to notice a change in the other's texting style before anything is explained?,compare
+7,likelier,emotional_reactions,Who's more likely to turn a small misunderstanding into a full relationship investigation?,compare
+7,likelier,emotional_reactions,Who's more likely to need reassurance after watching a heartbreaking romantic movie?,compare
+7,likelier,emotional_reactions,Who's more likely to confess a fear they have been hiding for several years?,compare
+7,likelier,emotional_reactions,Who's more likely to laugh while crying during a deeply emotional conversation?,compare
+7,likelier,emotional_reactions,Who's more likely to become nervous about the first physical reunion despite desperately wanting it?,compare
+7,likelier,emotional_reactions,Who's more likely to remember an insignificant compliment from three years ago?,compare
+7,likelier,emotional_reactions,Who's more likely to overthink a message containing only the word okay?,compare
+7,likelier,emotional_reactions,Who's more likely to start missing the other before a video call has even ended?,compare
+7,likelier,emotional_reactions,Who's more likely to tear up after hearing the other say I am proud of you?,compare
+7,likelier,emotional_reactions,Who's more likely to feel jealous but struggle to admit it directly?,compare
+7,likelier,emotional_reactions,Who's more likely to remember every detail of the other's most embarrassing confession?,compare
+7,likelier,emotional_reactions,Who's more likely to secretly plan an emotional surprise for an ordinary Tuesday?,compare
+7,likelier,emotional_reactions,Who's more likely to need a few minutes to recover after receiving a deeply romantic letter?,compare
+7,likelier,emotional_reactions,Who's more likely to become protective when someone speaks disrespectfully about their partner?,compare
+7,likelier,emotional_reactions,Who's more likely to turn a disagreement into a discussion about their entire future?,compare
+7,likelier,emotional_reactions,Who's more likely to get emotional when hearing their partner pray for them?,compare
+7,likelier,emotional_reactions,Who's more likely to notice when the other says I am fine but clearly is not?,compare
+7,likelier,emotional_reactions,Who's more likely to struggle with saying goodbye even after a completely normal visit?,compare
+7,likelier,emotional_reactions,Who's more likely to confess something embarrassing just to feel completely understood?,compare
+7,likelier,emotional_reactions,Who's more likely to become sentimental while looking through old screenshots of their conversations?,compare
+7,likelier,emotional_reactions,Who's more likely to stay awake thinking about an argument that was resolved hours earlier?,compare
+7,likelier,future_plans,Who's more likely to secretly research wedding venues before an actual engagement?,compare
+7,likelier,future_plans,Who's more likely to choose baby names before discussing whether they even want children?,compare
+7,likelier,future_plans,Who's more likely to start planning our retirement lifestyle during a random Tuesday evening?,compare
+7,likelier,future_plans,Who's more likely to insist that our future home must have a dedicated chess room?,compare
+7,likelier,future_plans,Who's more likely to adopt three pets when we originally agreed on one?,compare
+7,likelier,future_plans,Who's more likely to turn our first holiday together into an annual family tradition?,compare
+7,likelier,future_plans,Who's more likely to start saving money for a house before finding the perfect location?,compare
+7,likelier,future_plans,Who's more likely to design our future bedroom before we even choose a house?,compare
+7,likelier,future_plans,Who's more likely to suggest moving to another country for an unexpected career opportunity?,compare
+7,likelier,future_plans,Who's more likely to want a huge wedding while the other prefers an intimate ceremony?,compare
+7,likelier,future_plans,Who's more likely to plan our tenth wedding anniversary before the first one happens?,compare
+7,likelier,future_plans,Who's more likely to turn our future garden into a vegetable farm?,compare
+7,likelier,future_plans,Who's more likely to suggest opening a business together and becoming business rivals at home?,compare
+7,likelier,future_plans,Who's more likely to choose the names of our future pets based on chess pieces?,compare
+7,likelier,future_plans,Who's more likely to insist on celebrating every monthly relationship milestone even after marriage?,compare
+7,likelier,future_plans,Who's more likely to want a honeymoon that lasts an entire month?,compare
+7,likelier,future_plans,Who's more likely to start researching schools for children we haven't even planned yet?,compare
+7,likelier,future_plans,Who's more likely to surprise the other with a fully booked anniversary vacation?,compare
+7,likelier,future_plans,Who's more likely to suggest building a home library with two enormous reading chairs?,compare
+7,likelier,future_plans,Who's more likely to insist that we grow old in the same neighborhood where we first met?,compare
+7,likelier,future_plans,Who's more likely to plan a family tradition involving matching Christmas pajamas?,compare
+7,likelier,future_plans,Who's more likely to want a house with a ridiculously large kitchen for cooking together?,compare
+7,likelier,future_plans,Who's more likely to suggest recreating our first date every anniversary?,compare
+7,likelier,future_plans,Who's more likely to plan a surprise birthday party twenty years in advance?,compare
+7,likelier,future_plans,Who's more likely to want a retirement home near the beach with absolutely no responsibilities?,compare
+7,likelier,future_plans,Who's more likely to start a joint savings account for spontaneous adventures?,compare
+7,likelier,future_plans,Who's more likely to insist that our future children learn chess before using smartphones?,compare
+7,likelier,future_plans,Who's more likely to volunteer us for hosting every family Christmas celebration?,compare
+7,likelier,future_plans,Who's more likely to suggest getting matching wedding tattoos or permanent couple accessories?,compare
+7,likelier,future_plans,Who's more likely to plan a romantic trip for our fiftieth anniversary?,compare
+7,likelier,future_plans,Who's more likely to dream about becoming the embarrassing grandparents who spoil everyone?,compare
+7,likelier,future_plans,Who's more likely to create a detailed household budget and enforce it like a courtroom judge?,compare
+7,likelier,future_plans,Who's more likely to insist that we renew our wedding vows in a completely different country?,compare
+7,likelier,future_plans,Who's more likely to suggest living abroad for a year just to experience another culture?,compare
+7,likelier,silly_chaos,Who's more likely to accidentally send a romantic message to the wrong family group chat?,compare
+7,likelier,silly_chaos,Who's more likely to laugh so hard during a serious conversation that absolutely nothing gets resolved?,compare
+7,likelier,silly_chaos,Who's more likely to fall asleep during a video call and deny it afterwards?,compare
+7,likelier,silly_chaos,Who's more likely to start an argument over the correct way to pronounce an ordinary word?,compare
+7,likelier,silly_chaos,Who's more likely to use a ridiculous baby voice when asking for food?,compare
+7,likelier,silly_chaos,Who's more likely to accidentally call their partner by their mother's name?,compare
+7,likelier,silly_chaos,Who's more likely to forget why they entered a room and blame the relationship distraction?,compare
+7,likelier,silly_chaos,Who's more likely to send seventeen consecutive voice notes instead of one understandable message?,compare
+7,likelier,silly_chaos,Who's more likely to start singing a song with completely invented lyrics?,compare
+7,likelier,silly_chaos,Who's more likely to laugh at their own joke before finishing the punchline?,compare
+7,likelier,silly_chaos,Who's more likely to accidentally reveal a surprise because they cannot keep secrets?,compare
+7,likelier,silly_chaos,Who's more likely to turn a tiny mosquito into the main villain of the evening?,compare
+7,likelier,silly_chaos,Who's more likely to challenge a child to a competition and take losing personally?,compare
+7,likelier,silly_chaos,Who's more likely to spend thirty minutes choosing a movie and fall asleep during it?,compare
+7,likelier,silly_chaos,Who's more likely to start dancing while brushing their teeth in front of the other?,compare
+7,likelier,silly_chaos,Who's more likely to invent an elaborate excuse for being five minutes late to a video call?,compare
+7,likelier,silly_chaos,Who's more likely to get lost using GPS and confidently insist the map is wrong?,compare
+7,likelier,silly_chaos,Who's more likely to give our future pet a human name like Chairman or Professor?,compare
+7,likelier,silly_chaos,Who's more likely to create a fake argument just to see how dramatically the other reacts?,compare
+7,likelier,silly_chaos,Who's more likely to spend an hour finding the perfect emoji for a simple goodnight message?,compare
+7,likelier,silly_chaos,Who's more likely to accidentally send a screenshot of the conversation being screenshotted?,compare
+7,likelier,silly_chaos,Who's more likely to make a strange noise and then blame the nearest piece of furniture?,compare
+7,likelier,silly_chaos,Who's more likely to start a pillow fight over absolutely nothing?,compare
+7,likelier,silly_chaos,Who's more likely to turn folding laundry into a fashion show?,compare
+7,likelier,silly_chaos,Who's more likely to pretend to be asleep to avoid answering an inconvenient question?,compare
+7,likelier,silly_chaos,Who's more likely to forget an important date despite confidently claiming to have an excellent memory?,compare
+7,likelier,silly_chaos,Who's more likely to give a dramatic acceptance speech after winning a completely meaningless game?,compare
+7,likelier,silly_chaos,Who's more likely to start laughing in the middle of a romantic movie because of an awkward scene?,compare
+7,likelier,silly_chaos,Who's more likely to steal the blanket and then accuse the other of being selfish?,compare
+7,likelier,silly_chaos,Who's more likely to name every household appliance as though they are members of the family?,compare
+7,likelier,silly_chaos,Who's more likely to accidentally wear their shirt inside out during an important date?,compare
+7,likelier,silly_chaos,Who's more likely to turn a simple cooking task into a kitchen disaster and blame the recipe?,compare
+7,likelier,silly_chaos,Who's more likely to start a completely unnecessary competition over who loves the other more?,compare
+7,likelier,chess_brain,Who's more likely to sacrifice their queen for a romantic gesture and call it strategic?,compare
+7,likelier,chess_brain,Who's more likely to claim the opponent's clock has fallen when they are clearly losing?,compare
+7,likelier,chess_brain,Who's more likely to resign dramatically before the checkmate is even visible?,compare
+7,likelier,chess_brain,Who's more likely to spend twenty minutes calculating a move and then blunder their queen?,compare
+7,likelier,chess_brain,Who's more likely to turn a romantic disagreement into a full chess analysis?,compare
+7,likelier,chess_brain,Who's more likely to flirt during a match and immediately lose concentration?,compare
+7,likelier,chess_brain,Who's more likely to celebrate checkmate like they just won a world championship?,compare
+7,likelier,chess_brain,Who's more likely to accuse the other of cheating because the position looks suspiciously brilliant?,compare
+7,likelier,chess_brain,Who's more likely to sacrifice a rook just to prove a ridiculous point?,compare
+7,likelier,chess_brain,Who's more likely to secretly study the other's favourite opening just to win the next match?,compare
+7,likelier,chess_brain,Who's more likely to offer a draw when they are actually terrified of losing?,compare
+7,likelier,chess_brain,Who's more likely to forget the rules during a heated argument over an illegal move?,compare
+7,likelier,chess_brain,Who's more likely to turn a chess victory into a demand for a romantic reward?,compare
+7,likelier,chess_brain,Who's more likely to play a brilliant opening and completely collapse in the endgame?,compare
+7,likelier,chess_brain,Who's more likely to spend longer choosing a chess opening than choosing dinner?,compare
+7,likelier,chess_brain,Who's more likely to claim a move was intentional after making an obvious blunder?,compare
+7,likelier,chess_brain,Who's more likely to predict the other's next move before they even touch the piece?,compare
+7,likelier,chess_brain,Who's more likely to become suspicious when the other suddenly starts playing unusually well?,compare
+7,likelier,chess_brain,Who's more likely to name a chess opening after an embarrassing relationship incident?,compare
+7,likelier,chess_brain,Who's more likely to play for revenge immediately after losing a romantic chess challenge?,compare
+7,likelier,chess_brain,Who's more likely to calculate five moves ahead and forget what the original plan was?,compare
+7,likelier,chess_brain,Who's more likely to offer a queen trade just to annoy the other?,compare
+7,likelier,chess_brain,Who's more likely to turn a checkmate into a victory dance around the room?,compare
+7,likelier,chess_brain,Who's more likely to secretly hope the other makes a blunder just to win a kiss?,compare
+7,likelier,chess_brain,Who's more likely to accuse the chessboard of being cursed after three consecutive losses?,compare
+7,likelier,chess_brain,Who's more likely to remember a chess defeat from six months ago and demand revenge?,compare
+7,likelier,chess_brain,Who's more likely to make a risky gambit and blame love for the poor calculation?,compare
+7,likelier,chess_brain,Who's more likely to refuse to resign even when down to a lonely king?,compare
+7,likelier,chess_brain,Who's more likely to start coaching the other halfway through a competitive match?,compare
+7,likelier,chess_brain,Who's more likely to use a chess timer to decide who gets the first kiss?,compare
+7,likelier,chess_brain,Who's more likely to describe our relationship as a game where neither wants to checkmate the other?,compare
+7,likelier,chess_brain,Who's more likely to claim emotional checkmate after winning a romantic argument?,compare
+7,likelier,chess_brain,Who's more likely to choose a chess-themed wedding cake and insist on edible pieces?,compare
+7,likelier,chess_brain,Who's more likely to turn every minor relationship decision into a strategic endgame?,compare
+7,likelier,private_desires,Who's more likely to pull the other closer by the waist during their first proper kiss?,compare
+7,likelier,private_desires,Who's more likely to whisper a surprisingly naughty request during a romantic evening?,compare
+7,likelier,private_desires,Who's more likely to initiate a kiss that completely derails the original bedtime plans?,compare
+7,likelier,private_desires,Who's more likely to suggest exploring each other's bodies slowly with absolutely no rushing?,compare
+7,likelier,private_desires,Who's more likely to get distracted watching the other change outfits?,compare
+7,likelier,private_desires,Who's more likely to pull the other onto their lap during a private movie night?,compare
+7,likelier,private_desires,Who's more likely to request a kiss immediately after hearing something particularly seductive?,compare
+7,likelier,private_desires,Who's more likely to suggest a romantic game involving blindfolds and whispered instructions?,compare
+7,likelier,private_desires,Who's more likely to initiate a passionate kiss in the middle of an innocent conversation?,compare
+7,likelier,private_desires,Who's more likely to suggest sleeping completely naked together for the first time?,compare
+7,likelier,private_desires,Who's more likely to become speechless when seeing their partner in seductive sleepwear?,compare
+7,likelier,private_desires,Who's more likely to request a slow dance with absolutely no clothes competing for attention?,compare
+7,likelier,private_desires,Who's more likely to suggest taking turns describing their secret bedroom fantasies?,compare
+7,likelier,private_desires,Who's more likely to initiate a neck kiss when the other least expects it?,compare
+7,likelier,private_desires,Who's more likely to suggest recreating a steamy scene from a romantic movie?,compare
+7,likelier,private_desires,Who's more likely to request being kissed while sitting on the kitchen counter?,compare
+7,likelier,private_desires,Who's more likely to deliberately wear something revealing to distract their partner?,compare
+7,likelier,private_desires,Who's more likely to suggest an entire evening of kissing without using their phones?,compare
+7,likelier,private_desires,Who's more likely to ask their partner to describe exactly how they imagine their first night together?,compare
+7,likelier,private_desires,Who's more likely to initiate a playful striptease during a private romantic evening?,compare
+7,likelier,private_desires,Who's more likely to suggest experimenting with soft music and a sensual massage?,compare
+7,likelier,private_desires,Who's more likely to request being carried from the living room into the bedroom?,compare
+7,likelier,private_desires,Who's more likely to turn a goodnight kiss into a ridiculously long makeout session?,compare
+7,likelier,private_desires,Who's more likely to suggest sharing a bath with the lights dimmed and candles burning?,compare
+7,likelier,private_desires,Who's more likely to ask for a little teasing before receiving the kiss they want?,compare
+7,likelier,public_moments,Who's more likely to whisper something scandalously romantic while sitting beside the other at a family gathering?,compare
+7,likelier,public_moments,Who's more likely to steal a passionate kiss inside a parked car before going home?,compare
+7,likelier,public_moments,Who's more likely to deliberately sit on their partner's lap when all the other seats are available?,compare
+7,likelier,public_moments,Who's more likely to become visibly distracted by their partner's outfit during a romantic dinner?,compare
+7,likelier,public_moments,Who's more likely to find an excuse to disappear somewhere private together during a party?,compare
+7,likelier,emotional_reactions,Who's more likely to cry after finally hearing the words I have waited my whole life for?,compare
+7,likelier,emotional_reactions,Who's more likely to become nervous when their partner unexpectedly says we need to talk about our future?,compare
+7,likelier,emotional_reactions,Who's more likely to confess a fantasy they have been too shy to mention during video calls?,compare
+7,likelier,emotional_reactions,Who's more likely to become emotional when realizing there is finally no goodbye after spending the night together?,compare
+7,likelier,emotional_reactions,Who's more likely to ask for reassurance after an unusually long and intimate silence?,compare
+7,likelier,future_plans,Who's more likely to suggest having a bedroom with a ridiculously large bed just for cuddling?,compare
+7,likelier,future_plans,Who's more likely to plan a honeymoon itinerary that includes more bedroom time than sightseeing?,compare
+7,likelier,future_plans,Who's more likely to suggest having a secret anniversary tradition involving recreating our first night together?,compare
+7,likelier,future_plans,Who's more likely to insist on a private holiday every year with absolutely no visitors?,compare
+7,likelier,future_plans,Who's more likely to imagine growing old together and still flirting shamelessly over breakfast?,compare
+7,likelier,silly_chaos,Who's more likely to accidentally make eye contact during a romantic moment and burst into uncontrollable laughter?,compare
+7,likelier,silly_chaos,Who's more likely to forget what they were about to say because their partner looks ridiculously attractive?,compare
+7,likelier,silly_chaos,Who's more likely to create an unnecessarily complicated code word for wanting bedroom attention?,compare
+7,likelier,silly_chaos,Who's more likely to challenge their partner to a kissing competition and refuse to accept defeat?,compare
+7,likelier,silly_chaos,Who's more likely to accidentally send a spicy message while screen-sharing during an important meeting?,compare
+7,likelier,chess_brain,Who's more likely to sacrifice their king's safety just to get closer to their queen?,compare
+7,likelier,chess_brain,Who's more likely to demand a kiss as compensation for an especially disrespectful checkmate?,compare
+7,likelier,chess_brain,Who's more likely to deliberately lose a chess match because the prize is a romantic favour?,compare
+7,likelier,chess_brain,Who's more likely to turn a chess challenge into a wager involving a very daring confession?,compare
+7,likelier,chess_brain,Who's more likely to forget an entire chess strategy after receiving an unexpected kiss?,compare
+7,likelier,private_desires,"Who's more likely to say just one more and mean it five times?",compare
+7,likelier,private_desires,Who's more likely to start taking their shirt off before the other does?,compare
+7,likelier,private_desires,"Who's more likely to ask can I touch you here? and regret asking?",compare
+7,likelier,private_desires,Who's more likely to want the first time in daylight instead of darkness?,compare
+7,likelier,private_desires,"Who's more likely to get flustered when the other says you're beautiful?",compare
+7,likelier,private_desires,Who's more likely to get nervous about their body being fully seen?,compare
+7,likelier,private_desires,Who's more likely to want music playing or total silence?,compare
+7,likelier,private_desires,Who's more likely to get distracted by the other's hands mid-kiss?,compare
+7,likelier,private_desires,"Who's more likely to ask is this okay? then blush when they say yes?",compare
+7,likelier,private_desires,Who's more likely to want the lights off but admit they peeked?,compare
+7,likelier,private_desires,Who's more likely to want to be kissed everywhere except where we're thinking?,compare
+7,likelier,private_desires,Who's more likely to get impatient and pull the other closer?,compare
+7,likelier,private_desires,"Who's more likely to be the one who says I can't wait out loud?",compare
+7,likelier,private_desires,Who's more likely to get shy when the other looks at them too long?,compare
+7,likelier,private_desires,Who's more likely to want to hear exactly what the other is thinking?,compare
+7,likelier,private_desires,Who's more likely to get carried away and forget about pace?,compare
+7,likelier,private_desires,Who's more likely to get overwhelmed and need a pause to breathe?,compare
+7,likelier,private_desires,Who's more likely to get teary during something that feels too good?,compare
+7,likelier,private_desires,"Who's more likely to want to be held the whole time, not just the exciting parts?",compare
+7,likelier,private_desires,Who's more likely to want to try it in a place we've never been?,compare
+7,likelier,private_desires,Who's more likely to get lost in the other's eyes and forget everything?,compare
+7,likelier,private_desires,Who's more likely to want the other to be rougher than they expect?,compare
+7,likelier,private_desires,Who's more likely to get flustered when the other says their name slowly?,compare
+7,likelier,private_desires,Who's more likely to want to hear the other's voice saying their name?,compare
+7,likelier,private_desires,Who's more likely to get impatient waiting for the other to make the first move?,compare
+7,likelier,private_desires,Who's more likely to want to be completely still and let the other lead?,compare
+7,likelier,private_desires,Who's more likely to want to try it standing up just to see?,compare
+7,likelier,private_desires,"Who's more likely to say don't stop and then regret how loud they were?",compare
+7,likelier,private_desires,Who's more likely to want the other to whisper dirty things the whole time?,compare
+7,likelier,private_desires,Who's more likely to suggest we keep a list of fantasies to try?,compare
+7,likelier,private_desires,Who's more likely to get carried away and forget about being gentle?,compare
+7,likelier,private_desires,"Who's more likely to want to be held after, not just during?",compare
+7,likelier,private_desires,"Who's more likely to say I need you mid-kiss and mean it desperately?",compare
+7,likelier,private_desires,Who's more likely to want the other to take charge completely and surprise them?,compare
+7,likelier,private_desires,Who's more likely to want to try being on top for the first time?,compare
+7,likelier,private_desires,"Who's more likely to say I can't believe this is happening mid-kiss?",compare
+7,likelier,private_desires,Who's more likely to want the other to describe what they see when they look at them?,compare
+7,likelier,private_desires,Who's more likely to get flustered when the other touches somewhere unexpected?,compare
+7,likelier,private_desires,Who's more likely to suggest we whisper our fantasies to each other first?,compare
+7,likelier,private_desires,Who's more likely to want to be kissed so thoroughly they forget how to speak?,compare
+7,likelier,private_desires,Who's more likely to want to try it with the lights completely off?,compare
+7,likelier,private_desires,"Who's more likely to say you're perfect and then immediately doubt themselves?",compare
+7,likelier,private_desires,Who's more likely to get shy when the other asks them to say what they want?,compare
+7,likelier,private_desires,Who's more likely to want to try whatever they've been too embarrassed to mention?,compare
+7,likelier,private_desires,Who's more likely to want to be held so tight they can't move?,compare
+7,likelier,private_desires,"Who's more likely to say I love you at the worst possible moment?",compare
+7,likelier,private_desires,Who's more likely to want the other to describe exactly what they're feeling?,compare
+7,likelier,private_desires,Who's more likely to want to try it standing against the wall?,compare
+7,likelier,private_desires,Who's more likely to want to be completely vulnerable with zero walls?,compare
+7,likelier,private_desires,"Who's more likely to say tell me everything and then can't handle the answer?",compare
+7,likelier,private_desires,Who's more likely to want to keep the first time simple and just see what happens?,compare
+7,likelier,private_desires,"Who's more likely to get flustered when the other says you're mine?",compare
+7,likelier,private_desires,Who's more likely to want to try being completely honest about every desire?,compare
+7,likelier,private_desires,"Who's more likely to say I need you right now and mean it desperately?",compare
+7,likelier,private_desires,Who's more likely to want the other to take their time with every inch?,compare
+7,likelier,private_desires,Who's more likely to get carried away and forget about asking permission?,compare
+7,likelier,private_desires,Who's more likely to want to be kissed until they can't form words?,compare
+7,likelier,private_desires,Who's more likely to want to try it somewhere we've never been together?,compare
+7,likelier,private_desires,Who's more likely to want to try it with the lights still on?,compare
+7,likelier,private_desires,"Who's more likely to say I've been thinking about this for so long and mean it?",compare
+7,likelier,private_desires,"Who's more likely to say I can't wait and then immediately regret it?",compare
+7,likelier,private_desires,Who's more likely to want to be kissed until they can't think straight?,compare
+7,likelier,private_desires,Who's more likely to get shy about their own body reactions being seen?,compare
+7,likelier,private_desires,Who's more likely to want to try it in the shower because they've imagined it?,compare
+7,likelier,private_desires,"Who's more likely to get flustered when the other says you're so perfect?",compare
+7,likelier,private_desires,Who's more likely to want to try being completely still while the other explores?,compare
+7,likelier,private_desires,Who's more likely to get carried away and forget about being careful?,compare
+7,likelier,private_desires,Who's more likely to suggest we take turns being completely honest about desires?,compare
+7,likelier,private_desires,"Who's more likely to say you're driving me absolutely crazy and mean it?",compare
+7,likelier,private_desires,Who's more likely to want the other to whisper their dirtiest thoughts the whole time?,compare
+7,likelier,public_moments,Who's more likely to describe our first time to a friend years from now?,compare
+7,likelier,public_moments,Who's more likely to fall asleep mid-sentence on a call?,compare
+7,likelier,public_moments,"Who's more likely to introduce the other as my person before anyone asks?",compare
+7,likelier,public_moments,Who's more likely to steal a glance at the other's lips mid-conversation?,compare
+7,likelier,public_moments,Who's more likely to get flustered when the other says their name in public?,compare
+7,likelier,public_moments,Who's more likely to start holding hands and refuse to let go?,compare
+7,likelier,public_moments,Who's more likely to text something flirty during a serious family dinner?,compare
+7,likelier,public_moments,Who's more likely to get caught staring at the other instead of the movie?,compare
+7,likelier,public_moments,Who's more likely to laugh at their own joke and then blame the other?,compare
+7,likelier,public_moments,Who's more likely to walk slower than necessary just to stay close?,compare
+7,likelier,public_moments,"Who's more likely to say I missed you out loud in a crowded place?",compare
+7,likelier,public_moments,Who's more likely to get flustered when the other does something small and sweet?,compare
+7,likelier,public_moments,Who's more likely to start a food fight over the last fry?,compare
+7,likelier,public_moments,Who's more likely to take 47 pictures before approving one couple photo?,compare
+7,likelier,public_moments,Who's more likely to get recognized holding hands and pretend it's casual?,compare
+7,likelier,public_moments,"Who's more likely to say love you in a crowded room and mean it?",compare
+7,likelier,public_moments,Who's more likely to fall asleep on the other's shoulder during a movie?,compare
+7,likelier,public_moments,Who's more likely to start an argument about something trivial then laugh it off?,compare
+7,likelier,public_moments,Who's more likely to get flustered when the other fixes their collar?,compare
+7,likelier,public_moments,Who's more likely to start a friendly argument with a waiter about dessert?,compare
+7,likelier,public_moments,Who's more likely to accidentally call the other by an embarrassing pet name?,compare
+7,likelier,public_moments,Who's more likely to get flustered when the other does something unexpectedly kind?,compare
+7,likelier,emotional_reactions,Who's more likely to cry when the airport reunion finally happens?,compare
+7,likelier,emotional_reactions,Who's more likely to replay a voice message just because they miss the voice?,compare
+7,likelier,emotional_reactions,Who's more likely to become unusually quiet when a conversation touches childhood?,compare
+7,likelier,emotional_reactions,Who's more likely to write a long paragraph then pretend it was no big deal?,compare
+7,likelier,emotional_reactions,Who's more likely to apologize first after an argument despite still being mad?,compare
+7,likelier,emotional_reactions,Who's more likely to cry during wedding vows and ruin their makeup?,compare
+7,likelier,emotional_reactions,Who's more likely to get emotional during a random Tuesday for no reason?,compare
+7,likelier,emotional_reactions,"Who's more likely to say I'm fine when they're clearly not fine?",compare
+7,likelier,emotional_reactions,Who's more likely to need reassurance before a big moment?,compare
+7,likelier,emotional_reactions,Who's more likely to tear up at a song that reminds them of the other?,compare
+7,likelier,emotional_reactions,"Who's more likely to say I can't do this without you and mean it completely?",compare
+7,likelier,emotional_reactions,Who's more likely to get quiet before saying something important?,compare
+7,likelier,emotional_reactions,Who's more likely to need a moment alone after an intense conversation?,compare
+7,likelier,emotional_reactions,"Who's more likely to say thank you for something small and mean it deeply?",compare
+7,likelier,emotional_reactions,Who's more likely to get choked up during a video call goodbye?,compare
+7,likelier,emotional_reactions,"Who's more likely to say I'm scared and then immediately backtrack?",compare
+7,likelier,emotional_reactions,"Who's more likely to need the other to say I love you first?",compare
+7,likelier,emotional_reactions,Who's more likely to get emotional after and not know why?,compare
+7,likelier,emotional_reactions,"Who's more likely to say this feels like more than we planned?",compare
+7,likelier,emotional_reactions,Who's more likely to be the first to admit they're scared?,compare
+7,likelier,emotional_reactions,Who's more likely to need physical comfort when they're sad?,compare
+7,likelier,emotional_reactions,"Who's more likely to say I can't believe you did that and mean it in a good way?",compare
+7,likelier,emotional_reactions,Who's more likely to get teary during a random moment of happiness?,compare
+7,likelier,emotional_reactions,"Who's more likely to say I'm sorry even when they weren't wrong?",compare
+7,likelier,emotional_reactions,Who's more likely to need the other to check in first?,compare
+7,likelier,emotional_reactions,Who's more likely to get emotional during a song that reminds them of home?,compare
+7,likelier,emotional_reactions,"Who's more likely to say I miss you and then immediately change the subject?",compare
+7,likelier,emotional_reactions,"Who's more likely to need the other to say it's going to be okay?",compare
+7,likelier,emotional_reactions,Who's more likely to get choked up during a goodbye at the airport?,compare
+7,likelier,emotional_reactions,"Who's more likely to say I'm not okay and then immediately smile?",compare
+7,likelier,emotional_reactions,"Who's more likely to need the other to say I'm here first?",compare
+7,likelier,emotional_reactions,Who's more likely to get emotional during a random act of kindness?,compare
+7,likelier,emotional_reactions,"Who's more likely to say I can't do this and then do it anyway?",compare
+7,likelier,emotional_reactions,"Who's more likely to need the other to say I understand first?",compare
+7,likelier,emotional_reactions,Who's more likely to get teary during a moment that feels too perfect?,compare
+7,likelier,emotional_reactions,"Who's more likely to say I'm fine and then immediately cry?",compare
+7,likelier,emotional_reactions,"Who's more likely to need the other to say I'm proud of you first?",compare
+7,likelier,future_plans,Who's more likely to secretly research wedding venues before engagement?,compare
+7,likelier,future_plans,Who's more likely to choose baby names before discussing whether they want kids?,compare
+7,likelier,future_plans,Who's more likely to start planning retirement during a random Tuesday?,compare
+7,likelier,future_plans,Who's more likely to insist our future home must have a dedicated chess room?,compare
+7,likelier,future_plans,Who's more likely to adopt three pets when we agreed on one?,compare
+7,likelier,future_plans,Who's more likely to turn our first holiday together into an annual tradition?,compare
+7,likelier,future_plans,Who's more likely to start saving for a house before finding the perfect location?,compare
+7,likelier,future_plans,Who's more likely to design our future bedroom before choosing a house?,compare
+7,likelier,future_plans,Who's more likely to suggest moving to the same city before we've discussed it?,compare
+7,likelier,future_plans,"Who's more likely to start a shared Spotify playlist for our future?",compare
+7,likelier,future_plans,Who's more likely to plan our first anniversary before we've even met?,compare
+7,likelier,future_plans,Who's more likely to insist on a specific ring before discussing marriage?,compare
+7,likelier,future_plans,Who's more likely to start naming our future kids before we've agreed on names?,compare
+7,likelier,future_plans,Who's more likely to suggest we get matching tattoos before we've met?,compare
+7,likelier,future_plans,Who's more likely to start planning our dream home before we've discussed budget?,compare
+7,likelier,future_plans,Who's more likely to insist on a specific honeymoon destination before discussing marriage?,compare
+7,likelier,future_plans,"Who's more likely to start collecting our future items before we've discussed it?",compare
+7,likelier,future_plans,Who's more likely to suggest we name our future house before we've discussed it?,compare
+7,likelier,future_plans,Who's more likely to start planning our retirement before we've discussed careers?,compare
+7,likelier,future_plans,Who's more likely to insist on a specific pet before discussing it?,compare
+7,likelier,future_plans,"Who's more likely to start a someday folder for our future together?",compare
+7,likelier,future_plans,Who's more likely to suggest we get matching jewelry before we've discussed it?,compare
+7,likelier,future_plans,Who's more likely to start planning our dream wedding before we've discussed it?,compare
+7,likelier,future_plans,Who's more likely to insist on a specific color scheme for our future home?,compare
+7,likelier,future_plans,"Who's more likely to start collecting our future photos before we've discussed it?",compare
+7,likelier,future_plans,Who's more likely to suggest we name our future dog before we've discussed it?,compare
+7,likelier,future_plans,Who's more likely to start planning our dream career together before we've discussed it?,compare
+7,likelier,future_plans,Who's more likely to insist on a specific anniversary tradition before we've discussed it?,compare
+7,likelier,future_plans,"Who's more likely to start a future us Pinterest board before we've discussed it?",compare
+7,likelier,future_plans,Who's more likely to suggest we get matching phones before we've discussed it?,compare
+7,likelier,future_plans,Who's more likely to start planning our dream life before we've discussed it?,compare
+7,likelier,future_plans,Who's more likely to insist on a specific way to celebrate before we've discussed it?,compare
+7,likelier,future_plans,"Who's more likely to start collecting our future memories before we've discussed it?",compare
+7,likelier,future_plans,Who's more likely to suggest we name our future cat before we've discussed it?,compare
+7,likelier,future_plans,Who's more likely to start planning our dream retirement before we've discussed it?,compare
+7,likelier,future_plans,Who's more likely to insist on a specific way to say goodnight before we've discussed it?,compare
+7,likelier,future_plans,"Who's more likely to start a someday list for our future together?",compare
+7,likelier,future_plans,Who's more likely to suggest we get matching rings before we've discussed it?,compare
+7,likelier,future_plans,Who's more likely to start planning our dream house before we've discussed it?,compare
+7,likelier,future_plans,"Who's more likely to start collecting our future dreams before we've discussed it?",compare
+7,likelier,future_plans,Who's more likely to suggest we name our future pet before we've discussed it?,compare
+7,likelier,future_plans,Who's more likely to start planning our dream life together before we've discussed it?,compare
+7,likelier,future_plans,Who's more likely to insist on a specific way to say good morning before we've discussed it?,compare
+7,likelier,future_plans,"Who's more likely to start a someday folder for our future dreams?",compare
+7,likelier,future_plans,Who's more likely to suggest we get matching tattoos before we've discussed it?,compare
+7,likelier,silly_chaos,Who's more likely to accidentally send a romantic message to the wrong group chat?,compare
+7,likelier,silly_chaos,Who's more likely to laugh so hard during a serious conversation nothing gets resolved?,compare
+7,likelier,silly_chaos,Who's more likely to fall asleep during a video call and deny it?,compare
+7,likelier,silly_chaos,Who's more likely to start an argument over the correct pronunciation of a word?,compare
+7,likelier,silly_chaos,Who's more likely to forget why they entered a room and blame the relationship?,compare
+7,likelier,silly_chaos,Who's more likely to send seventeen consecutive voice notes instead of one message?,compare
+7,likelier,silly_chaos,Who's more likely to trip over nothing while walking and pretend it was the other?,compare
+7,likelier,silly_chaos,Who's more likely to laugh at their own joke before the other does?,compare
+7,likelier,silly_chaos,Who's more likely to start an argument about which pizza topping is superior?,compare
+7,likelier,silly_chaos,Who's more likely to forget their own phone number while on the phone?,compare
+7,likelier,silly_chaos,Who's more likely to accidentally wave at a stranger thinking it's the other?,compare
+7,likelier,silly_chaos,Who's more likely to get hiccups during a serious conversation?,compare
+7,likelier,silly_chaos,Who's more likely to laugh at the wrong moment during a movie?,compare
+7,likelier,silly_chaos,Who's more likely to get flustered when the other does something unexpected?,compare
+7,likelier,silly_chaos,Who's more likely to start an argument about nothing then laugh it off?,compare
+7,likelier,silly_chaos,Who's more likely to get caught staring at the other instead of the view?,compare
+7,likelier,silly_chaos,"Who's more likely to say I missed you out loud in public?",compare
+7,likelier,silly_chaos,Who's more likely to start holding hands and refuse to let go in public?,compare
+7,likelier,silly_chaos,Who's more likely to text something flirty during a family dinner?,compare
+7,likelier,silly_chaos,Who's more likely to walk slower than necessary just to stay close together?,compare
+7,likelier,chess_brain,Who's more likely to claim the opponent's clock has fallen when they're clearly losing?,compare
+7,likelier,chess_brain,Who's more likely to spend twenty minutes calculating a move then blunder their queen?,compare
+7,likelier,chess_brain,Who's more likely to accuse the other of cheating because the position looks too brilliant?,compare
+7,likelier,chess_brain,Who's more likely to offer a draw when they're winning just to be nice?,compare
+7,likelier,chess_brain,Who's more likely to spend an hour on move one and then play the rest quickly?,compare
+7,likelier,chess_brain,Who's more likely to blame the loss on lag even when they're clearly better?,compare
+7,likelier,chess_brain,Who's more likely to start a game without checking if the other is ready?,compare
+7,likelier,chess_brain,"Who's more likely to claim I was just testing a gambit after losing a piece?",compare
+7,likelier,chess_brain,Who's more likely to take back a move they regret and pretend it never happened?,compare
+7,likelier,chess_brain,Who's more likely to analyze the position for an hour then make a random move?,compare
+7,likelier,chess_brain,"Who's more likely to get flustered when the other says checkmate in a low voice?",compare
+7,likelier,chess_brain,"Who's more likely to suggest playing for higher stakes than usual?",compare
+7,likelier,chess_brain,Who's more likely to lose their king and then blame the board?,compare
+7,likelier,chess_brain,"Who's more likely to offer to play just one more game and mean it literally?",compare
+7,likelier,chess_brain,Who's more likely to get competitive about something completely unrelated?,compare
+7,likelier,chess_brain,"Who's more likely to say I saw that coming after losing badly?",compare
+7,likelier,chess_brain,Who's more likely to suggest we play chess while on a call?,compare
+7,likelier,chess_brain,"Who's more likely to get flustered when the other says your move suggestively?",compare
+7,likelier,chess_brain,Who's more likely to start a game and then immediately resign without trying?,compare
+7,likelier,chess_brain,Who's more likely to claim the other is cheating because they're winning too much?,compare
+7,likelier,chess_brain,"Who's more likely to suggest we play with a no takebacks rule?",compare
+7,likelier,chess_brain,Who's more likely to get competitive about who blinks first?,compare
+7,likelier,chess_brain,"Who's more likely to say I was just testing you after making a bad move?",compare
+7,likelier,chess_brain,Who's more likely to suggest we play chess as a way to flirt?,compare
+7,likelier,chess_brain,"Who's more likely to get flustered when the other says check suggestively?",compare
+7,likelier,chess_brain,Who's more likely to start a game and then immediately offer a draw?,compare
+7,likelier,chess_brain,Who's more likely to claim the other is cheating because they're too good?,compare
+7,likelier,chess_brain,"Who's more likely to suggest we play with a winner gets a kiss rule?",compare
+7,likelier,chess_brain,Who's more likely to get competitive about who can name more openings?,compare
+7,likelier,chess_brain,"Who's more likely to say I was just testing you after losing?",compare
+7,likelier,chess_brain,Who's more likely to suggest we play chess as a foreplay activity?,compare
+7,likelier,chess_brain,"Who's more likely to get flustered when the other says mate suggestively?",compare

@@ -1,0 +1,162 @@
+level,category,subcategory,prompt,action_type
+9,dilemma,scenarios,"Would you rather our first kiss happen in an airport crowd or alone in a hotel room?",text
+9,dilemma,scenarios,"Would you rather spend our first day together sightseeing or doing absolutely nothing?",text
+9,dilemma,scenarios,"Would you rather our first meal together be fancy or street food?",text
+9,dilemma,scenarios,"Would you rather we meet at the airport or at home?",text
+9,dilemma,scenarios,"Would you rather our first night be quiet and slow or loud and chaotic?",text
+9,dilemma,scenarios,"Would you rather we get lost exploring a new city or follow a plan?",text
+9,dilemma,scenarios,"Would you rather we dance in the rain or cuddle by the fire?",text
+9,dilemma,scenarios,"Would you rather we argue about something trivial or stay silent?",text
+9,dilemma,scenarios,"Would you rather our first photo together be awkward or perfectly staged?",text
+9,dilemma,scenarios,"Would you rather we get caught in the rain or miss our flight?",text
+9,dilemma,scenarios,"Would you rather we have a picnic or a fancy dinner?",text
+9,dilemma,scenarios,"Would you rather we watch the sunset or the stars?",text
+9,dilemma,scenarios,"Would you rather we take a spontaneous road trip or plan everything?",text
+9,dilemma,scenarios,"Would you rather we get lost in a foreign city or get lost in each other's eyes?",text
+9,dilemma,scenarios,"Would you rather we laugh until we cry or cry until we laugh?",text
+9,dilemma,scenarios,"Would you rather we have a quiet morning or a chaotic one?",text
+9,dilemma,scenarios,"Would you rather we cook together or order in?",text
+9,dilemma,scenarios,"Would you rather we dance badly or not dance at all?",text
+9,dilemma,scenarios,"Would you rather we get lost on purpose or find our way home?",text
+9,dilemma,scenarios,"Would you rather we have a slow dance or a fast one?",text
+9,dilemma,scenarios,"Would you rather we get stuck in traffic or miss the show?",text
+9,dilemma,scenarios,"Would you rather we have a lazy day or an adventure?",text
+9,dilemma,scenarios,"Would you rather we get rained on or get sunburned?",text
+9,dilemma,scenarios,"Would you rather we laugh at our mistakes or learn from them?",text
+9,dilemma,scenarios,"Would you rather we have a deep conversation or a silly one?",text
+9,dilemma,scenarios,"Would you rather we get lost in a book or in each other?",text
+9,dilemma,scenarios,"Would you rather we have a quiet night or a loud one?",text
+9,dilemma,scenarios,"Would you rather we get caught in the rain or in a moment?",text
+9,dilemma,scenarios,"Would you rather we have a slow morning or a fast one?",text
+9,dilemma,scenarios,"Would you rather we get lost in our thoughts or in each other?",text
+9,dilemma,desires,"Would you rather I whisper my dirty thoughts or show you instead?",text
+9,dilemma,desires,"Would you rather I take my time or rush things?",text
+9,dilemma,desires,"Would you rather I be gentle or rough?",text
+9,dilemma,desires,"Would you rather I say what I want or show you?",text
+9,dilemma,desires,"Would you rather I be in control or let you take over?",text
+9,dilemma,desires,"Would you rather I keep going or pause to check on you?",text
+9,dilemma,desires,"Would you rather I whisper or moan?",text
+9,dilemma,desires,"Would you rather I be quiet or loud?",text
+9,dilemma,desires,"Would you rather I describe what I'm doing or let you feel it?",text
+9,dilemma,desires,"Would you rather I be patient or impatient?",text
+9,dilemma,desires,"Would you rather I tease you or satisfy you immediately?",text
+9,dilemma,desires,"Would you rather I be soft or firm?",text
+9,dilemma,desires,"Would you rather I say "I love you" or "I want you"?",text
+9,dilemma,desires,"Would you rather I be slow or fast?",text
+9,dilemma,desires,"Would you rather I whisper dirty things or keep them to myself?",text
+9,dilemma,desires,"Would you rather I be rough or gentle?",text
+9,dilemma,desires,"Would you rather I take charge or follow your lead?",text
+9,dilemma,desires,"Would you rather I be quiet or talk the whole time?",text
+9,dilemma,desires,"Would you rather I be spontaneous or planned?",text
+9,dilemma,desires,"Would you rather I be bold or shy?",text
+9,dilemma,desires,"Would you rather I be experimental or traditional?",text
+9,dilemma,desires,"Would you rather I be intense or relaxed?",text
+9,dilemma,desires,"Would you rather I be teasing or direct?",text
+9,dilemma,desires,"Would you rather I be slow and sensual or fast and urgent?",text
+9,dilemma,desires,"Would you rather I say what I'm thinking or keep it to myself?",text
+9,dilemma,desires,"Would you rather I be the one to start or wait for you?",text
+9,dilemma,desires,"Would you rather I be the one to finish or let you?",text
+9,dilemma,desires,"Would you rather I be the one to hold you or be held?",text
+9,dilemma,desires,"Would you rather I be the one to kiss you or be kissed?",text
+9,dilemma,desires,"Would you rather I be the one to touch you or be touched?",text
+9,dilemma,desires,"Would you rather I be the one to please you or be pleased?",text
+9,dilemma,desires,"Would you rather I be the one to lead or follow?",text
+9,dilemma,desires,"Would you rather I be the one to give or receive?",text
+9,dilemma,emotional,"Would you rather I say "I love you" too often or not enough?",text
+9,dilemma,emotional,"Would you rather I be honest about my fears or hide them?",text
+9,dilemma,emotional,"Would you rather I need you or want you?",text
+9,dilemma,emotional,"Would you rather I be vulnerable or strong?",text
+9,dilemma,emotional,"Would you rather I be needy or independent?",text
+9,dilemma,emotional,"Would you rather I be clingy or distant?",text
+9,dilemma,emotional,"Would you rather I be emotional or logical?",text
+9,dilemma,emotional,"Would you rather I be romantic or practical?",text
+9,dilemma,emotional,"Would you rather I say what I feel or keep it inside?",text
+9,dilemma,emotional,"Would you rather I be the one to comfort you or be comforted?",text
+9,dilemma,emotional,"Would you rather I be the one to start or wait?",text
+9,dilemma,hypotheticals,"Would you rather we could read each other's minds or be completely honest?",text
+9,dilemma,hypotheticals,"Would you rather we could teleport or time travel?",text
+9,dilemma,hypotheticals,"Would you rather we could be invisible or fly?",text
+9,dilemma,hypotheticals,"Would you rather we could talk to animals or plants?",text
+9,dilemma,hypotheticals,"Would you rather we could control the weather or time?",text
+9,dilemma,hypotheticals,"Would you rather we could be in two places at once or relive the past?",text
+9,dilemma,hypotheticals,"Would you rather we could see the future or change the past?",text
+9,dilemma,hypotheticals,"Would you rather we could be immortal or have superpowers?",text
+9,dilemma,hypotheticals,"Would you rather we could live forever or be reborn?",text
+9,dilemma,hypotheticals,"Would you rather we could have a do-over or a preview?",text
+9,dilemma,hypotheticals,"Would you rather we could be completely honest or keep secrets?",text
+9,dilemma,hypotheticals,"Would you rather we could be vulnerable or invincible?",text
+9,dilemma,hypotheticals,"Would you rather we could be together always or never?",text
+9,dilemma,hypotheticals,"Would you rather we could be happy or free?",text
+9,dilemma,hypotheticals,"Would you rather we could be loved or loving?",text
+9,dilemma,hypotheticals,"Would you rather we could be known or knowing?",text
+9,dilemma,hypotheticals,"Would you rather we could be seen or seeing?",text
+9,dilemma,hypotheticals,"Would you rather we could be heard or hearing?",text
+9,dilemma,hypotheticals,"Would you rather we could be understood or understanding?",text
+9,dilemma,hypotheticals,"Would you rather we could be accepted or accepting?",text
+9,dilemma,hypotheticals,"Would you rather we could be valued or valuing?",text
+9,dilemma,hypotheticals,"Would you rather we could be appreciated or appreciating?",text
+9,dilemma,hypotheticals,"Would you rather we could be respected or respecting?",text
+9,dilemma,hypotheticals,"Would you rather we could be trusted or trusting?",text
+9,dilemma,playful_spicy,"Would you rather we play a game where the loser owes the winner a favor?",text
+9,dilemma,playful_spicy,"Would you rather we bet on who can make the other blush first?",text
+9,dilemma,playful_spicy,"Would you rather we have a staring contest until one of us breaks?",text
+9,dilemma,playful_spicy,"Would you rather we play truth or dare with escalating stakes?",text
+9,dilemma,playful_spicy,"Would you rather we race to finish our sentences?",text
+9,dilemma,playful_spicy,"Would you rather we have a thumb war for control of the remote?",text
+9,dilemma,playful_spicy,"Would you rather we play chess where the loser has to describe their fantasy?",text
+9,dilemma,playful_spicy,"Would you rather we have a kiss every time someone says a certain word?",text
+9,dilemma,playful_spicy,"Would you rather we bet on who can say the most romantic thing?",text
+9,dilemma,playful_spicy,"Would you rather we have a dance-off judged by the other?",text
+9,dilemma,playful_spicy,"Would you rather we play "never have I ever" with a forfeit?",text
+9,dilemma,playful_spicy,"Would you rather we bet on who can hold eye contact longest?",text
+9,dilemma,playful_spicy,"Would you rather we have a pillow fight that ends in a kiss?",text
+9,dilemma,playful_spicy,"Would you rather we play a game where the winner chooses the position?",text
+9,dilemma,playful_spicy,"Would you rather we have a staring contest where the loser has to confess?",text
+9,dilemma,playful_spicy,"Would you rather we bet on who can make the other laugh first?",text
+9,dilemma,playful_spicy,"Would you rather we have a slow dance that turns into something else?",text
+9,dilemma,playful_spicy,"Would you rather we play a game where the loser has to whisper a fantasy?",text
+9,dilemma,playful_spicy,"Would you rather we have a kiss every time someone loses?",text
+9,dilemma,playful_spicy,"Would you rather we bet on who can describe the other's body better?",text
+9,dilemma,playful_spicy,"Would you rather we have a game where the loser has to say what they want?",text
+9,dilemma,playful_spicy,"Would you rather we have a staring contest where the winner gets to touch?",text
+9,dilemma,playful_spicy,"Would you rather we bet on who can keep a straight face longest?",text
+9,dilemma,playful_spicy,"Would you rather we have a game where the loser has to say something dirty?",text
+9,dilemma,playful_spicy,"Would you rather we have a kiss every time someone wins?",text
+9,dilemma,playful_spicy,"Would you rather we bet on who can describe the other's fantasies better?",text
+9,dilemma,playful_spicy,"Would you rather we have a game where the loser has to do what the winner says?",text
+9,dilemma,playful_spicy,"Would you rather we have a staring contest where the loser has to whisper?",text
+9,dilemma,chess_brain,"Would you rather play chess where the winner gets to choose the position or the loser gets to choose?",text
+9,dilemma,chess_brain,"Would you rather sacrifice your queen for a romantic gesture or play it safe?",text
+9,dilemma,chess_brain,"Would you rather claim your opponent's clock has fallen when they're winning or losing?",text
+9,dilemma,chess_brain,"Would you rather resign dramatically or fight to the end?",text
+9,dilemma,chess_brain,"Would you rather spend twenty minutes on move one or play quickly?",text
+9,dilemma,chess_brain,"Would you rather turn a disagreement into a chess analysis or just argue?",text
+9,dilemma,chess_brain,"Would you rather flirt during a match or stay focused?",text
+9,dilemma,chess_brain,"Would you rather celebrate checkmate like a world champion or stay humble?",text
+9,dilemma,chess_brain,"Would you rather accuse your opponent of cheating or give them the benefit of the doubt?",text
+9,dilemma,chess_brain,"Would you rather offer a draw when winning or push for checkmate?",text
+9,dilemma,chess_brain,"Would you rather play a gambit or play it safe?",text
+9,dilemma,chess_brain,"Would you rather take back a move or let it stand?",text
+9,dilemma,chess_brain,"Would you rather analyze the position for an hour or trust your instinct?",text
+9,dilemma,chess_brain,"Would you rather get flustered when your opponent says checkmate or stay calm?",text
+9,dilemma,chess_brain,"Would you rather suggest higher stakes or keep it casual?",text
+9,dilemma,chess_brain,"Would you rather lose your king and blame the board or accept defeat?",text
+9,dilemma,chess_brain,"Would you rather offer to play one more game or call it a night?",text
+9,dilemma,chess_brain,"Would you rather get competitive about something unrelated or stay focused?",text
+9,dilemma,chess_brain,"Would you rather say "I saw that coming" after losing or admit you were surprised?",text
+9,dilemma,chess_brain,"Would you rather suggest playing chess while on a call or wait until we meet?",text
+9,dilemma,chess_brain,"Would you rather get flustered when your opponent says "your move" suggestively or stay focused?",text
+9,dilemma,chess_brain,"Would you rather start a game and immediately resign or play to the end?",text
+9,dilemma,chess_brain,"Would you rather claim your opponent is cheating or trust them?",text
+9,dilemma,chess_brain,"Would you rather suggest a "no takebacks" rule or allow them?",text
+9,dilemma,chess_brain,"Would you rather get competitive about who blinks first or stay calm?",text
+9,dilemma,chess_brain,"Would you rather say "I was just testing you" after a bad move or admit you messed up?",text
+9,dilemma,chess_brain,"Would you rather suggest playing chess as a way to flirt or keep it separate?",text
+9,dilemma,chess_brain,"Would you rather get flustered when your opponent says "check" suggestively or stay focused?",text
+9,dilemma,chess_brain,"Would you rather start a game and immediately offer a draw or play to the end?",text
+9,dilemma,chess_brain,"Would you rather suggest a "winner gets a kiss" rule or keep it casual?",text
+9,dilemma,chess_brain,"Would you rather get competitive about who can name more openings or stay focused?",text
+9,dilemma,chess_brain,"Would you rather say "I was just testing you" after losing or admit you were beaten?",text
+9,dilemma,chess_brain,"Would you rather suggest playing chess as a foreplay activity or keep it separate?",text
+9,dilemma,chess_brain,"Would you rather get flustered when your opponent says "mate" suggestively or stay focused?",text
+9,dilemma,chess_brain,"Would you rather start a game and immediately resign without trying or play to the end?",text

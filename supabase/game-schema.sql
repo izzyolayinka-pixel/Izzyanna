@@ -1,18 +1,17 @@
 -- ============================================================
--- Izzyanna — Game tables (Pick a Number + mini-games)
--- Run this ENTIRE file in Supabase SQL Editor. Safe to re-run.
--- Requires: rooms, members, questions, played_questions tables
---           and the is_member(uuid) function from the main schema.
+-- Izzyanna — Game tables. BULLETPROOF version: wipes any
+-- existing policies on the game tables first, then rebuilds.
+-- Paste the ENTIRE file into a NEW SQL Editor query and Run.
 -- ============================================================
 
--- One row per room: the current game state
+-- 0) Tables (create if missing)
 create table if not exists game_state (
   id uuid primary key default gen_random_uuid(),
   room_id uuid not null unique references rooms(id) on delete cascade,
-  mode text not null default 'questions',      -- questions | matcher | likelier | confession | dilemma
+  mode text not null default 'questions',
   levels smallint[] not null default '{1,2,3,4}',
-  phase text not null default 'lobby',         -- lobby | picking | answering | revealed
-  picker_id uuid,                              -- members.id whose turn it is
+  phase text not null default 'lobby',
+  picker_id uuid,
   question_id bigint references questions(id),
   round int not null default 0,
   used_numbers int[] not null default '{}',
@@ -20,53 +19,54 @@ create table if not exists game_state (
   updated_at timestamptz not null default now()
 );
 
-alter table game_state enable row level security;
-
-drop policy if exists "members read game" on game_state;
-drop policy if exists "members update game" on game_state;
-drop policy if exists "members insert game" on game_state;
-
-create policy "members read game" on game_state for select
-  using (is_member(room_id));
-create policy "members update game" on game_state for update
-  using (is_member(room_id)) with check (is_member(room_id));
-create policy "members insert game" on game_state for insert
-  with check (is_member(room_id));
-
-grant select, insert, update on game_state to authenticated;
-
--- Secret answers — one per player per round, hidden until reveal
 create table if not exists game_answers (
   id uuid primary key default gen_random_uuid(),
   room_id uuid not null references rooms(id) on delete cascade,
   round int not null,
   member_id uuid not null,
-  kind text not null default 'text',           -- text | voice | photo | yes | maybe | no | me | partner | a | b
+  kind text not null default 'text',
   body text,
   media_path text,
   created_at timestamptz not null default now(),
   unique(room_id, round, member_id)
 );
 
+-- 1) Nuke EVERY policy on the game tables, whatever its name
+alter table game_state enable row level security;
 alter table game_answers enable row level security;
 
-drop policy if exists "members read answers" on game_answers;
-drop policy if exists "members insert answers" on game_answers;
-drop policy if exists "members update answers" on game_answers;
-drop policy if exists "members delete answers" on game_answers;
+do $$
+declare r record;
+begin
+  for r in
+    select c.relname as tbl, pol.polname as pname
+    from pg_policy pol
+    join pg_class c on c.oid = pol.polrelid
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public'
+      and c.relname in ('game_state', 'game_answers')
+  loop
+    execute format('drop policy %I on public.%I', r.pname, r.tbl);
+  end loop;
+end $$;
 
-create policy "members read answers" on game_answers for select
-  using (is_member(room_id));
-create policy "members insert answers" on game_answers for insert
-  with check (is_member(room_id));
-create policy "members update answers" on game_answers for update
-  using (is_member(room_id)) with check (is_member(room_id));
-create policy "members delete answers" on game_answers for delete
-  using (is_member(room_id));
+-- 2) Fresh policies
+do $$
+begin
+  execute 'create policy "members read game" on game_state for select using (is_member(room_id))';
+  execute 'create policy "members update game" on game_state for update using (is_member(room_id)) with check (is_member(room_id))';
+  execute 'create policy "members insert game" on game_state for insert with check (is_member(room_id))';
+  execute 'create policy "members read answers" on game_answers for select using (is_member(room_id))';
+  execute 'create policy "members insert answers" on game_answers for insert with check (is_member(room_id))';
+  execute 'create policy "members update answers" on game_answers for update using (is_member(room_id)) with check (is_member(room_id))';
+  execute 'create policy "members delete answers" on game_answers for delete using (is_member(room_id))';
+end $$;
 
+-- 3) Grants
+grant select, insert, update on game_state to authenticated;
 grant select, insert, update, delete on game_answers to authenticated;
 
--- Realtime (skip if already added)
+-- 4) Realtime (skip if already added)
 do $$
 begin
   if not exists (select 1 from pg_publication_tables
@@ -79,8 +79,7 @@ begin
   end if;
 end $$;
 
--- Draw a random unplayed question for the room's chosen levels.
--- Marks it played immediately so it can never repeat (deck reset = delete played_questions rows).
+-- 5) Question drawer RPC
 create or replace function draw_question(p_room_id uuid, p_levels smallint[])
 returns questions
 language plpgsql
@@ -104,7 +103,6 @@ begin
   order by random()
   limit 1;
 
-  -- Deck exhausted: fall back to the full level pool so the game never stalls
   if q.id is null then
     select * into q
     from questions

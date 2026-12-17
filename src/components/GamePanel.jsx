@@ -7,7 +7,6 @@ import { uploadMedia, getMediaUrl } from '../lib/chat'
 
 const MODES = [
   { id: 'questions', label: '❓ Questions', desc: 'Pick a number, answer secretly' },
-  { id: 'matcher', label: '💘 Fantasy Matcher', desc: 'Yes / Maybe / No — see what you share', level: 6 },
   { id: 'likelier', label: '⚖️ Who\u2019s More Likely', desc: 'Pick who — then compare', level: 7 },
   { id: 'confession', label: '🙊 Never Have I Ever', desc: 'Confess yes or no', level: 8 },
   { id: 'dilemma', label: '🤔 Would You Rather', desc: 'Choose — then reveal', level: 9 },
@@ -519,14 +518,6 @@ export default function GamePanel({ roomId, me, partner }) {
               </button>
             )}
             <input ref={fileRef} type="file" accept="image/*" capture="environment" hidden onChange={onPickPhoto} />
-          </div>
-        ) : mode === 'matcher' ? (
-          <div className="choice-row">
-            {['yes', 'maybe', 'no'].map((k) => (
-              <button key={k} className={`choice-btn ${myAnswer?.kind === k ? 'on' : ''}`} onClick={() => sendChoice(k)}>
-                {YES_NO[k]}
-              </button>
-            ))}
           </div>
         ) : mode === 'likelier' ? (
           <div className="choice-row two">

@@ -1,0 +1,120 @@
+level,category,subcategory,prompt,action_type
+8,confession,experiences,Have I ever set two alarms because I was scared I'd oversleep our call?,text
+8,confession,experiences,Have I ever played a song on repeat for days because it felt like "us"?,text
+8,confession,experiences,Have I ever saved every voice note you've ever sent in a separate folder?,text
+8,confession,experiences,Have I ever checked flight prices to your city just to see how expensive it was?,text
+8,confession,experiences,Have I ever written "good morning" at 4am and scheduled it for 7?,text
+8,confession,experiences,Have I ever taken a screenshot of a conversation and reread it when I missed you?,text
+8,confession,experiences,Have I ever memorized your voice message just so I could hear it again?,text
+8,confession,experiences,Have I ever set a countdown app just for the days until we meet?,text
+8,confession,experiences,Have I ever looked up "things to do on a first date" at 2am?,text
+8,confession,experiences,Have I ever packed and repacked my bag three times before a trip to see you?,text
+8,confession,experiences,Have I ever told you I was busy when I was actually just missing you?,text
+8,confession,experiences,Have I ever listened to your voice messages with my eyes closed?,text
+8,confession,experiences,Have I ever imagined our first meeting so many times I have a favorite version?,text
+8,confession,experiences,Have I ever researched your city's weather just to send you the right jacket advice?,text
+8,confession,experiences,Have I ever saved your last message as a lock screen just because I liked it?,text
+8,confession,experiences,Have I ever counted the hours until you replied and felt proud when it was quick?,text
+8,confession,experiences,Have I ever asked a friend "does this seem normal?" about how much I miss you?,text
+8,confession,experiences,Have I ever written you a long letter and then deleted it because it felt too much?,text
+8,confession,experiences,Have I ever played our song on shuffle hoping it would come up?,text
+8,confession,experiences,Have I ever checked your "last seen" and felt something weird when it was recent?,text
+8,confession,experiences,Have I ever imagined what our kids would look like during a boring meeting?,text
+8,confession,experiences,Have I ever googled "how to make distance feel shorter"?,text
+8,confession,experiences,Have I ever kept a photo of you somewhere I could see it all day?,text
+8,confession,experiences,Have I ever written down things I wanted to tell you but forgot when we talked?,text
+8,confession,experiences,Have I ever felt relieved when you called because it meant I didn't have to explain?,text
+8,confession,experiences,Have I ever fallen asleep mid-call and woken up to your voice still talking?,text
+8,confession,experiences,Have I ever saved your contact photo as my wallpaper because it was cute?,text
+8,confession,experiences,Have I ever imagined shaking your hand and it turning into a hug?,text
+8,confession,experiences,Have I ever looked at old photos of us and felt proud of how far we've come?,text
+8,confession,experiences,Have I ever wanted to teleport just to sit next to you while you worked?,text
+8,confession,desires,Have I ever thought about what our first kiss would feel like in detail?,text
+8,confession,desires,Have I ever wanted to be the one to say "I love you" first but chicken out?,text
+8,confession,desires,Have I ever imagined us cooking together and it going horribly wrong?,text
+8,confession,desires,Have I ever wanted to fall asleep in your arms without a screen between us?,text
+8,confession,desires,Have I ever thought about what it'd be like to wake up next to you?,text
+8,confession,desires,Have I ever wanted to see your face when you laugh for the first time in person?,text
+8,confession,desires,Have I ever imagined us being old together and still arguing about chess?,text
+8,confession,desires,Have I ever wanted to be held so tight I couldn't move?,text
+8,confession,desires,Have I ever thought about our first dance and who would lead?,text
+8,confession,desires,Have I ever wanted to hear you say my name in a voice I haven't heard yet?,text
+8,confession,desires,Have I ever imagined our first fight and how we'd make up?,text
+8,confession,desires,Have I ever wanted to try something we've only ever talked about?,text
+8,confession,desires,Have I ever thought about what our house would smell like?,text
+8,confession,desires,Have I ever wanted to be completely honest about everything I feel?,text
+8,confession,desires,Have I ever imagined us slow dancing in the kitchen at 2am?,text
+8,confession,desires,Have I ever wanted to hear your heartbeat when we're finally close?,text
+8,confession,desires,Have I ever thought about our first sleepover and who would hog the blanket?,text
+8,confession,desires,Have I ever wanted to see your eyes light up when I walk in?,text
+8,confession,desires,Have I ever imagined us laughing until we couldn't breathe?,text
+8,confession,desires,Have I ever wanted to try a slow dance and have it mean something?,text
+8,confession,desires,Have I ever thought about our first morning together and how awkward it'd be?,text
+8,confession,desires,Have I ever wanted to be the reason you smile first thing in the morning?,text
+8,confession,desires,Have I ever imagined us planning our future together over breakfast?,text
+8,confession,desires,Have I ever wanted to hear you say "I've missed you" in person?,text
+8,confession,desires,Have I ever thought about our first trip together and who'd pack last-minute?,text
+8,confession,desires,Have I ever wanted to be the one who makes you nervous but in a good way?,text
+8,confession,desires,Have I ever imagined us reading the same book and arguing about it?,text
+8,confession,desires,Have I ever wanted to try holding hands while walking and not let go?,text
+8,confession,desires,Have I ever thought about what our wedding would feel like?,text
+8,confession,desires,Have I ever wanted to be completely vulnerable and not regret it?,text
+8,confession,desires,Have I ever imagined us making a mess of a recipe together?,text
+8,confession,desires,Have I ever wanted to hear your voice say "goodnight" without the call ending?,text
+8,confession,desires,Have I ever thought about our first real fight and whether we'd survive it?,text
+8,confession,desires,Have I ever wanted to try being completely honest about our desires?,text
+8,confession,desires,Have I ever imagined us growing old and still finding each other interesting?,text
+8,confession,desires,Have I ever wanted to see what you look like when you're completely relaxed?,text
+8,confession,desires,Have I ever thought about our first kiss and how we'd both freeze?,text
+8,confession,desires,Have I ever wanted to hear you say "I can't believe you're real"?,text
+8,confession,desires,Have I ever imagined us being parents and still finding time for each other?,text
+8,confession,desires,Have I ever wanted to try being completely honest about our fears?,text
+8,confession,embarrassing,Have I ever cried during a movie and pretended it was allergies?,text
+8,confession,embarrassing,Have I ever sent a text to the wrong person and had to explain?,text
+8,confession,embarrassing,Have I ever fallen asleep during a call and woke up to silence?,text
+8,confession,embarrassing,Have I ever laughed at the wrong moment during a serious conversation?,text
+8,confession,embarrassing,Have I ever forgotten what I was saying mid-sentence and just pointed?,text
+8,confession,embarrassing,Have I ever called you by your friend's name and had to apologize?,text
+8,confession,embarrassing,Have I ever tripped over nothing and pretended I was pushed?,text
+8,confession,embarrassing,Have I ever sent a voice note with background noise I didn't notice?,text
+8,confession,embarrassing,Have I ever worn the same outfit twice and hoped you wouldn't notice?,text
+8,confession,embarrassing,Have I ever laughed at my own joke before you did and felt embarrassed?,text
+8,confession,embarrassing,Have I ever called you "babe" in front of my mom and regretted it?,text
+8,confession,embarrassing,Have I ever sent a photo and realized my thumb was in it?,text
+8,confession,embarrassing,Have I ever fallen asleep during a video call and woke up to your face?,text
+8,confession,embarrassing,Have I ever laughed at the wrong moment and had to explain?,text
+8,confession,embarrassing,Have I ever sent a text meant for someone else and had to retract?,text
+8,confession,embarrassing,Have I ever called you by your pet's name by accident?,text
+8,confession,embarrassing,Have I ever tripped over nothing and pretended it was a joke?,text
+8,confession,boundaries,Have I ever been scared of how much I want you?,text
+8,confession,boundaries,Have I ever worried that loving you this much would hurt me?,text
+8,confession,boundaries,Have I ever wondered if I deserve someone this good?,text
+8,confession,boundaries,Have I ever been afraid of what happens when we meet?,text
+8,confession,boundaries,Have I ever worried that the distance would break us?,text
+8,confession,boundaries,Have I ever been scared of how much I need you?,text
+8,confession,boundaries,Have I ever wondered if I could handle being with you in person?,text
+8,confession,boundaries,Have I ever been afraid of what our families would think?,text
+8,confession,boundaries,Have I ever worried that I don't deserve this?,text
+8,confession,boundaries,Have I ever been scared of losing you?,text
+8,confession,boundaries,Have I ever wondered if I'm too much for you?,text
+8,confession,boundaries,Have I ever been afraid of what happens when we finally meet?,text
+8,confession,secret_fantasies,Have I ever imagined us meeting at an airport and running toward each other?,text
+8,confession,secret_fantasies,Have I ever thought about us dancing in the rain together?,text
+8,confession,secret_fantasies,Have I ever imagined us cooking together and laughing at our mistakes?,text
+8,confession,secret_fantasies,Have I ever thought about us traveling the world together?,text
+8,confession,secret_fantasies,Have I ever imagined us being old and still holding hands?,text
+8,confession,secret_fantasies,Have I ever thought about us building a home together?,text
+8,confession,secret_fantasies,Have I ever imagined us having a child together?,text
+8,confession,secret_fantasies,Have I ever thought about us growing old together?,text
+8,confession,secret_fantasies,Have I ever imagined us being parents together?,text
+8,confession,secret_fantasies,Have I ever thought about us having grandchildren together?,text
+8,confession,secret_fantasies,Have I ever imagined us retiring together?,text
+8,confession,secret_fantasies,Have I ever thought about us being together forever?,text
+8,confession,unhinged,Have I ever eaten an entire pizza alone and called it "self-care"?,text
+8,confession,unhinged,Have I ever talked to my plants and named them?,text
+8,confession,unhinged,Have I ever danced alone in my room like nobody was watching?,text
+8,confession,unhinged,Have I ever googled "can you be allergic to a person"?,text
+8,confession,unhinged,Have I ever sent a voice note to myself just to hear my own voice?,text
+8,confession,unhinged,Have I ever worn the same socks three days in a row?,text
+8,confession,unhinged,Have I ever laughed at a meme so hard I cried?,text
+8,confession,unhinged,Have I ever pretended to be asleep when someone knocked?,text
