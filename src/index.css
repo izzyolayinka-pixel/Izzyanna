@@ -790,3 +790,111 @@ html, body, #root {
 .game-actions .btn { flex: 1; max-width: 200px; }
 
 .answers-grid.single { grid-template-columns: 1fr; max-width: 420px; margin: 0 auto; width: 100%; }
+
+/* ---------- Themes ---------- */
+[data-theme="light"] {
+  --bg: #f6f3fb;
+  --bg-soft: #ece6f7;
+  --card: #ffffff;
+  --accent: #c96a72;
+  --accent-2: #8a5fc0;
+  --text: #2a2140;
+  --muted: #7a6f96;
+  --online: #2ea86a;
+  --offline: #b3a8cc;
+}
+[data-theme="light"] html, [data-theme="light"] body, [data-theme="light"] #root {
+  background: radial-gradient(120% 100% at 50% 0%, #e9e0f8 0%, var(--bg) 60%);
+  color: var(--text);
+}
+[data-theme="custom"] body {
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+[data-theme="custom"] .screen {
+  background: rgba(10, 8, 18, 0.55);
+  border-radius: 18px;
+  margin: 8px;
+}
+
+/* ---------- Theme picker ---------- */
+.theme-row { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+.theme-btn {
+  padding: 8px 14px; border-radius: 20px; font-size: 0.8rem;
+  background: var(--card); color: var(--text);
+  border: 1px solid rgba(255,255,255,0.12); cursor: pointer;
+}
+[data-theme="light"] .theme-btn { border-color: rgba(0,0,0,0.12); }
+.theme-btn.on { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.ghost-label { cursor: pointer; display: inline-block; }
+
+/* ---------- Lobby extras ---------- */
+.lobby-extra { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+
+/* ---------- Question manager & vault panels ---------- */
+.qm-panel {
+  margin-top: 16px; text-align: left;
+  background: var(--card); border-radius: 16px; padding: 16px;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+[data-theme="light"] .qm-panel { border-color: rgba(0,0,0,0.08); }
+.qm-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.qm-head h3 { font-size: 1rem; }
+.qm-close { background: none; border: none; color: var(--muted); font-size: 1.1rem; cursor: pointer; }
+.qm-row { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
+.qm-row label { font-size: 0.8rem; color: var(--muted); }
+.qm-row .input { flex: 1; }
+.qm-textarea { width: 100%; resize: vertical; font-family: inherit; font-size: 0.85rem; }
+.qm-result { font-size: 0.85rem; margin: 8px 0; }
+.qm-result.ok { color: var(--online); }
+.qm-result.err { color: #ff8f8f; }
+.qm-panel .btn { width: 100%; margin-top: 6px; }
+
+/* ---------- Vault ---------- */
+.vault-list { display: flex; flex-direction: column; gap: 12px; max-height: 60vh; overflow-y: auto; margin-top: 10px; }
+.vault-card {
+  background: var(--bg-soft); border-radius: 14px; padding: 12px 14px;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.vault-meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.vault-date { margin-left: auto; font-size: 0.7rem; color: var(--muted); }
+.vault-question { font-size: 0.85rem; font-weight: 600; margin: 8px 0 6px; line-height: 1.4; }
+.vault-answer { display: flex; gap: 8px; align-items: flex-start; margin-top: 6px; }
+.vault-who { font-size: 0.7rem; text-transform: uppercase; color: var(--accent-2); min-width: 52px; padding-top: 2px; }
+.vault-body { font-size: 0.85rem; line-height: 1.45; flex: 1; }
+.vault-kind { font-size: 0.8rem; color: var(--muted); font-style: italic; }
+.vault-photo { width: 100%; border-radius: 10px; }
+
+/* ---------- Canvas ---------- */
+.canvas-wrap { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.canvas-frame {
+  position: relative; border-radius: 16px; overflow: hidden;
+  background: var(--bg-soft); border: 1px solid rgba(255,255,255,0.08);
+  height: 55vh; min-height: 320px;
+}
+[data-theme="light"] .canvas-frame { border-color: rgba(0,0,0,0.1); background: #fff; }
+.draw-canvas { position: absolute; inset: 0; touch-action: none; cursor: crosshair; }
+.canvas-empty {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; color: var(--muted);
+  font-size: 0.95rem; text-align: center; pointer-events: none;
+}
+.canvas-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.color-row, .width-row { display: flex; gap: 6px; align-items: center; }
+.color-dot {
+  width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; cursor: pointer;
+}
+.color-dot.on { border-color: var(--text); transform: scale(1.15); }
+.width-btn {
+  width: 30px; height: 30px; border-radius: 8px; background: var(--card);
+  border: 1px solid rgba(255,255,255,0.12); color: var(--text); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.width-btn.on { border-color: var(--accent); color: var(--accent); }
+.canvas-tools .btn { margin-left: auto; }
+
+/* ---------- Mini text answer ---------- */
+.mini-text-answer { margin-top: 10px; }
+.mini-text-answer .input { width: 100%; }
+.mini-text-answer .btn { width: 100%; margin-top: 8px; }

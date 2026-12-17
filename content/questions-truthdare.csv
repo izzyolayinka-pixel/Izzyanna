@@ -1,0 +1,206 @@
+level,category,subcategory,prompt,action_type
+10,truth,truth,What's the most embarrassing thing you've ever done to impress me?,text
+10,truth,truth,Have you ever pretended to be busier than you were just to avoid a call?,text
+10,truth,truth,What's the weirdest thing you do when you can't sleep?,text
+10,truth,truth,Have you ever checked my profile picture more than 20 times in one day?,text
+10,truth,truth,What's something you tell your friends about me that you've never told me?,text
+10,truth,truth,Have you ever imagined our first meeting and played it out in your head?,text
+10,truth,truth,What's the most childish thing you still do as an adult?,text
+10,truth,truth,Have you ever been jealous of something I have that you don't?,text
+10,truth,truth,What's the biggest lie you've ever told me?,text
+10,truth,truth,Have you ever googled something about me that you'd never admit?,text
+10,truth,truth,What's a secret talent or party trick you have?,text
+10,truth,truth,Have you ever cried during a movie and pretended it was allergies?,text
+10,truth,truth,What's the most romantic thing you've ever done for someone else?,text
+10,truth,truth,Have you ever kept a gift or message from me that you shouldn't have?,text
+10,truth,truth,What's your most irrational fear?,text
+10,truth,truth,Have you ever eavesdropped on a conversation that wasn't yours?,text
+10,truth,truth,What's the dumbest reason you've ever fought with someone?,text
+10,truth,truth,Have you ever sent a message you regretted and can't unsend?,text
+10,truth,truth,What's the longest you've gone without talking to anyone?,text
+10,truth,truth,Have you ever lied about your age or job to someone?,text
+10,truth,truth,What's your most controversial food opinion?,text
+10,truth,truth,Have you ever pretended to know a song or band you didn't?,text
+10,truth,truth,What's the worst haircut or outfit you've ever had?,text
+10,truth,truth,Have you ever stolen something small and felt guilty about it?,text
+10,truth,truth,What's a habit you have that you'd be embarrassed to admit?,text
+10,truth,truth,Have you ever peeked at someone's phone when they weren't looking?,text
+10,truth,truth,What's the most expensive thing you've ever bought impulsively?,text
+10,truth,truth,Have you ever talked to yourself in the mirror?,text
+10,truth,truth,What's your guilty pleasure TV show or movie?,text
+10,truth,truth,Have you ever cried during a song and played it on repeat?,text
+10,truth,truth,What's the weirdest place you've ever fallen asleep?,text
+10,truth,truth,Have you ever been caught doing something embarrassing by a family member?,text
+10,truth,truth,What's your most unpopular opinion?,text
+10,truth,truth,Have you ever googled "is this normal" at 3am?,text
+10,truth,truth,What's the longest streak of something you've ever done?,text
+10,truth,truth,Have you ever danced alone in your room like nobody was watching?,text
+10,truth,truth,What's the most dramatic exit you've ever made from somewhere?,text
+10,truth,truth,Have you ever kept a ticket stub or receipt as a souvenir?,text
+10,truth,truth,What's your most irrational pet peeve?,text
+10,truth,truth,Have you ever pretended to be interested in something you weren't?,text
+10,truth,truth,What's the weirdest thing you've ever eaten on a dare?,text
+10,truth,truth,Have you ever cried at a commercial?,text
+10,truth,truth,What's the longest you've ever stayed up talking to someone?,text
+10,truth,truth,Have you ever been in a group chat you forgot you were in?,text
+10,truth,truth,What's the most useless talent you have?,text
+10,truth,truth,Have you ever done something risky just to feel alive?,text
+10,truth,truth,What's the weirdest thing you've named a pet or plant?,text
+10,truth,truth,Have you ever been jealous of a fictional character?,text
+10,truth,truth,What's your most embarrassing ringtone or notification sound?,text
+10,truth,truth,Have you ever tried a weird health trend and regretted it?,text
+10,truth,truth,What's the longest you've ever pretended to be busy?,text
+10,truth,truth,Have you ever saved a contact under a funny name?,text
+10,truth,truth,What's the most dramatic thing you've ever done over something small?,text
+10,truth,truth,Have you ever cried during a video game cutscene?,text
+10,truth,truth,What's the weirdest thing you do before bed?,text
+10,truth,truth,Have you ever been caught talking to yourself and blamed someone else?,text
+10,truth,truth,What's the most absurd thing you've ever believed as a kid?,text
+10,truth,truth,Have you ever googled your own name just to see what comes up?,text
+10,truth,truth,What's the most dramatic way you've ever said goodbye?,text
+10,truth,truth,Have you ever kept a love letter or card you received?,text
+10,truth,truth,What's the weirdest thing you've ever been scared of as an adult?,text
+10,truth,truth,Have you ever done something nice anonymously?,text
+10,truth,truth,What's the longest you've ever gone without showering?,text
+10,truth,truth,Have you ever pretended to be asleep to avoid a conversation?,text
+10,truth,truth,What's the most dramatic thing you've ever done in an argument?,text
+10,truth,truth,Have you ever checked your ex's profile after we started talking?,text
+10,truth,truth,What's the weirdest thing you've ever Googled about love or relationships?,text
+10,truth,truth,Have you ever been caught rehearsing a conversation in your head?,text
+10,truth,truth,What's the most embarrassing thing you've ever done on a date?,text
+10,truth,truth,Have you ever lied about being busy when you just wanted alone time?,text
+10,truth,truth,What's the weirdest thing you do when you're nervous?,text
+10,truth,truth,Have you ever sent a text to the wrong person and had to explain?,text
+10,truth,truth,What's the most dramatic thing you've ever done to get attention?,text
+10,truth,truth,Have you ever pretended to be busy when you weren't?,text
+10,truth,truth,What's the longest you've ever gone without eating a proper meal?,text
+10,truth,truth,Have you ever cried during a phone call and pretended it was static?,text
+10,truth,truth,What's the weirdest thing you've ever named a file or folder?,text
+10,truth,truth,Have you ever been caught doing something embarrassing and blamed the dog?,text
+10,truth,truth,What's the most dramatic way you've ever ended a conversation?,text
+10,truth,truth,Have you ever googled "how to tell if someone likes you"?,text
+10,truth,truth,What's the weirdest thing you've ever been jealous of?,text
+10,truth,truth,Have you ever done something kind for someone and never told them?,text
+11,dare,dare,Send me a voice note describing your favorite fantasy about us in 30 seconds or less.,text
+11,dare,dare,Text me the most embarrassing song lyric you secretly love.,text
+11,dare,dare,Record a 10-second video of you doing your best model pose.,text
+11,dare,dare,Send a photo of your most-used app icon on your home screen.,text
+11,dare,dare,Type "I miss you" in a language you don't speak using Google Translate.,text
+11,dare,dare,Send a voice note whispering what you'd do if I walked through your door right now.,text
+11,dare,dare,Dance for 15 seconds and send me the video.,text
+11,dare,dare,Send a photo of your sleeping face tomorrow morning.,text
+11,dare,dare,Write me a 6-line poem about us and send it.,text
+11,dare,dare,Send a voice note saying goodnight in the silliest voice you can.,text
+11,dare,dare,Text me the last thing you searched for on Google.,text
+11,dare,dare,Send a photo of whatever is within arm's reach right now.,text
+11,dare,dare,Record yourself doing 10 jumping jacks and send the video.,text
+11,dare,dare,Send a voice note describing what you ate today like it's a fancy restaurant review.,text
+11,dare,dare,Type out the chorus of our song (or your favorite love song) without looking.,text
+11,dare,dare,Send a selfie with your most dramatic facial expression.,text
+11,dare,dare,Send a voice note of you saying "I love you" in 5 different accents.,text
+11,dare,dare,Take a photo of your view right now and send it.,text
+11,dare,dare,Send a voice note humming your favorite melody.,text
+11,dare,dare,Write me a haiku about missing me.,text
+11,dare,dare,Send a photo of your hand with a heart drawn on it.,text
+11,dare,dare,Record a 10-second video of you blowing me a kiss.,text
+11,dare,dare,Text me what you're wearing right now.,text
+11,dare,dare,Send a voice note of you making your silliest animal sound.,text
+11,dare,dare,Draw a self-portrait on paper and send the photo.,text
+11,dare,dare,Send a voice note of your best "sexy" voice for 15 seconds.,text
+11,dare,dare,Take a photo of your fridge or pantry right now.,text
+11,dare,dare,Send me a voice note describing your ideal first kiss with me.,text
+11,dare,dare,Type 5 random facts about yourself that I might not know.,text
+11,dare,dare,Send a video of you doing your best runway walk.,text
+11,dare,dare,Send a voice note whispering a secret you've never told anyone.,text
+11,dare,dare,Take a photo of your feet right now.,text
+11,dare,dare,Send a voice note of you singing the alphabet backwards.,text
+11,dare,dare,Write me a short story about us in exactly 50 words.,text
+11,dare,dare,Send a photo of the last thing you touched before this dare.,text
+11,dare,dare,Record a video of you trying to do a backflip or your best acrobatic move.,text
+11,dare,dare,Send a voice note of you saying "goodnight" like a narrator in a movie trailer.,text
+11,dare,dare,Text me the most romantic thing you've ever imagined us doing.,text
+11,dare,dare,Send a selfie making your weirdest face.,text
+11,dare,dare,Record yourself doing your best moonwalk for 10 seconds.,text
+11,dare,dare,Send a voice note of you describing our future home in detail.,text
+11,dare,dare,Take a photo of your most-played song's album art.,text
+11,dare,dare,Send a voice note whispering "I can't wait to see you" in your sleepiest voice.,text
+11,dare,dare,Write me a list of 10 things you love about me.,text
+11,dare,dare,Send a video of you doing your best jazz hands.,text
+11,dare,dare,Send a voice note of you telling me a joke.,text
+11,dare,dare,Take a photo of your hand holding something blue.,text
+11,dare,dare,Record yourself doing 20 sit-ups and send the video.,text
+11,dare,dare,Send a voice note of you whispering what you're wearing.,text
+11,dare,dare,Type out a fake text conversation between us that's hilariously awkward.,text
+11,dare,dare,Send a photo of your pet or the nearest plant.,text
+11,dare,dare,Record a video of you doing your best impression of me.,text
+11,dare,dare,Send a voice note of you laughing for 10 seconds straight.,text
+11,dare,dare,Write me a love letter in exactly 3 sentences.,text
+11,dare,dare,Send a photo of your morning routine items.,text
+11,dare,dare,Record yourself doing your best sword fight for 15 seconds.,text
+11,dare,dare,Send a voice note of you saying "I love you" backwards.,text
+11,dare,dare,Take a photo of your favorite spot in your home.,text
+11,dare,dare,Send a video of you doing your best yoga pose.,text
+11,dare,dare,Send a voice note of you describing our first dance.,text
+11,dare,dare,Write me a list of 5 things you'd want to do on our first date.,text
+11,dare,dare,Send a photo of your most-used emoji or sticker.,text
+11,dare,dare,Record yourself doing 15 jumping jacks and 10 push-ups.,text
+11,dare,dare,Send a voice note of you whispering your favorite memory of us.,text
+11,dare,dare,Take a photo of your hand making a heart shape.,text
+11,dare,dare,Send a video of you doing your best robot dance.,text
+11,dare,dare,Send a voice note of you saying goodnight like a drill sergeant.,text
+11,dare,dare,Write me a poem about the color of your eyes.,text
+11,dare,dare,Send a photo of your least favorite food.,text
+11,dare,dare,Record yourself doing your best slow-motion walk.,text
+11,dare,dare,Send a voice note of you whispering "I miss you" 5 times.,text
+11,dare,dare,Take a photo of your most random household object.,text
+11,dare,dare,Send a video of you doing your best air guitar solo.,text
+11,dare,dare,Send a voice note of you telling me what you had for breakfast.,text
+11,dare,dare,Write me a haiku about our first kiss.,text
+11,dare,dare,Send a photo of your window view right now.,text
+11,dare,dare,Record yourself doing 30 seconds of your best dance moves.,text
+11,dare,dare,Send a voice note of you saying "I love you" in a robot voice.,text
+11,dare,dare,Take a photo of your favorite mug or cup.,text
+11,dare,dare,Send a video of you doing your best impression of a cat.,text
+11,dare,dare,Send a voice note of you describing what you think I look like.,text
+11,dare,dare,Write me a letter starting with "My dearest," and ending with "Yours always,".,text
+11,dare,dare,Send a photo of your shoes right now.,text
+11,dare,dare,Record yourself doing your best boxing combo.,text
+11,dare,dare,Send a voice note of you whispering "I can't wait" 3 times.,text
+11,dare,dare,Take a photo of your favorite book or magazine.,text
+11,dare,dare,Send a video of you doing your best interpretive dance.,text
+11,dare,dare,Send a voice note of you describing our wedding day.,text
+11,dare,dare,Write me a list of 3 things you'd never tell anyone else.,text
+11,dare,dare,Send a photo of your favorite snack.,text
+11,dare,dare,Record yourself doing your best tai chi move.,text
+11,dare,dare,Send a voice note of you saying "I love you" like a pirate.,text
+11,dare,dare,Take a photo of your most-used app.,text
+11,dare,dare,Send a video of you doing your best breakdance move.,text
+11,dare,dare,Send a voice note of you describing our first home together.,text
+11,dare,dare,Write me a short story about a couple who never met but fell in love.,text
+11,dare,dare,Send a photo of your bed right now.,text
+11,dare,dare,Record yourself doing your best karate chop.,text
+11,dare,dare,Send a voice note of you saying "I love you" like a cowboy.,text
+11,dare,dare,Take a photo of your favorite pair of socks.,text
+11,dare,dare,Send a video of you doing your best mime performance.,text
+11,dare,dare,Send a voice note of you describing our first vacation together.,text
+11,dare,dare,Write me a poem about missing someone you love.,text
+11,dare,dare,Send a photo of your bathroom right now.,text
+11,dare,dare,Record yourself doing your best gymnastics routine.,text
+11,dare,dare,Send a voice note of you saying "I love you" like a vampire.,text
+11,dare,dare,Take a photo of your favorite hoodie or jacket.,text
+11,dare,dare,Send a video of you doing your best helicopter dance.,text
+11,dare,dare,Send a voice note of you describing our first Christmas together.,text
+11,dare,dare,Write me a letter about what you hope our future looks like.,text
+11,dare,dare,Send a photo of your kitchen right now.,text
+11,dare,dare,Record yourself doing your best figure skating move.,text
+11,dare,dare,Send a voice note of you saying "I love you" like a zombie.,text
+11,dare,dare,Take a photo of your most-played song on repeat.,text
+11,dare,dare,Send a video of you doing your best ballet move.,text
+11,dare,dare,Send a voice note of you describing our first New Year's Eve together.,text
+11,dare,dare,Write me a story about a couple who lived apart but stayed together.,text
+11,dare,dare,Send a photo of your living room right now.,text
+11,dare,dare,Record yourself doing your best swimming stroke in the air.,text
+11,dare,dare,Send a voice note of you saying "I love you" like a wizard.,text
+11,dare,dare,Take a photo of your favorite pair of shoes.,text
+11,dare,dare,Send a video of you doing your best tap dance move.,text
+11,dare,dare,Send a voice note of you describing our first birthday together.,text

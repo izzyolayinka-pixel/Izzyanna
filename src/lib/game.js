@@ -51,9 +51,10 @@ export async function saveGameConfig(roomId, { mode, levels }) {
 }
 
 // ---- Start a new game: round 1, first picker = starter ----
-// Wipes old answers first — round numbers restart at 1, so leftover
-// answers from a previous session would resurrect as "old answers".
+// Archives current answers into the Memory Vault, then wipes them —
+// round numbers restart at 1, so leftover answers would resurrect.
 export async function startGame(roomId, starterMemberId) {
+  await archiveAnswers(roomId)
   const { error: delErr } = await supabase
     .from('game_answers')
     .delete()
@@ -138,17 +139,26 @@ export async function drawAndAnswer(roomId, levels, memberId) {
 }
 
 // ---- Submit / update a secret answer (upsert: can change mind before reveal) ----
-export async function submitAnswer(roomId, round, memberId, { kind, body = null, mediaPath = null }) {
-  const { error } = await supabase
+export async function submitAnswer(roomId, round, memberId, { kind, body = null, mediaPath = null, questionId = null }) {
+  const payload = {
+    room_id: roomId,
+    round,
+    member_id: memberId,
+    kind,
+    body,
+    media_path: mediaPath,
+    question_id: questionId,
+  }
+  let { error } = await supabase
     .from('game_answers')
-    .upsert({
-      room_id: roomId,
-      round,
-      member_id: memberId,
-      kind,
-      body,
-      media_path: mediaPath,
-    }, { onConflict: 'room_id,round,member_id' })
+    .upsert(payload, { onConflict: 'room_id,round,member_id' })
+  // question_id column arrives with batch5-schema.sql — degrade gracefully until then
+  if (error && /question_id/i.test(error.message || '')) {
+    delete payload.question_id
+    ;({ error } = await supabase
+      .from('game_answers')
+      .upsert(payload, { onConflict: 'room_id,round,member_id' }))
+  }
   if (error) throw error
 }
 
@@ -252,6 +262,131 @@ export async function endGame(roomId) {
 export async function resetDeck(roomId) {
   const { error } = await supabase.from('played_questions').delete().eq('room_id', roomId)
   if (error) throw error
+}
+
+// ---- Memory Vault: archive the current round's answers before wipe ----
+async function archiveAnswers(roomId) {
+  const { data: state } = await supabase
+    .from('game_state')
+    .select('mode, round')
+    .eq('room_id', roomId)
+    .maybeSingle()
+  const { data: answers } = await supabase
+    .from('game_answers')
+    .select('*')
+    .eq('room_id', roomId)
+  if (!answers?.length) return
+
+  // Resolve each answer's question prompt (answers store question_id)
+  const qIds = [...new Set(answers.map((a) => a.question_id).filter(Boolean))]
+  const promptOf = {}
+  if (qIds.length) {
+    const { data: qs } = await supabase.from('questions').select('id, prompt').in('id', qIds)
+    for (const q of qs || []) promptOf[q.id] = q.prompt
+  }
+
+  const memberIds = [...new Set(answers.map((a) => a.member_id))]
+  const { data: members } = await supabase
+    .from('members')
+    .select('id, name')
+    .in('id', memberIds)
+  const nameOf = Object.fromEntries((members || []).map((m) => [m.id, m.name]))
+
+  const rows = answers.map((a) => ({
+    room_id: roomId,
+    mode: state?.mode || null,
+    round: a.round,
+    member_id: a.member_id,
+    member_name: nameOf[a.member_id] || null,
+    question_prompt: a.question_id ? promptOf[a.question_id] || null : null,
+    kind: a.kind,
+    body: a.body,
+    media_path: a.media_path,
+    created_at: a.created_at,
+  }))
+  const { error } = await supabase.from('game_vault').insert(rows)
+  if (error) console.error('vault archive failed', error)
+}
+
+export async function fetchVault(roomId, limit = 200) {
+  const { data, error } = await supabase
+    .from('game_vault')
+    .select('*')
+    .eq('room_id', roomId)
+    .order('id', { ascending: false })
+    .limit(limit)
+  if (error) throw error
+  return data || []
+}
+
+// ---- Room prefs (theme + custom background) ----
+export async function fetchRoomPrefs(roomId) {
+  const { data, error } = await supabase
+    .from('room_prefs')
+    .select('*')
+    .eq('room_id', roomId)
+    .maybeSingle()
+  if (error) throw error
+  return data
+}
+
+export async function saveRoomPrefs(roomId, prefs) {
+  const { error } = await supabase
+    .from('room_prefs')
+    .upsert({ room_id: roomId, ...prefs, updated_at: new Date().toISOString() }, { onConflict: 'room_id' })
+  if (error) throw error
+}
+
+export function subscribeRoomPrefs(roomId, onChange) {
+  const channel = supabase
+    .channel(`prefs-${roomId}`)
+    .on('postgres_changes',
+      { event: '*', schema: 'public', table: 'room_prefs', filter: `room_id=eq.${roomId}` },
+      () => onChange && onChange())
+    .subscribe()
+  return () => supabase.removeChannel(channel)
+}
+
+// ---- Shared drawing canvas ----
+export async function fetchStrokes(roomId) {
+  const { data, error } = await supabase
+    .from('canvas_strokes')
+    .select('*')
+    .eq('room_id', roomId)
+    .order('id')
+    .limit(2000)
+  if (error) throw error
+  return data || []
+}
+
+export async function addStroke(roomId, memberId, points, color, width) {
+  const { error } = await supabase
+    .from('canvas_strokes')
+    .insert({ room_id: roomId, member_id: memberId, points, color, width })
+  if (error) throw error
+}
+
+export async function clearCanvas(roomId) {
+  const { error } = await supabase.from('canvas_strokes').delete().eq('room_id', roomId)
+  if (error) throw error
+}
+
+export function subscribeCanvas(roomId, onChange) {
+  const channel = supabase
+    .channel(`canvas-${roomId}`)
+    .on('postgres_changes',
+      { event: '*', schema: 'public', table: 'canvas_strokes', filter: `room_id=eq.${roomId}` },
+      () => onChange && onChange())
+    .subscribe()
+  return () => supabase.removeChannel(channel)
+}
+
+// ---- Question manager: bulk-add questions ----
+// rows: [{level, category, subcategory, prompt, action_type}]
+export async function addQuestions(rows) {
+  const { error } = await supabase.from('questions').insert(rows)
+  if (error) throw error
+  return rows.length
 }
 
 // ---- Realtime ----

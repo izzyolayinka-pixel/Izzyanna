@@ -4,12 +4,17 @@ import {
   submitAnswer, revealGame, nextTurn, endGame, resetDeck, subscribeGame, skipPrompt,
 } from '../lib/game'
 import { uploadMedia, getMediaUrl } from '../lib/chat'
+import CanvasPanel from './CanvasPanel'
+import QuestionManager from './QuestionManager'
+import VaultPanel from './VaultPanel'
 
 const MODES = [
   { id: 'questions', label: '❓ Questions', desc: 'Pick a number, answer secretly' },
   { id: 'likelier', label: '⚖️ Who\u2019s More Likely', desc: 'Pick who — then compare', level: 7 },
   { id: 'confession', label: '🙊 Never Have I Ever', desc: 'Confess yes or no', level: 8 },
   { id: 'dilemma', label: '🤔 Would You Rather', desc: 'Choose — then reveal', level: 9 },
+  { id: 'truthdare', label: '🎡 Truth or Dare', desc: 'Spin — answer or do it', levels: [10, 11] },
+  { id: 'canvas', label: '🎨 Draw Together', desc: 'Shared canvas — draw live' },
 ]
 
 const LEVEL_LABELS = { 1: 'Playful', 2: 'Deep', 3: 'Flirty', 4: 'After Hours' }
@@ -103,6 +108,8 @@ export default function GamePanel({ roomId, me, partner }) {
   const [recState, setRecState] = useState('idle') // idle | recording | sending
   const [recSecs, setRecSecs] = useState(0)
   const [justAnswered, setJustAnswered] = useState(false)
+  const [showManager, setShowManager] = useState(false)
+  const [showVault, setShowVault] = useState(false)
 
   const recRef = useRef(null)
   const chunksRef = useRef([])
@@ -156,7 +163,9 @@ export default function GamePanel({ roomId, me, partner }) {
     setMode(m.id)
     if (m.level) {
       setLevels([m.level])
-    } else {
+    } else if (m.levels) {
+      setLevels(m.levels)
+    } else if (m.id === 'questions') {
       // Questions mode only draws levels 1–4 — drop any mini-game level left over
       setLevels((prev) => {
         const kept = prev.filter((l) => l >= 1 && l <= 4)
@@ -170,13 +179,15 @@ export default function GamePanel({ roomId, me, partner }) {
 
   const effectiveLevels = () => {
     const m = MODES.find((x) => x.id === mode)
-    if (m.level) return [m.level]
+    if (m?.level) return [m.level]
+    if (m?.levels) return m.levels
     // Questions mode: never let mini-game levels (6+) leak into the draw
     const lv = levels.filter((l) => l >= 1 && l <= 4)
     return lv.length ? lv : [1, 2, 3, 4]
   }
 
   const handleStart = async () => {
+    if (mode === 'canvas') return // canvas needs no game state — it's always live
     setBusy(true)
     try {
       const lv = effectiveLevels()
@@ -202,6 +213,7 @@ export default function GamePanel({ roomId, me, partner }) {
   const drawLevels = () => {
     const m = MODES.find((x) => x.id === gmode)
     if (m?.level) return [m.level]
+    if (m?.levels) return m.levels
     const lv = (state?.levels || []).filter((l) => l >= 1 && l <= 4)
     return lv.length ? lv : [1, 2, 3, 4]
   }
@@ -233,7 +245,7 @@ export default function GamePanel({ roomId, me, partner }) {
     : inputMode
 
   const doSubmit = async ({ kind, body = null, mediaPath = null }) => {
-    await submitAnswer(roomId, state.round, me.id, { kind, body, mediaPath })
+    await submitAnswer(roomId, state.round, me.id, { kind, body, mediaPath, questionId: state.question_id })
     setJustAnswered(true)
     setTimeout(() => setJustAnswered(false), 2500)
     await load()
@@ -375,10 +387,24 @@ export default function GamePanel({ roomId, me, partner }) {
           </div>
         )}
 
-        <button className="btn primary game-start" onClick={handleStart} disabled={busy}>
-          {busy ? 'Starting…' : '▶ Start Game'}
-        </button>
-        <button className="btn ghost game-reset" onClick={handleResetDeck}>🔀 Reset question deck</button>
+        {mode === 'canvas' ? (
+          <CanvasPanel roomId={roomId} me={me} partner={partner} />
+        ) : (
+          <>
+            <button className="btn primary game-start" onClick={handleStart} disabled={busy}>
+              {busy ? 'Starting…' : '▶ Start Game'}
+            </button>
+            <button className="btn ghost game-reset" onClick={handleResetDeck}>🔀 Reset question deck</button>
+          </>
+        )}
+
+        <div className="lobby-extra">
+          <button className="btn ghost" onClick={() => setShowManager((v) => !v)}>📝 Add questions</button>
+          <button className="btn ghost" onClick={() => setShowVault((v) => !v)}>🗄 Memory Vault</button>
+        </div>
+
+        {showManager && <QuestionManager onClose={() => setShowManager(false)} />}
+        {showVault && <VaultPanel roomId={roomId} onClose={() => setShowVault(false)} />}
       </div>
     )
   }

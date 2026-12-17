@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { sendPulse } from '../lib/db'
+import { fetchRoomPrefs, saveRoomPrefs, subscribeRoomPrefs } from '../lib/game'
+import { uploadMedia, getMediaUrl } from '../lib/chat'
 import ChatPanel from './ChatPanel'
 import GamePanel from './GamePanel'
+
+const THEMES = [
+  ['dark', '🌙 Dark'],
+  ['light', '☀️ Light'],
+  ['custom', '🖼️ Custom'],
+]
 
 function isOnline(lastSeen) {
   if (!lastSeen) return false
@@ -44,6 +52,44 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
   }
 
   const partner = members.find((m) => m.auth_id !== me.auth_id)
+
+  // ---- Room theme (synced via room_prefs) ----
+  const [prefs, setPrefs] = useState(null)
+  useEffect(() => {
+    let dead = false
+    const load = () => fetchRoomPrefs(roomId).then((p) => !dead && setPrefs(p)).catch(() => {})
+    load()
+    const unsub = subscribeRoomPrefs(roomId, load)
+    return () => { dead = true; unsub() }
+  }, [roomId])
+
+  useEffect(() => {
+    const theme = prefs?.theme || 'dark'
+    document.documentElement.dataset.theme = theme
+    let dead = false
+    if (theme === 'custom' && prefs?.bg_image) {
+      getMediaUrl(prefs.bg_image).then((u) => {
+        if (!dead) document.body.style.backgroundImage = `url(${u})`
+      }).catch(() => {})
+    } else {
+      document.body.style.backgroundImage = ''
+    }
+    return () => { dead = true }
+  }, [prefs])
+
+  const setTheme = async (t) => {
+    try { await saveRoomPrefs(roomId, { theme: t }) } catch (e) { console.error(e) }
+  }
+  const onBgImage = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    try {
+      const ext = (file.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')
+      const path = await uploadMedia(roomId, me.id, file, ext)
+      await saveRoomPrefs(roomId, { theme: 'custom', bg_image: path })
+    } catch (err) { console.error(err) }
+  }
 
   const tabRef = useRef(tab)
   tabRef.current = tab
@@ -101,6 +147,22 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
           Send a Pulse
         </button>
         <p className="hint">Tapping pulses your partner's phone — a little "thinking of you".</p>
+
+        <div className="theme-row">
+          {THEMES.map(([t, label]) => (
+            <button
+              key={t}
+              className={`theme-btn ${(prefs?.theme || 'dark') === t ? 'on' : ''}`}
+              onClick={() => setTheme(t)}
+            >{label}</button>
+          ))}
+          {prefs?.theme === 'custom' && (
+            <label className="theme-btn ghost-label">
+              🖼️ Change photo
+              <input type="file" accept="image/*" hidden onChange={onBgImage} />
+            </label>
+          )}
+        </div>
       </div>
 
       {/* Chat stays mounted (visibility-hidden) so scroll position & state survive tab switches */}
