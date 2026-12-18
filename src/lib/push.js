@@ -39,6 +39,7 @@ async function subscribeNativePush(memberId, roomId) {
       await new Promise((r) => setTimeout(r, 250))
     }
     if (!fcmToken) return false
+    localStorage.setItem('iz_fcm_token', fcmToken)
     const { error } = await supabase.from('push_subscriptions').upsert(
       {
         endpoint: `fcm:${fcmToken}`,
@@ -80,9 +81,43 @@ export async function subscribeToPush(memberId, roomId) {
       { onConflict: 'endpoint' }
     )
     if (error) { console.error('push sub save failed', error); return false }
+    localStorage.setItem('iz_push_sub', 'web')
     return true
   } catch (e) {
     console.error('push subscribe failed', e)
     return false
   }
+}
+
+// ---- Diagnostics (shown on the Us tab) ----
+export async function getPushDebug(memberId, roomId) {
+  const native = Capacitor.isNativePlatform()
+  const info = {
+    platform: native ? '📱 Android app' : '🌐 Browser',
+    native,
+    permission: 'unknown',
+    token: null,
+    subscriptions: 0,
+  }
+  try {
+    if (native) {
+      const perm = await PushNotifications.checkPermissions()
+      info.permission = perm.receive
+      info.token = localStorage.getItem('iz_fcm_token')
+    } else if ('Notification' in window) {
+      info.permission = Notification.permission
+      info.token = localStorage.getItem('iz_push_sub')
+    }
+    if (memberId && roomId) {
+      const { count } = await supabase
+        .from('push_subscriptions')
+        .select('id', { count: 'exact', head: true })
+        .eq('member_id', memberId)
+        .eq('room_id', roomId)
+      info.subscriptions = count || 0
+    }
+  } catch (e) {
+    console.error('push debug failed', e)
+  }
+  return info
 }

@@ -123,6 +123,16 @@ Deno.serve(async (req) => {
     tag = `pulse-${roomId}`
   }
 
+  // Put the sender's name on the notification ("Tania" / "is calling you to play")
+  if (excludeMember) {
+    const { data: sender } = await sb
+      .from('members')
+      .select('name')
+      .eq('id', excludeMember)
+      .maybeSingle()
+    if (sender?.name) title = sender.name
+  }
+
   const targets = subs.filter((s: any) => s.member_id !== excludeMember)
   const fcmTargets = targets.filter((s: any) => s.endpoint?.startsWith('fcm:'))
   const webTargets = targets.filter((s: any) => !s.endpoint?.startsWith('fcm:'))

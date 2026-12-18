@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { sendPulse } from '../lib/db'
 import { fetchRoomPrefs, saveRoomPrefs, subscribeRoomPrefs, subscribeGameActivity } from '../lib/game'
 import { uploadMedia, getMediaUrl, sendMessage } from '../lib/chat'
+import { subscribeToPush, getPushDebug } from '../lib/push'
 import ChatPanel from './ChatPanel'
 import GamePanel from './GamePanel'
 
@@ -60,6 +61,8 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
 
   // ---- Room theme (synced via room_prefs) ----
   const [prefs, setPrefs] = useState(null)
+  const [pushDebug, setPushDebug] = useState(null)
+  const [pushBusy, setPushBusy] = useState(false)
   useEffect(() => {
     let dead = false
     const load = () => fetchRoomPrefs(roomId).then((p) => !dead && setPrefs(p)).catch(() => {})
@@ -67,6 +70,29 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
     const unsub = subscribeRoomPrefs(roomId, load)
     return () => { dead = true; unsub() }
   }, [roomId])
+
+  const refreshPushDebug = useCallback(() => {
+    getPushDebug(me.id, roomId).then(setPushDebug).catch(() => {})
+  }, [me.id, roomId])
+  useEffect(() => { refreshPushDebug() }, [refreshPushDebug])
+
+  const resubscribePush = async () => {
+    setPushBusy(true)
+    try {
+      await subscribeToPush(me.id, roomId)
+      await new Promise((r) => setTimeout(r, 3000))
+      refreshPushDebug()
+    } finally { setPushBusy(false) }
+  }
+
+  const testGamePulse = async () => {
+    setPushBusy(true)
+    try {
+      await sendPulse(roomId, me.id, 'game')
+    } catch (e) { console.error(e) } finally {
+      setPushBusy(false)
+    }
+  }
 
   useEffect(() => {
     const theme = prefs?.theme || 'dark'
@@ -207,6 +233,25 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
             </label>
           )}
         </div>
+
+        {pushDebug && (
+          <div className="push-debug">
+            <p className="push-debug-title">🔔 Notifications</p>
+            <p className="push-debug-line">{pushDebug.platform} · permission: <strong>{pushDebug.permission}</strong></p>
+            <p className="push-debug-line">Saved subscriptions: <strong>{pushDebug.subscriptions}</strong></p>
+            {pushDebug.token && (
+              <p className="push-debug-line push-debug-token">Token: {String(pushDebug.token).slice(0, 24)}…</p>
+            )}
+            <div className="push-debug-actions">
+              <button className="btn ghost" onClick={resubscribePush} disabled={pushBusy}>
+                {pushBusy ? 'Working…' : '🔄 Re-subscribe'}
+              </button>
+              <button className="btn ghost" onClick={testGamePulse} disabled={pushBusy}>
+                📳 Test "call to play"
+              </button>
+            </div>
+          </div>
+        )}
 
         <p className="credit">Created by Israel Olayinka 💕</p>
       </div>
