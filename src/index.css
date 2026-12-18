@@ -1017,3 +1017,164 @@ html[data-theme="light"], body[data-theme="light"], #root[data-theme="light"] {
 /* overlays stay dark but soften */
 [data-theme="light"] .img-preview-overlay { background: rgba(30, 20, 50, 0.55); }
 [data-theme="light"] .blur-tag { background: rgba(30, 20, 50, 0.65); }
+
+/* ================= Reply-to & chat alerts ================= */
+.reply-quote {
+  border-left: 3px solid var(--accent);
+  background: rgba(255,255,255,0.06);
+  border-radius: 8px;
+  padding: 4px 8px;
+  margin-bottom: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-width: 100%;
+}
+.reply-quote-who {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent-2);
+}
+.reply-quote-text {
+  font-size: 0.8rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-theme="light"] .reply-quote { background: rgba(43,33,68,0.05); }
+
+.reply-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 12px 6px;
+  padding: 8px 12px;
+  background: var(--card);
+  border: 1px solid var(--line, rgba(255,255,255,0.12));
+  border-left: 3px solid var(--accent);
+  border-radius: 12px;
+}
+.reply-bar-quote {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.reply-bar-who {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent-2);
+}
+.reply-bar-text {
+  font-size: 0.82rem;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.reply-bar-x {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+/* swipe-to-reply hint arrow */
+.msg-row { position: relative; }
+.msg-row.swiping::before {
+  content: '↩';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.4rem;
+  color: var(--accent);
+  opacity: 0.9;
+  pointer-events: none;
+}
+.msg-row.mine.swiping::before { right: calc(100% + 4px); }
+.msg-row.theirs.swiping::before { left: calc(100% + 4px); }
+
+/* pulsing chat tab when unread messages exist */
+@keyframes tabAlertPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(224, 112, 138, 0.55); }
+  50% { box-shadow: 0 0 0 9px rgba(224, 112, 138, 0); }
+}
+.tab.alert {
+  animation: tabAlertPulse 1.6s ease-out infinite;
+  color: var(--accent);
+  font-weight: 700;
+}
+.badge {
+  animation: badgePop 1.6s ease-in-out infinite;
+}
+@keyframes badgePop {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab.alert, .badge { animation: none; }
+}
+
+/* ================= Read receipts & game-chat bridge ================= */
+.ticks { font-weight: 700; letter-spacing: -1px; }
+.ticks.delivered { color: var(--muted); }
+.ticks.read { color: #4fc3f7; }
+[data-theme="light"] .ticks.read { color: #0288d1; }
+
+.answer-reply-btn {
+  margin-top: 8px;
+  background: none;
+  border: 1px solid var(--line, rgba(255,255,255,0.15));
+  color: var(--accent-2);
+  font-size: 0.72rem;
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.answer-reply-btn:active { transform: scale(0.96); }
+
+.reply-popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 6, 20, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 20px;
+}
+.reply-popup {
+  background: var(--card);
+  border: 1px solid var(--line, rgba(255,255,255,0.15));
+  border-radius: 18px;
+  padding: 18px;
+  width: min(340px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+}
+.reply-popup-title { font-weight: 700; font-size: 1rem; margin: 0; }
+.reply-popup-preview {
+  font-size: 0.85rem;
+  color: var(--muted);
+  background: var(--tint, rgba(255,255,255,0.06));
+  border-radius: 10px;
+  padding: 10px;
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 140px;
+  overflow-y: auto;
+}
+.reply-popup-actions { display: flex; gap: 10px; }
+.reply-popup-actions .btn { flex: 1; }

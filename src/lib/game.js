@@ -402,3 +402,18 @@ export function subscribeGame(roomId, onChange) {
     .subscribe()
   return () => supabase.removeChannel(channel)
 }
+
+// Lightweight activity feed for the Play-tab attention pulse.
+// onEvent(type, payload): type is 'answer' (game_answers row) or 'state' (game_state row).
+export function subscribeGameActivity(roomId, onEvent) {
+  const channel = supabase
+    .channel(`game-activity-${roomId}`)
+    .on('postgres_changes',
+      { event: '*', schema: 'public', table: 'game_answers', filter: `room_id=eq.${roomId}` },
+      (p) => onEvent && onEvent('answer', p))
+    .on('postgres_changes',
+      { event: 'UPDATE', schema: 'public', table: 'game_state', filter: `room_id=eq.${roomId}` },
+      (p) => onEvent && onEvent('state', p))
+    .subscribe()
+  return () => supabase.removeChannel(channel)
+}

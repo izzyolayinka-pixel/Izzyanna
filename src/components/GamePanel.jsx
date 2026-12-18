@@ -4,6 +4,7 @@ import {
   submitAnswer, revealGame, nextTurn, endGame, resetDeck, subscribeGame, skipPrompt,
 } from '../lib/game'
 import { uploadMedia, getMediaUrl } from '../lib/chat'
+import { sendPulse } from '../lib/db'
 import CanvasPanel from './CanvasPanel'
 import QuestionManager from './QuestionManager'
 import VaultPanel from './VaultPanel'
@@ -48,9 +49,17 @@ async function compressImage(file) {
   }
 }
 
+// Short text preview of an answer for the reply-to-chat popup
+function answerPreview(answer) {
+  if (!answer) return ''
+  if (answer.kind === 'text') return (answer.body || '').slice(0, 120)
+  const label = { voice: '🎤 Voice note', photo: '📷 Photo', yes: '✅ Yes', maybe: '🤔 Maybe', no: '❌ No', me: '🙋 Themselves', partner: '💁 The other one', a: 'Option A', b: 'Option B' }[answer.kind] || answer.kind
+  return answer.body ? `${label} — ${answer.body.slice(0, 80)}` : label
+}
+
 // Renders one revealed answer (text / voice / photo / choice buttons)
 // perspective: 'self' for your card, 'other' for partner's (flips me/partner labels)
-function AnswerView({ answer, label, perspective = 'self', dilemmaOpts = null }) {
+function AnswerView({ answer, label, perspective = 'self', dilemmaOpts = null, onReply = null }) {
   const [url, setUrl] = useState(null)
   useEffect(() => {
     if (!answer?.media_path) return
@@ -92,11 +101,19 @@ function AnswerView({ answer, label, perspective = 'self', dilemmaOpts = null })
       {answer.body && (answer.kind === 'voice' || answer.kind === 'photo') && (
         <p className="answer-caption">{answer.body}</p>
       )}
+      {onReply && (
+        <button
+          className="answer-reply-btn"
+          onClick={() => onReply({ who: label, text: answerPreview(answer) })}
+        >
+          💬 Reply in chat
+        </button>
+      )}
     </div>
   )
 }
 
-export default function GamePanel({ roomId, me, partner }) {
+export default function GamePanel({ roomId, me, partner, onReplyToChat = null }) {
   const [game, setGame] = useState({ state: null, question: null, answers: [] })
   const [mode, setMode] = useState('questions')
   const [levels, setLevels] = useState([1, 2, 3, 4])
@@ -110,6 +127,8 @@ export default function GamePanel({ roomId, me, partner }) {
   const [justAnswered, setJustAnswered] = useState(false)
   const [showManager, setShowManager] = useState(false)
   const [showVault, setShowVault] = useState(false)
+  const [replyTarget, setReplyTarget] = useState(null) // { who, text } → confirm-send to chat
+  const [calling, setCalling] = useState(false)
 
   const recRef = useRef(null)
   const chunksRef = useRef([])
@@ -175,6 +194,28 @@ export default function GamePanel({ roomId, me, partner }) {
   }
   const toggleLevel = (l) => {
     setLevels((prev) => (prev.includes(l) ? prev.filter((x) => x !== l) : [...prev, l]))
+  }
+
+  // "Call your lover" — pings partner's Games tab (and their phone via push)
+  const callLover = async () => {
+    setCalling(true)
+    try {
+      await sendPulse(roomId, me.id, 'game')
+      navigator.vibrate?.(80)
+    } catch (e) { console.error(e) } finally {
+      setTimeout(() => setCalling(false), 800)
+    }
+  }
+
+  // Confirm-send a revealed answer into the chat
+  const sendReplyToChat = async () => {
+    if (!replyTarget || !onReplyToChat) return
+    const prompt = game?.question?.prompt
+    const body = prompt
+      ? `🎲 "${prompt}"\n${replyTarget.who}: ${replyTarget.text}`
+      : `🎲 ${replyTarget.who}: ${replyTarget.text}`
+    setReplyTarget(null)
+    await onReplyToChat(body)
   }
 
   const effectiveLevels = () => {
@@ -399,6 +440,9 @@ export default function GamePanel({ roomId, me, partner }) {
         )}
 
         <div className="lobby-extra">
+          <button className="btn ghost" onClick={callLover} disabled={calling}>
+            {calling ? '📳 Calling…' : '📳 Call them to play'}
+          </button>
           <button className="btn ghost" onClick={() => setShowManager((v) => !v)}>📝 Add questions</button>
           <button className="btn ghost" onClick={() => setShowVault((v) => !v)}>🗄 Memory Vault</button>
         </div>
@@ -677,15 +721,28 @@ export default function GamePanel({ roomId, me, partner }) {
 
       {gmode === 'questions' ? (
         <div className="answers-grid single">
-          <AnswerView answer={answererAnswer} label={answererName} perspective="self" dilemmaOpts={dilemmaOpts} />
+          <AnswerView answer={answererAnswer} label={answererName} perspective="self" dilemmaOpts={dilemmaOpts} onReply={onReplyToChat ? setReplyTarget : null} />
         </div>
       ) : (
         <>
           <div className="answers-grid">
-            <AnswerView answer={myAnswer} label="You" perspective="self" dilemmaOpts={dilemmaOpts} />
-            <AnswerView answer={theirAnswer} label={partnerName} perspective="other" dilemmaOpts={dilemmaOpts} />
+            <AnswerView answer={myAnswer} label="You" perspective="self" dilemmaOpts={dilemmaOpts} onReply={onReplyToChat ? setReplyTarget : null} />
+            <AnswerView answer={theirAnswer} label={partnerName} perspective="other" dilemmaOpts={dilemmaOpts} onReply={onReplyToChat ? setReplyTarget : null} />
           </div>
         </>
+      )}
+
+      {replyTarget && (
+        <div className="reply-popup-overlay" onClick={() => setReplyTarget(null)}>
+          <div className="reply-popup" onClick={(e) => e.stopPropagation()}>
+            <p className="reply-popup-title">💬 Reply in chat?</p>
+            <p className="reply-popup-preview">{replyTarget.who}: {replyTarget.text}</p>
+            <div className="reply-popup-actions">
+              <button className="btn primary" onClick={sendReplyToChat}>Send to chat</button>
+              <button className="btn ghost" onClick={() => setReplyTarget(null)}>Cancel</button>
+            </div>
+          </div>
+        </div>
       )}
 
       <div className="game-actions">

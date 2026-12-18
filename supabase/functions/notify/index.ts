@@ -119,7 +119,7 @@ Deno.serve(async (req) => {
     tag = `msg-${roomId}`
   } else if (table === 'pulses') {
     excludeMember = record.member_id || null
-    body = 'sent you a pulse 💗'
+    body = record.kind === 'game' ? 'is calling you to play 🎲' : 'sent you a pulse 💗'
     tag = `pulse-${roomId}`
   }
 

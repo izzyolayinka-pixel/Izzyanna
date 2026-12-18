@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   fetchMessages, sendMessage, deleteMessage, updateMessageText, markViewed, setExpiresAt,
   toggleReaction, setPinned, uploadMedia, getMediaUrl, deleteMedia, clearMediaPath,
-  subscribeMessages, typingChannel,
+  subscribeMessages, typingChannel, markDelivered, markRead,
 } from '../lib/chat'
 
 // Full emoji keyboard: entire heart family + favorites
@@ -145,7 +145,7 @@ function MediaMessage({ msg, me, onExpire }) {
 }
 
 // ---- Chat panel ----
-export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
+export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isActive = true }) {
   const [messages, setMessages] = useState([])
   const [text, setText] = useState('')
   const [showEmoji, setShowEmoji] = useState(false)
@@ -158,6 +158,8 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
   const [previewUrl, setPreviewUrl] = useState(null)
   const [pendingMedia, setPendingMedia] = useState(null) // {url, blob, name, kind}
   const [imgOpts, setImgOpts] = useState({ blur: false, burn: false })
+  const [replyingTo, setReplyingTo] = useState(null)
+  const [swipeId, setSwipeId] = useState(null)
   const [hiddenIds, setHiddenIds] = useState(() => {
     try { return new Set(JSON.parse(localStorage.getItem(HIDDEN_KEY) || '[]')) } catch { return new Set() }
   })
@@ -171,11 +173,14 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
   const typingChannelRef = useRef(null)
   const typingSentAt = useRef(0)
   const pressTimer = useRef(null)
+  const swipeRef = useRef(null)
   const stickToBottom = useRef(true)
   const [showScrollDown, setShowScrollDown] = useState(false)
   const knownIds = useRef(new Set())
   const loadedOnce = useRef(false)
   const didInitialScroll = useRef(false)
+  const isActiveRef = useRef(isActive)
+  isActiveRef.current = isActive
 
   const persistHidden = (set) => localStorage.setItem(HIDDEN_KEY, JSON.stringify([...set]))
 
@@ -189,6 +194,15 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
       rows.forEach((r) => knownIds.current.add(r.id))
       loadedOnce.current = true
       setMessages(rows)
+      // WhatsApp-style receipts: delivered when our app has the message,
+      // read when the chat tab is actually on screen
+      const incoming = rows.filter((r) => r.sender_id !== me.id)
+      const undelivered = incoming.filter((r) => !r.delivered_at).map((r) => r.id)
+      if (undelivered.length) markDelivered(undelivered)
+      if (isActiveRef.current && document.visibilityState === 'visible') {
+        const unreadIds = incoming.filter((r) => !r.read_at).map((r) => r.id)
+        if (unreadIds.length) markRead(unreadIds)
+      }
       requestAnimationFrame(() => {
         const el = listRef.current
         if (!el) return
@@ -219,6 +233,13 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
     const poll = setInterval(load, 30_000)
     return () => { unsub(); ch.unsubscribe(); clearTimeout(ch._t); clearInterval(poll) }
   }, [roomId, load])
+
+  // mark incoming messages as read whenever the chat tab is on screen
+  useEffect(() => {
+    if (!isActive || document.visibilityState !== 'visible') return
+    const ids = messages.filter((m) => m.sender_id !== me.id && !m.read_at).map((m) => m.id)
+    if (ids.length) markRead(ids)
+  }, [isActive, messages, me.id])
 
   // close menu on outside tap
   useEffect(() => {
@@ -272,7 +293,8 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
     setShowEmoji(false)
     if (inputRef.current) inputRef.current.style.height = 'auto'
     try {
-      await sendMessage({ roomId, senderId: me.id, kind: 'text', body })
+      await sendMessage({ roomId, senderId: me.id, kind: 'text', body, replyTo: replyingTo?.id || null })
+      setReplyingTo(null)
       load()
       inputRef.current?.focus({ preventScroll: true })
     } catch (e) { console.error(e); alert('Send failed: ' + (e.message || e)); setText(body) }
@@ -328,7 +350,9 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
         blur: imgOpts.blur && kind === 'image',
         expiresSeconds: imgOpts.burn && kind === 'image' ? 10 : null,
         expiresAt,
+        replyTo: replyingTo?.id || null,
       })
+      setReplyingTo(null)
       URL.revokeObjectURL(pendingMedia.url)
       setPendingMedia(null)
       load()
@@ -393,7 +417,8 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
     if (!blob) return
     try {
       const path = await uploadMedia(roomId, me.id, blob, 'webm')
-      await sendMessage({ roomId, senderId: me.id, kind: 'voice', mediaPath: path })
+      await sendMessage({ roomId, senderId: me.id, kind: 'voice', mediaPath: path, replyTo: replyingTo?.id || null })
+      setReplyingTo(null)
       load()
     } catch (err) { console.error(err); alert('Could not send voice note: ' + (err.message || err)) }
   }
@@ -417,6 +442,44 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
     pressTimer.current = setTimeout(() => { setMenuMsg(msg.id); setMenuExpanded(false) }, 450)
   }
   const onMsgRelease = () => clearTimeout(pressTimer.current)
+
+  // ---- Swipe to reply (WhatsApp-style right swipe on a bubble) ----
+  const KIND_PREVIEW = { image: '📷 Photo', video: '🎬 Video', voice: '🎤 Voice note', file: '📄 File' }
+  const quoteText = (m) => {
+    if (!m) return ''
+    if (m.kind === 'text') return (m.body || '').slice(0, 90)
+    if (m.kind === 'file') return `📄 ${m.body || 'File'}`
+    return KIND_PREVIEW[m.kind] || 'Message'
+  }
+
+  const onRowTouchStart = (m) => (e) => {
+    const t = e.touches?.[0]
+    if (!t) return
+    swipeRef.current = { id: m.id, x: t.clientX, y: t.clientY, dx: 0, dy: 0, active: false }
+  }
+  const onRowTouchMove = (e) => {
+    const s = swipeRef.current
+    if (!s) return
+    const t = e.touches?.[0]
+    if (!t) return
+    s.dx = t.clientX - s.x
+    s.dy = t.clientY - s.y
+    if (!s.active && s.dx > 30 && Math.abs(s.dx) > Math.abs(s.dy) * 1.5) {
+      s.active = true
+      setSwipeId(s.id)
+      onMsgRelease() // cancel the long-press menu if a swipe starts
+    }
+  }
+  const onRowTouchEnd = () => {
+    const s = swipeRef.current
+    swipeRef.current = null
+    setSwipeId(null)
+    if (s?.active) {
+      const msg = messages.find((x) => x.id === s.id)
+      if (msg) setReplyingTo(msg)
+    }
+  }
+  const onRowTouchCancel = () => { swipeRef.current = null; setSwipeId(null) }
 
   const copyText = async (m) => {
     setMenuMsg(null)
@@ -507,7 +570,14 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
           const isEditing = editing?.id === m.id
           const menuOpen = menuMsg === m.id
           return (
-            <div key={m.id} className={`msg-row ${mine ? 'mine' : 'theirs'}`}>
+            <div
+              key={m.id}
+              className={`msg-row ${mine ? 'mine' : 'theirs'} ${swipeId === m.id ? 'swiping' : ''}`}
+              onTouchStart={onRowTouchStart(m)}
+              onTouchMove={onRowTouchMove}
+              onTouchEnd={onRowTouchEnd}
+              onTouchCancel={onRowTouchCancel}
+            >
               {!mine && <span className="msg-sender">{partner?.name || 'Partner'}</span>}
               <div
                 className={`bubble ${m.kind !== 'text' ? 'media-bubble' : ''} ${expired ? 'expired' : ''} ${sticker ? 'sticker' : ''}`}
@@ -522,6 +592,20 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
                 onMouseLeave={onMsgRelease}
               >
                 {m.pinned && <span className="pin-dot">📌</span>}
+                {m.reply_to && (() => {
+                  const orig = messages.find((x) => x.id === m.reply_to)
+                  const origMine = orig ? orig.sender_id === me.id : null
+                  return (
+                    <div className="reply-quote">
+                      <span className="reply-quote-who">
+                        {orig ? (origMine ? 'You' : partner?.name || 'Partner') : 'Original message'}
+                      </span>
+                      <span className="reply-quote-text">
+                        {orig ? (isExpired(orig) ? '⏳ expired' : quoteText(orig)) : 'Message unavailable'}
+                      </span>
+                    </div>
+                  )
+                })()}
                 {expired ? (
                   <span className="expired-tag">⏳ expired</span>
                 ) : isEditing ? (
@@ -544,7 +628,13 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
                 )}
                 {m.body && m.kind === 'file' && <span className="msg-caption">{m.body}</span>}
                 <span className="msg-time">
-                  {timeOf(m.created_at)}{m.edited ? ' · edited' : ''}
+                  {timeOf(m.created_at)}
+                  {m.edited ? ' · edited' : ''}
+                  {mine && (
+                    <span className={`ticks ${m.read_at ? 'read' : m.delivered_at ? 'delivered' : ''}`}>
+                      {' '}{m.read_at || m.delivered_at ? '✓✓' : '✓'}
+                    </span>
+                  )}
                 </span>
                 {Object.keys(m.reactions || {}).length > 0 && (
                   <div className="reactions">
@@ -571,6 +661,9 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
                     )}
                   </div>
                   <div className="menu-actions">
+                    {!expired && (
+                      <button onClick={() => { setMenuMsg(null); setReplyingTo(m) }}>↩️ Reply</button>
+                    )}
                     {m.kind === 'text' && !expired && (
                       <button onClick={() => copyText(m)}>📋 Copy</button>
                     )}
@@ -618,6 +711,18 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage }) {
           <span className="rec-dot" /> {recState === 'paused' ? 'Paused' : 'Recording'} {fmtTime(recSeconds)}
           <button className="rec-cancel" onClick={togglePause}>{recState === 'paused' ? '▶ Resume' : '⏸ Pause'}</button>
           <button className="rec-send" onClick={stopToPreview}>Done</button>
+        </div>
+      )}
+
+      {replyingTo && (
+        <div className="reply-bar">
+          <div className="reply-bar-quote">
+            <span className="reply-bar-who">
+              {replyingTo.sender_id === me.id ? 'You' : partner?.name || 'Partner'}
+            </span>
+            <span className="reply-bar-text">{quoteText(replyingTo)}</span>
+          </div>
+          <button className="reply-bar-x" onClick={() => setReplyingTo(null)}>✕</button>
         </div>
       )}
 

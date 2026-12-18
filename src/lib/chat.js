@@ -14,10 +14,10 @@ export async function fetchMessages(roomId) {
   return (data || []).reverse()
 }
 
-export async function sendMessage({ roomId, senderId, kind = 'text', body = null, mediaPath = null, blur = false, expiresSeconds = null, expiresAt = null }) {
+export async function sendMessage({ roomId, senderId, kind = 'text', body = null, mediaPath = null, blur = false, expiresSeconds = null, expiresAt = null, replyTo = null }) {
   const { data, error } = await supabase
     .from('messages')
-    .insert({ room_id: roomId, sender_id: senderId, kind, body, media_path: mediaPath, blur, expires_seconds: expiresSeconds, expires_at: expiresAt })
+    .insert({ room_id: roomId, sender_id: senderId, kind, body, media_path: mediaPath, blur, expires_seconds: expiresSeconds, expires_at: expiresAt, reply_to: replyTo })
     .select()
     .single()
   if (error) throw error
@@ -49,6 +49,17 @@ export async function deleteMessage(id) {
 
 export async function markViewed(id) {
   await supabase.from('messages').update({ viewed_at: new Date().toISOString() }).eq('id', id)
+}
+
+// WhatsApp-style receipts: delivered = partner's app received it, read = partner saw it
+export async function markDelivered(ids) {
+  if (!ids?.length) return
+  await supabase.from('messages').update({ delivered_at: new Date().toISOString() }).in('id', ids)
+}
+
+export async function markRead(ids) {
+  if (!ids?.length) return
+  await supabase.from('messages').update({ read_at: new Date().toISOString() }).in('id', ids)
 }
 
 export async function setExpiresAt(id, seconds) {

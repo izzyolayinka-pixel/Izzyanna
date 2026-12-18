@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { sendPulse } from '../lib/db'
-import { fetchRoomPrefs, saveRoomPrefs, subscribeRoomPrefs } from '../lib/game'
-import { uploadMedia, getMediaUrl } from '../lib/chat'
+import { fetchRoomPrefs, saveRoomPrefs, subscribeRoomPrefs, subscribeGameActivity } from '../lib/game'
+import { uploadMedia, getMediaUrl, sendMessage } from '../lib/chat'
 import ChatPanel from './ChatPanel'
 import GamePanel from './GamePanel'
 
@@ -21,6 +21,7 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
   const [glow, setGlow] = useState(false)
   const [tab, setTab] = useState('room') // 'room' | 'chat' | 'game'
   const [unread, setUnread] = useState(0)
+  const [gamePing, setGamePing] = useState(0)
   const glowTimer = useRef(null)
   const wasHidden = useRef(false)
 
@@ -31,6 +32,10 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
     setGlow(true)
     clearTimeout(glowTimer.current)
     glowTimer.current = setTimeout(() => setGlow(false), 2500)
+    // A "call to play" pulse also flags the Games tab
+    if (incomingPulse.kind === 'game' && tabRef.current !== 'game') {
+      setGamePing((g) => g + 1)
+    }
     return () => clearTimeout(glowTimer.current)
   }, [incomingPulse])
 
@@ -101,6 +106,45 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
       setUnread((u) => u + 1)
     }
   }, [])
+
+  // Game activity → pulse the Play tab when it needs attention
+  useEffect(() => {
+    const partnerId = partner?.id
+    const unsub = subscribeGameActivity(roomId, (type, payload) => {
+      if (tabRef.current === 'game') return
+      const rec = payload.new
+      if (!rec) return
+      if (type === 'answer') {
+        // partner answered something — needs eyes
+        if (partnerId && rec.member_id === partnerId) {
+          navigator.vibrate?.(60)
+          setGamePing((g) => g + 1)
+        }
+      } else if (type === 'state') {
+        // partner just drew a prompt (phase=answering with a question) — ping.
+        // Turn-passes are ignored: we can't tell who caused them, and the
+        // draw event itself already pings when it's genuinely partner's move.
+        if (partnerId && rec.picker_id === partnerId && rec.phase === 'answering' && rec.question_id) {
+          navigator.vibrate?.(60)
+          setGamePing((g) => g + 1)
+        }
+      }
+    })
+    return unsub
+  }, [roomId, partner?.id, me.id])
+
+  const switchTab = (t) => {
+    setTab(t)
+    if (t === 'chat') setUnread(0)
+    if (t === 'game') setGamePing(0)
+  }
+
+  // Bridge: send a game answer into the chat as a quoted message
+  const replyToChat = useCallback(async (body) => {
+    try {
+      await sendMessage({ roomId, senderId: me.id, kind: 'text', body })
+    } catch (e) { console.error(e) }
+  }, [roomId, me.id])
 
   return (
     <div className="screen room">
@@ -174,23 +218,30 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
           me={me}
           partner={partner}
           onIncomingMessage={onIncomingMessage}
+          isActive={tab === 'chat'}
         />
       </div>
 
       <div className={`tab-pane ${tab === 'game' ? 'active' : ''}`}>
-        <GamePanel roomId={roomId} me={me} partner={partner} />
+        <GamePanel roomId={roomId} me={me} partner={partner} onReplyToChat={replyToChat} />
       </div>
       </div>
 
       <nav className="tab-bar">
-        <button className={tab === 'room' ? 'tab active' : 'tab'} onClick={() => setTab('room')}>
+        <button className={tab === 'room' ? 'tab active' : 'tab'} onClick={() => switchTab('room')}>
           💞 Us
         </button>
-        <button className={tab === 'chat' ? 'tab active' : 'tab'} onClick={() => { setTab('chat'); setUnread(0) }}>
+        <button
+          className={tab === 'chat' ? 'tab active' : `tab ${unread > 0 ? 'alert' : ''}`}
+          onClick={() => switchTab('chat')}
+        >
           💬 Chat {unread > 0 && <span className="badge">{unread}</span>}
         </button>
-        <button className={tab === 'game' ? 'tab active' : 'tab'} onClick={() => setTab('game')}>
-          🎲 Play
+        <button
+          className={tab === 'game' ? 'tab active' : `tab ${gamePing > 0 ? 'alert' : ''}`}
+          onClick={() => switchTab('game')}
+        >
+          🎲 Play {gamePing > 0 && <span className="badge">{gamePing}</span>}
         </button>
       </nav>
 
