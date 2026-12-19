@@ -140,6 +140,14 @@ export async function drawAndAnswer(roomId, levels, memberId) {
 
 // ---- Submit / update a secret answer (upsert: can change mind before reveal) ----
 export async function submitAnswer(roomId, round, memberId, { kind, body = null, mediaPath = null, questionId = null }) {
+  // resubmitting over an existing answer counts as an edit
+  const { data: existing } = await supabase
+    .from('game_answers')
+    .select('id')
+    .eq('room_id', roomId)
+    .eq('round', round)
+    .eq('member_id', memberId)
+    .maybeSingle()
   const payload = {
     room_id: roomId,
     round,
@@ -148,13 +156,15 @@ export async function submitAnswer(roomId, round, memberId, { kind, body = null,
     body,
     media_path: mediaPath,
     question_id: questionId,
+    edited: !!existing,
   }
   let { error } = await supabase
     .from('game_answers')
     .upsert(payload, { onConflict: 'room_id,round,member_id' })
-  // question_id column arrives with batch5-schema.sql — degrade gracefully until then
-  if (error && /question_id/i.test(error.message || '')) {
+  // question_id / edited columns arrive with later migrations — degrade gracefully
+  if (error && /question_id|edited/i.test(error.message || '')) {
     delete payload.question_id
+    delete payload.edited
     ;({ error } = await supabase
       .from('game_answers')
       .upsert(payload, { onConflict: 'room_id,round,member_id' }))

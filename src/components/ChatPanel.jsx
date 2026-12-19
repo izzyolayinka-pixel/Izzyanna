@@ -145,7 +145,7 @@ function MediaMessage({ msg, me, onExpire }) {
 }
 
 // ---- Chat panel ----
-export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isActive = true }) {
+export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isActive = true, draftReply = null }) {
   const [messages, setMessages] = useState([])
   const [text, setText] = useState('')
   const [showEmoji, setShowEmoji] = useState(false)
@@ -159,6 +159,7 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
   const [pendingMedia, setPendingMedia] = useState(null) // {url, blob, name, kind}
   const [imgOpts, setImgOpts] = useState({ blur: false, burn: false })
   const [replyingTo, setReplyingTo] = useState(null)
+  const [gameQuote, setGameQuote] = useState(null) // { who, text } — quote from a game answer (no message id)
   const [swipeId, setSwipeId] = useState(null)
   const [hiddenIds, setHiddenIds] = useState(() => {
     try { return new Set(JSON.parse(localStorage.getItem(HIDDEN_KEY) || '[]')) } catch { return new Set() }
@@ -181,6 +182,9 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
   const didInitialScroll = useRef(false)
   const isActiveRef = useRef(isActive)
   isActiveRef.current = isActive
+  // Offline outbox: messages show instantly, send when possible, retry when back online
+  const outboxRef = useRef([])
+  const [outboxTick, setOutboxTick] = useState(0)
 
   const persistHidden = (set) => localStorage.setItem(HIDDEN_KEY, JSON.stringify([...set]))
 
@@ -189,7 +193,7 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
       const rows = await fetchMessages(roomId)
       if (loadedOnce.current) {
         const fresh = rows.filter((r) => !knownIds.current.has(r.id) && r.sender_id !== me.id)
-        if (fresh.length) onIncomingMessage?.()
+        if (fresh.length) onIncomingMessage?.(fresh[fresh.length - 1])
       }
       rows.forEach((r) => knownIds.current.add(r.id))
       loadedOnce.current = true
@@ -233,6 +237,13 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
     const poll = setInterval(load, 30_000)
     return () => { unsub(); ch.unsubscribe(); clearTimeout(ch._t); clearInterval(poll) }
   }, [roomId, load])
+
+  // A game answer was sent here to reply to — show it as the quote and open the keyboard
+  useEffect(() => {
+    if (!draftReply) return
+    setGameQuote({ who: draftReply.who, text: draftReply.text })
+    setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 80)
+  }, [draftReply])
 
   // mark incoming messages as read whenever the chat tab is on screen
   useEffect(() => {
@@ -286,18 +297,56 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
     setShowScrollDown(false)
   }
 
+  // ---- Instant send with offline queue (WhatsApp-style) ----
+  const bumpOutbox = () => setOutboxTick((t) => t + 1)
+
+  const trySendOutbox = useCallback(async (item) => {
+    try {
+      await sendMessage({ roomId, senderId: me.id, ...item.payload })
+      outboxRef.current = outboxRef.current.filter((x) => x.tmpId !== item.tmpId)
+      bumpOutbox()
+      load()
+    } catch (e) {
+      console.error('send failed, queued', e)
+      item.status = 'queued'
+      bumpOutbox()
+    }
+  }, [roomId, me.id, load])
+
+  const queueSend = useCallback((payload) => {
+    const item = {
+      tmpId: `tmp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      payload,
+      status: 'sending',
+      created_at: new Date().toISOString(),
+    }
+    outboxRef.current.push(item)
+    bumpOutbox()
+    trySendOutbox(item)
+  }, [trySendOutbox])
+
+  // retry queued messages when connectivity returns + periodic safety net
+  useEffect(() => {
+    const flush = () => {
+      outboxRef.current.filter((i) => i.status === 'queued').forEach(trySendOutbox)
+    }
+    window.addEventListener('online', flush)
+    const t = setInterval(flush, 8000)
+    return () => { window.removeEventListener('online', flush); clearInterval(t) }
+  }, [trySendOutbox])
+
   const sendText = async () => {
     const body = text.trim()
     if (!body) return
     setText('')
     setShowEmoji(false)
     if (inputRef.current) inputRef.current.style.height = 'auto'
-    try {
-      await sendMessage({ roomId, senderId: me.id, kind: 'text', body, replyTo: replyingTo?.id || null })
-      setReplyingTo(null)
-      load()
-      inputRef.current?.focus({ preventScroll: true })
-    } catch (e) { console.error(e); alert('Send failed: ' + (e.message || e)); setText(body) }
+    // replying to a game answer: keep the quoted answer inside the message itself
+    const finalBody = gameQuote ? `↩️ ${gameQuote.who}: ${gameQuote.text}\n${body}` : body
+    queueSend({ kind: 'text', body: finalBody, replyTo: replyingTo?.id || null })
+    setReplyingTo(null)
+    setGameQuote(null)
+    stickToBottom.current = true
   }
 
   const onTyping = () => {
@@ -343,8 +392,8 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
       const expiresAt = kind === 'file' || kind === 'image' || kind === 'video'
         ? new Date(Date.now() + MEDIA_TTL_MS).toISOString()
         : null
-      await sendMessage({
-        roomId, senderId: me.id, kind,
+      queueSend({
+        kind,
         body: kind === 'file' ? name : null,
         mediaPath: path,
         blur: imgOpts.blur && kind === 'image',
@@ -355,7 +404,6 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
       setReplyingTo(null)
       URL.revokeObjectURL(pendingMedia.url)
       setPendingMedia(null)
-      load()
     } catch (err) { console.error(err); alert('Could not send: ' + (err.message || err)) }
   }
 
@@ -417,9 +465,8 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
     if (!blob) return
     try {
       const path = await uploadMedia(roomId, me.id, blob, 'webm')
-      await sendMessage({ roomId, senderId: me.id, kind: 'voice', mediaPath: path, replyTo: replyingTo?.id || null })
+      queueSend({ kind: 'voice', mediaPath: path, replyTo: replyingTo?.id || null })
       setReplyingTo(null)
-      load()
     } catch (err) { console.error(err); alert('Could not send voice note: ' + (err.message || err)) }
   }
 
@@ -476,7 +523,10 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
     setSwipeId(null)
     if (s?.active) {
       const msg = messages.find((x) => x.id === s.id)
-      if (msg) setReplyingTo(msg)
+      if (msg) {
+        setReplyingTo(msg)
+        setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 60)
+      }
     }
   }
   const onRowTouchCancel = () => { swipeRef.current = null; setSwipeId(null) }
@@ -535,10 +585,27 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
     setMessages((prev) => prev.map((x) => x.id === msg.id ? { ...x, media_path: null, expires_at: null } : x))
   }
 
-  const visible = useMemo(
-    () => messages.filter((m) => !isExpired(m) && !hiddenIds.has(m.id)),
-    [messages, hiddenIds]
+  // pending (not-yet-sent) messages render at the bottom like WhatsApp's clock icon
+  const pendingMsgs = useMemo(
+    () => outboxRef.current.map((i) => ({
+      id: i.tmpId,
+      sender_id: me.id,
+      kind: i.payload.kind || 'text',
+      body: i.payload.body || null,
+      media_path: i.payload.mediaPath || null,
+      reply_to: i.payload.replyTo || null,
+      created_at: i.created_at,
+      pending: true,
+      failed: i.status === 'queued',
+    })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [outboxTick, me.id]
   )
+
+  const visible = useMemo(() => {
+    const real = messages.filter((m) => !isExpired(m) && !hiddenIds.has(m.id))
+    return [...real, ...pendingMsgs].sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)))
+  }, [messages, hiddenIds, pendingMsgs])
   const pinnedMsgs = useMemo(() => visible.filter((m) => m.pinned), [visible])
   const menuMsgObj = menuMsg ? messages.find((m) => m.id === menuMsg) : null
 
@@ -569,6 +636,18 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
           const sticker = m.kind === 'text' && isOnlyEmoji(m.body || '')
           const isEditing = editing?.id === m.id
           const menuOpen = menuMsg === m.id
+          if (m.pending) {
+            const preview = m.kind === 'text' ? m.body : KIND_PREVIEW[m.kind] || 'Message'
+            return (
+              <div key={m.id} className="msg-row mine">
+                <div className="bubble pending">
+                  {m.reply_to && <span className="reply-quote-tag">↩ replying</span>}
+                  <span className="msg-text">{preview}</span>
+                  <span className="msg-time pending-tag">{m.failed ? '⚠ waiting for internet' : '🕓'}</span>
+                </div>
+              </div>
+            )
+          }
           return (
             <div
               key={m.id}
@@ -662,7 +741,7 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
                   </div>
                   <div className="menu-actions">
                     {!expired && (
-                      <button onClick={() => { setMenuMsg(null); setReplyingTo(m) }}>↩️ Reply</button>
+                      <button onClick={() => { setMenuMsg(null); setReplyingTo(m); setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 60) }}>↩️ Reply</button>
                     )}
                     {m.kind === 'text' && !expired && (
                       <button onClick={() => copyText(m)}>📋 Copy</button>
@@ -714,15 +793,22 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
         </div>
       )}
 
-      {replyingTo && (
+      {(replyingTo || gameQuote) && (
         <div className="reply-bar">
           <div className="reply-bar-quote">
             <span className="reply-bar-who">
-              {replyingTo.sender_id === me.id ? 'You' : partner?.name || 'Partner'}
+              {replyingTo
+                ? (replyingTo.sender_id === me.id ? 'You' : partner?.name || 'Partner')
+                : gameQuote.who}
             </span>
-            <span className="reply-bar-text">{quoteText(replyingTo)}</span>
+            <span className="reply-bar-text">
+              {replyingTo ? quoteText(replyingTo) : gameQuote.text}
+            </span>
           </div>
-          <button className="reply-bar-x" onClick={() => setReplyingTo(null)}>✕</button>
+          <button
+            className="reply-bar-x"
+            onClick={() => { setReplyingTo(null); setGameQuote(null) }}
+          >✕</button>
         </div>
       )}
 

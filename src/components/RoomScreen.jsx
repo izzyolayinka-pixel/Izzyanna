@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { sendPulse } from '../lib/db'
 import { fetchRoomPrefs, saveRoomPrefs, subscribeRoomPrefs, subscribeGameActivity } from '../lib/game'
-import { uploadMedia, getMediaUrl, sendMessage } from '../lib/chat'
+import { uploadMedia, getMediaUrl } from '../lib/chat'
 import { subscribeToPush, getPushDebug } from '../lib/push'
 import ChatPanel from './ChatPanel'
 import GamePanel from './GamePanel'
@@ -23,6 +23,14 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
   const [tab, setTab] = useState('room') // 'room' | 'chat' | 'game'
   const [unread, setUnread] = useState(0)
   const [gamePing, setGamePing] = useState(0)
+  const [kbOpen, setKbOpen] = useState(false)
+  const [toasts, setToasts] = useState([])
+  const toastId = useRef(0)
+  const pushToast = useCallback((icon, text) => {
+    const id = ++toastId.current
+    setToasts((t) => [...t.slice(-2), { id, icon, text }])
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 4200)
+  }, [])
   const glowTimer = useRef(null)
   const wasHidden = useRef(false)
 
@@ -33,18 +41,29 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
     setGlow(true)
     clearTimeout(glowTimer.current)
     glowTimer.current = setTimeout(() => setGlow(false), 2500)
-    // A "call to play" pulse also flags the Games tab
+    // A "call to play" pulse also flags the Games tab + toast
     if (incomingPulse.kind === 'game' && tabRef.current !== 'game') {
       setGamePing((g) => g + 1)
     }
+    const senderName = members.find((m) => m.id === incomingPulse.member_id)?.name || partnerRef.current?.name || 'Your partner'
+    pushToast(incomingPulse.kind === 'game' ? '📳' : '💗', `${senderName} is ${incomingPulse.kind === 'game' ? 'calling you to play 🎲' : 'thinking of you'}`)
     return () => clearTimeout(glowTimer.current)
-  }, [incomingPulse])
+  }, [incomingPulse, members, pushToast])
 
   // Track visibility so we can nudge on incoming messages while app is hidden
   useEffect(() => {
     const onVis = () => { wasHidden.current = document.visibilityState === 'hidden'; if (document.visibilityState === 'visible') setUnread(0) }
     document.addEventListener('visibilitychange', onVis)
     return () => document.removeEventListener('visibilitychange', onVis)
+  }, [])
+
+  // Hide the tab bar while the keyboard is open — it shouldn't ride up and crowd the chat
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!vv) return
+    const onResize = () => setKbOpen(window.innerHeight - vv.height > 140)
+    vv.addEventListener('resize', onResize)
+    return () => vv.removeEventListener('resize', onResize)
   }, [])
 
   const pulse = async () => {
@@ -125,13 +144,21 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
   const tabRef = useRef(tab)
   tabRef.current = tab
 
-  const onIncomingMessage = useCallback(() => {
-    // count unread whenever you're not looking at the chat (other tab or app hidden)
+  const partnerRef = useRef(partner)
+  partnerRef.current = partner
+
+  const onIncomingMessage = useCallback((msg) => {
+    const name = partnerRef.current?.name || 'Your partner'
+    // in-app toast + unread count whenever you're not looking at the chat
     if (tabRef.current !== 'chat' || document.visibilityState === 'hidden') {
       if (document.visibilityState === 'hidden') navigator.vibrate?.(60)
       setUnread((u) => u + 1)
+      const preview = msg?.kind === 'text'
+        ? (msg.body || '').slice(0, 60)
+        : { image: '📷 Photo', video: '🎬 Video', voice: '🎤 Voice note', file: '📄 File' }[msg?.kind] || 'Message'
+      pushToast('💬', `${name}: ${preview}`)
     }
-  }, [])
+  }, [pushToast])
 
   // Game activity → pulse the Play tab when it needs attention
   useEffect(() => {
@@ -145,6 +172,7 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
         if (partnerId && rec.member_id === partnerId) {
           navigator.vibrate?.(60)
           setGamePing((g) => g + 1)
+          pushToast('🎲', `${partnerRef.current?.name || 'Your partner'} answered in the game`)
         }
       } else if (type === 'state') {
         // partner just drew a prompt (phase=answering with a question) — ping.
@@ -153,11 +181,12 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
         if (partnerId && rec.picker_id === partnerId && rec.phase === 'answering' && rec.question_id) {
           navigator.vibrate?.(60)
           setGamePing((g) => g + 1)
+          pushToast('🎲', `${partnerRef.current?.name || 'Your partner'} drew a game prompt`)
         }
       }
     })
     return unsub
-  }, [roomId, partner?.id, me.id])
+  }, [roomId, partner?.id, me.id, pushToast])
 
   const switchTab = (t) => {
     setTab(t)
@@ -165,25 +194,24 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
     if (t === 'game') setGamePing(0)
   }
 
-  // Bridge: send a game answer into the chat as a quoted message
-  const replyToChat = useCallback(async (body) => {
-    try {
-      await sendMessage({ roomId, senderId: me.id, kind: 'text', body })
-    } catch (e) { console.error(e) }
-  }, [roomId, me.id])
+  // Bridge: game answer → chat tab with the answer as a reply quote draft
+  const [chatDraft, setChatDraft] = useState(null)
+  const replyToChat = useCallback((target) => {
+    setChatDraft({ ...target, ts: Date.now() })
+    switchTab('chat')
+  }, [])
 
   return (
-    <div className="screen room">
-      <header className="room-header">
-        <h1 className="app-title small">Izzyanna</h1>
-        <div className="header-right">
-          <span className="room-code">Room {(roomId || '').slice(0, 8)}</span>
-          <button className="leave-btn" onClick={onLeave}>Leave</button>
-        </div>
-      </header>
-
+    <div className={`screen room ${kbOpen ? 'kb-open' : ''}`}>
       <div className="tab-content">
       <div className={`tab-pane ${tab === 'room' ? 'active' : ''}`}>
+        <header className="room-header">
+          <h1 className="app-title small">Izzyanna</h1>
+          <div className="header-right">
+            <span className="room-code">Room {(roomId || '').slice(0, 8)}</span>
+            <button className="leave-btn" onClick={onLeave}>Leave</button>
+          </div>
+        </header>
         <div className="member-cards">
           <div className="member-card self">
             <div className={`avatar ${isOnline(me.last_seen) ? 'online' : 'offline'}`}>
@@ -264,6 +292,7 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
           partner={partner}
           onIncomingMessage={onIncomingMessage}
           isActive={tab === 'chat'}
+          draftReply={chatDraft}
         />
       </div>
 
@@ -291,6 +320,14 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
       </nav>
 
       {glow && <div className="pulse-glow" />}
+
+      {toasts.length > 0 && (
+        <div className="toast-stack">
+          {toasts.map((t) => (
+            <div key={t.id} className="toast">{t.icon} {t.text}</div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

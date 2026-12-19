@@ -7,3 +7,6 @@ alter table messages add column if not exists read_at timestamptz;
 
 -- Pulse kinds: 'pulse' (thinking of you) vs 'game' (call to play)
 alter table pulses add column if not exists kind text not null default 'pulse';
+
+-- Game answers can be edited before reveal
+alter table game_answers add column if not exists edited boolean not null default false;

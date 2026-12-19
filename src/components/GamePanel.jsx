@@ -101,6 +101,7 @@ function AnswerView({ answer, label, perspective = 'self', dilemmaOpts = null, o
       {answer.body && (answer.kind === 'voice' || answer.kind === 'photo') && (
         <p className="answer-caption">{answer.body}</p>
       )}
+      {answer.edited && <span className="edited-tag">edited</span>}
       {onReply && (
         <button
           className="answer-reply-btn"
@@ -127,8 +128,9 @@ export default function GamePanel({ roomId, me, partner, onReplyToChat = null })
   const [justAnswered, setJustAnswered] = useState(false)
   const [showManager, setShowManager] = useState(false)
   const [showVault, setShowVault] = useState(false)
-  const [replyTarget, setReplyTarget] = useState(null) // { who, text } → confirm-send to chat
   const [calling, setCalling] = useState(false)
+  const [editAnswer, setEditAnswer] = useState(false)
+  const [editText, setEditText] = useState('')
 
   const recRef = useRef(null)
   const chunksRef = useRef([])
@@ -207,15 +209,9 @@ export default function GamePanel({ roomId, me, partner, onReplyToChat = null })
     }
   }
 
-  // Confirm-send a revealed answer into the chat
-  const sendReplyToChat = async () => {
-    if (!replyTarget || !onReplyToChat) return
-    const prompt = game?.question?.prompt
-    const body = prompt
-      ? `🎲 "${prompt}"\n${replyTarget.who}: ${replyTarget.text}`
-      : `🎲 ${replyTarget.who}: ${replyTarget.text}`
-    setReplyTarget(null)
-    await onReplyToChat(body)
+  // Reply-to-chat from a revealed answer: jumps to chat with the answer as quote
+  const replyToChat = (target) => {
+    if (onReplyToChat) onReplyToChat(target) // { who, text }
   }
 
   const effectiveLevels = () => {
@@ -315,6 +311,14 @@ export default function GamePanel({ roomId, me, partner, onReplyToChat = null })
     try { await doSubmit({ kind: 'text', body }) } catch (e) { alert('Answer failed: ' + (e.message || e)); setMiniText(body) }
   }
 
+  // Edit a previously submitted text answer (marks it "edited")
+  const saveEditAnswer = async () => {
+    const body = editText.trim()
+    setEditAnswer(false)
+    if (!body || body === (myAnswer?.body || '')) return
+    try { await doSubmit({ kind: 'text', body }) } catch (e) { alert('Edit failed: ' + (e.message || e)) }
+  }
+
   // voice recording — tap to start, tap again to stop & send
   const toggleRec = async () => {
     if (recState === 'recording') {
@@ -381,9 +385,13 @@ export default function GamePanel({ roomId, me, partner, onReplyToChat = null })
   }
 
   const handleReveal = async () => {
-    // questions mode: only the partner's answer matters; mini-games need both
-    const pending = gmode === 'questions' ? !theirAnswer : (!myAnswer || !theirAnswer)
-    if (pending && !window.confirm('Reveal now? Not everyone has answered yet.')) return
+    // questions mode: only the answerer's (non-picker's) answer is required;
+    // the asker's answer is optional and never blocks the reveal.
+    // mini-games still need both answers.
+    const answererId = partner ? (isPicker ? partner.id : me.id) : me.id
+    const answererHas = answers.some((a) => a.member_id === answererId)
+    const pending = gmode === 'questions' ? !answererHas : (!myAnswer || !theirAnswer)
+    if (pending && !window.confirm('Reveal now? The required answer is not in yet.')) return
     try { await revealGame(roomId); await load() } catch (e) { await load() }
   }
 
@@ -501,53 +509,19 @@ export default function GamePanel({ roomId, me, partner, onReplyToChat = null })
 
   // ---- ANSWERING ----
   if (phase === 'answering') {
-    // Questions mode: the picker ASKS, the partner ANSWERS. Solo = picker answers own question.
-    const askerView = gmode === 'questions' && isPicker && partner
-
-    if (askerView) {
-      return (
-        <div className="game-panel">
-          <div className="game-status">
-            <span className="round-tag">Round {state.round}</span>
-            <span className="turn-tag">{partnerName} is answering…</span>
-          </div>
-
-          {question && (
-            <div className="question-card">
-              <div className="q-meta">
-                <span className="q-badge">{question.category}</span>
-                <span className="q-badge sub">{question.subcategory?.replace(/_/g, ' ')}</span>
-              </div>
-              <p className="q-prompt">{question.prompt}</p>
-              <p className="q-hint">Asked to {partnerName} — their answer stays secret until you reveal</p>
-            </div>
-          )}
-
-          <div className="secret-row">
-            <span className={theirAnswer ? 'secret on' : 'secret'}>
-              {partnerName} {theirAnswer ? '✓ answered — ready to reveal' : '— still thinking…'}
-            </span>
-          </div>
-
-          <p className="hint center-hint">Your turn to listen — ask them out loud if you like 🎤</p>
-
-          <div className="game-actions">
-            <button className="btn primary" onClick={handleReveal} disabled={!theirAnswer}>
-              👀 Reveal
-            </button>
-            <button className="btn ghost" onClick={handleSkip}>⏭ Skip</button>
-            <button className="btn ghost game-end" onClick={handleEnd}>End</button>
-          </div>
-        </div>
-      )
-    }
+    // Questions mode: BOTH may answer, but only the answerer's (non-picker's)
+    // answer is required to reveal — the asker's is optional commentary.
+    const answererId = partner ? (isPicker ? partner.id : me.id) : me.id
+    const answererHas = answers.some((a) => a.member_id === answererId)
 
     return (
       <div className="game-panel">
         <div className="game-status">
           <span className="round-tag">Round {state.round}</span>
           <span className="turn-tag">
-            {gmode === 'questions' ? `Answer ${isPicker ? (me.name || 'your') : partnerName}'s question` : 'Answer secretly 🤫'}
+            {gmode === 'questions'
+              ? (isPicker ? 'You asked — answer too if you like (optional)' : 'Answer secretly 🤫')
+              : 'Answer secretly 🤫'}
           </span>
         </div>
 
@@ -568,18 +542,17 @@ export default function GamePanel({ roomId, me, partner, onReplyToChat = null })
           </div>
         )}
 
-        {/* secret answer status */}
-        {gmode === 'questions' ? (
+        {/* secret answer status — both players, questions mode included */}
+        <div className="secret-row">
+          <span className={myAnswer ? 'secret on' : 'secret'}>You {myAnswer ? '✓ locked in' : '— unanswered'}</span>
+          <span className={theirAnswer ? 'secret on' : 'secret'}>{partnerName} {theirAnswer ? '✓ locked in' : '— unanswered'}</span>
+        </div>
+        {gmode === 'questions' && (
           <p className="hint center-hint">
-            {myAnswer
-              ? `✓ Locked in — waiting for ${isPicker ? 'yourself' : partnerName} to reveal…`
-              : `Answer secretly — ${isPicker ? 'you' : partnerName} can't see it until reveal`}
+            {isPicker
+              ? `Only ${partnerName}'s answer is needed to reveal — yours is optional`
+              : 'Only YOUR answer is needed to reveal — theirs is optional'}
           </p>
-        ) : (
-          <div className="secret-row">
-            <span className={myAnswer ? 'secret on' : 'secret'}>You {myAnswer ? '✓ locked in' : '— unanswered'}</span>
-            <span className={theirAnswer ? 'secret on' : 'secret'}>{partnerName} {theirAnswer ? '✓ locked in' : '— unanswered'}</span>
-          </div>
         )}
 
         {/* answer inputs per mode */}
@@ -678,14 +651,37 @@ export default function GamePanel({ roomId, me, partner, onReplyToChat = null })
           </div>
         )}
 
+        {/* edit your own text answer before reveal */}
+        {myAnswer?.kind === 'text' && !editAnswer && (
+          <button
+            className="btn ghost edit-answer-btn"
+            onClick={() => { setEditText(myAnswer.body || ''); setEditAnswer(true) }}
+          >✏️ Edit answer{myAnswer.edited ? ' (edited)' : ''}</button>
+        )}
+        {editAnswer && (
+          <div className="text-answer">
+            <textarea
+              className="input answer-textarea"
+              value={editText}
+              onChange={(e) => setEditText(e.target.value)}
+              rows={3}
+              autoFocus
+            />
+            <div className="edit-actions-row">
+              <button className="btn primary" onClick={saveEditAnswer} disabled={!editText.trim()}>Save</button>
+              <button className="btn ghost" onClick={() => setEditAnswer(false)}>Cancel</button>
+            </div>
+          </div>
+        )}
+
         {justAnswered && gmode !== 'questions' && (
           <p className="answer-saved">✓ Answer locked in — waiting for {partnerName}…</p>
         )}
 
         <div className="game-actions">
-          {gmode !== 'questions' && (
-            <button className="btn primary" onClick={handleReveal}>👀 Reveal</button>
-          )}
+          <button className="btn primary" onClick={handleReveal} disabled={gmode !== 'questions' && (!myAnswer || !theirAnswer)}>
+            👀 Reveal{gmode === 'questions' && !answererHas ? ' (waiting…)' : ''}
+          </button>
           {isPicker && (
             <button className="btn ghost" onClick={handleSkip}>⏭ Skip</button>
           )}
@@ -701,6 +697,9 @@ export default function GamePanel({ roomId, me, partner, onReplyToChat = null })
   const answererAnswer = gmode === 'questions'
     ? answers.find((a) => a.member_id === answererMemberId) || null
     : null
+  const askerAnswered = gmode === 'questions'
+    ? answers.some((a) => a.member_id !== answererMemberId)
+    : false
   const answererName = partner ? (isPicker ? partnerName : (me.name || 'You')) : 'You'
 
   return (
@@ -719,30 +718,17 @@ export default function GamePanel({ roomId, me, partner, onReplyToChat = null })
         </div>
       )}
 
-      {gmode === 'questions' ? (
+      {gmode === 'questions' && !askerAnswered ? (
         <div className="answers-grid single">
-          <AnswerView answer={answererAnswer} label={answererName} perspective="self" dilemmaOpts={dilemmaOpts} onReply={onReplyToChat ? setReplyTarget : null} />
+          <AnswerView answer={answererAnswer} label={answererName} perspective="self" dilemmaOpts={dilemmaOpts} onReply={onReplyToChat ? replyToChat : null} />
         </div>
       ) : (
         <>
           <div className="answers-grid">
-            <AnswerView answer={myAnswer} label="You" perspective="self" dilemmaOpts={dilemmaOpts} onReply={onReplyToChat ? setReplyTarget : null} />
-            <AnswerView answer={theirAnswer} label={partnerName} perspective="other" dilemmaOpts={dilemmaOpts} onReply={onReplyToChat ? setReplyTarget : null} />
+            <AnswerView answer={myAnswer} label="You" perspective="self" dilemmaOpts={dilemmaOpts} onReply={onReplyToChat ? replyToChat : null} />
+            <AnswerView answer={theirAnswer} label={partnerName} perspective="other" dilemmaOpts={dilemmaOpts} onReply={onReplyToChat ? replyToChat : null} />
           </div>
         </>
-      )}
-
-      {replyTarget && (
-        <div className="reply-popup-overlay" onClick={() => setReplyTarget(null)}>
-          <div className="reply-popup" onClick={(e) => e.stopPropagation()}>
-            <p className="reply-popup-title">💬 Reply in chat?</p>
-            <p className="reply-popup-preview">{replyTarget.who}: {replyTarget.text}</p>
-            <div className="reply-popup-actions">
-              <button className="btn primary" onClick={sendReplyToChat}>Send to chat</button>
-              <button className="btn ghost" onClick={() => setReplyTarget(null)}>Cancel</button>
-            </div>
-          </div>
-        </div>
       )}
 
       <div className="game-actions">

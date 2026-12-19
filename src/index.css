@@ -1192,3 +1192,68 @@ html[data-theme="light"], body[data-theme="light"], #root[data-theme="light"] {
 .push-debug-token { font-family: monospace; font-size: 0.68rem; word-break: break-all; }
 .push-debug-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 .push-debug-actions .btn { flex: 1; min-width: 130px; }
+
+/* ================= Chat stability & pending messages ================= */
+.chat-list, .bubble { touch-action: pan-y; }
+
+.bubble.pending { opacity: 0.75; }
+.pending-tag { color: var(--muted); font-style: italic; }
+.reply-quote-tag { font-size: 0.7rem; color: var(--accent-2); display: block; margin-bottom: 2px; }
+
+/* reaction emoji picker: same grid as the emoji keyboard, scrolls vertically */
+.menu-emoji-row {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  max-height: 140px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.menu-emoji-row::-webkit-scrollbar { display: none; }
+.menu-emoji-row button {
+  background: none; border: none;
+  font-size: 1.2rem; padding: 5px 2px; cursor: pointer;
+  text-align: center;
+}
+.menu-plus { font-size: 1rem !important; align-self: center; }
+
+/* ================= Layout: header on Us tab only, keyboard mode ================= */
+.room.kb-open .tab-bar { display: none; }
+.chat-input { margin-bottom: 10px; }
+.room-header { margin-bottom: 10px; }
+
+/* ================= In-app toast notifications ================= */
+.toast-stack {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.toast {
+  background: var(--card);
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  padding: 10px 16px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text);
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.45);
+  animation: toastIn 0.25s ease-out;
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(-14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.edit-answer-btn { align-self: center; }
+.edit-actions-row { display: flex; gap: 10px; }
+.edit-actions-row .btn { flex: 1; }
+.edited-tag { font-size: 0.65rem; color: var(--muted); font-style: italic; margin-left: 6px; }
