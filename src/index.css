@@ -253,6 +253,9 @@ html, body, #root {
   padding: 9px 12px;
   position: relative;
   word-break: break-word;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  min-width: 0;
 }
 .msg-row.mine .bubble {
   background: linear-gradient(135deg, #3d2b52, #2c2144);
@@ -260,7 +263,7 @@ html, body, #root {
   border-bottom-right-radius: 4px;
 }
 .media-bubble { padding: 6px; }
-.msg-text { font-size: 0.95rem; line-height: 1.4; white-space: pre-wrap; }
+.msg-text { font-size: 0.95rem; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
 .msg-caption { display: block; font-size: 0.85rem; margin-top: 4px; }
 .msg-time { display: block; font-size: 0.62rem; color: var(--muted); text-align: right; margin-top: 3px; }
 .expired-tag { color: var(--muted); font-size: 0.8rem; font-style: italic; }

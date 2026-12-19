@@ -10,3 +10,7 @@ alter table pulses add column if not exists kind text not null default 'pulse';
 
 -- Game answers can be edited before reveal
 alter table game_answers add column if not exists edited boolean not null default false;
+
+-- Reply-to-a-game-answer quotes (WhatsApp-style quote block, not inline text)
+alter table messages add column if not exists quote_who text;
+alter table messages add column if not exists quote_text text;

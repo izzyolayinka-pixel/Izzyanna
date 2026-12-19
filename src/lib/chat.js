@@ -14,10 +14,10 @@ export async function fetchMessages(roomId) {
   return (data || []).reverse()
 }
 
-export async function sendMessage({ roomId, senderId, kind = 'text', body = null, mediaPath = null, blur = false, expiresSeconds = null, expiresAt = null, replyTo = null }) {
+export async function sendMessage({ roomId, senderId, kind = 'text', body = null, mediaPath = null, blur = false, expiresSeconds = null, expiresAt = null, replyTo = null, quoteWho = null, quoteText = null }) {
   const { data, error } = await supabase
     .from('messages')
-    .insert({ room_id: roomId, sender_id: senderId, kind, body, media_path: mediaPath, blur, expires_seconds: expiresSeconds, expires_at: expiresAt, reply_to: replyTo })
+    .insert({ room_id: roomId, sender_id: senderId, kind, body, media_path: mediaPath, blur, expires_seconds: expiresSeconds, expires_at: expiresAt, reply_to: replyTo, quote_who: quoteWho, quote_text: quoteText })
     .select()
     .single()
   if (error) throw error

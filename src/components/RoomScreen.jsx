@@ -33,10 +33,19 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
   }, [])
   const glowTimer = useRef(null)
   const wasHidden = useRef(false)
+  const handledPulseRef = useRef(null)
+  const membersRef = useRef(members)
+  membersRef.current = members
 
-  // Incoming pulse from partner: vibrate + soft glow
+  // Incoming pulse from partner: vibrate + soft glow.
+  // Deduped by pulse id — `members` refreshes every heartbeat, which used to
+  // re-fire this effect and replay the "thinking of you" toast/vibrate forever.
   useEffect(() => {
     if (!incomingPulse) return
+    const key = incomingPulse.id || `${incomingPulse.member_id}-${incomingPulse.created_at}`
+    if (handledPulseRef.current === key) return
+    if (incomingPulse.created_at && Date.now() - new Date(incomingPulse.created_at).getTime() > 20000) return
+    handledPulseRef.current = key
     navigator.vibrate?.([200, 100, 200])
     setGlow(true)
     clearTimeout(glowTimer.current)
@@ -45,10 +54,10 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
     if (incomingPulse.kind === 'game' && tabRef.current !== 'game') {
       setGamePing((g) => g + 1)
     }
-    const senderName = members.find((m) => m.id === incomingPulse.member_id)?.name || partnerRef.current?.name || 'Your partner'
+    const senderName = membersRef.current.find((m) => m.id === incomingPulse.member_id)?.name || partnerRef.current?.name || 'Your partner'
     pushToast(incomingPulse.kind === 'game' ? '📳' : '💗', `${senderName} is ${incomingPulse.kind === 'game' ? 'calling you to play 🎲' : 'thinking of you'}`)
     return () => clearTimeout(glowTimer.current)
-  }, [incomingPulse, members, pushToast])
+  }, [incomingPulse, pushToast])
 
   // Track visibility so we can nudge on incoming messages while app is hidden
   useEffect(() => {
@@ -171,6 +180,7 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
   }, [pushToast])
 
   // Game activity → pulse the Play tab when it needs attention
+  const lastGameDrawRef = useRef(null)
   useEffect(() => {
     const partnerId = partner?.id
     const unsub = subscribeGameActivity(roomId, (type, payload) => {
@@ -189,6 +199,10 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
         // Turn-passes are ignored: we can't tell who caused them, and the
         // draw event itself already pings when it's genuinely partner's move.
         if (partnerId && rec.picker_id === partnerId && rec.phase === 'answering' && rec.question_id) {
+          // game_state updates several times per round — ping once per question
+          const key = `${rec.question_id}-${rec.round || ''}`
+          if (lastGameDrawRef.current === key) return
+          lastGameDrawRef.current = key
           navigator.vibrate?.(60)
           setGamePing((g) => g + 1)
           pushToast('🎲', `${partnerRef.current?.name || 'Your partner'} drew a game prompt`)

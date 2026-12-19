@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "321921975440",
+    "project_id": "izzyanna",
+    "storage_bucket": "izzyanna.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:321921975440:android:a219af69d330f422144415",
+        "android_client_info": {
+          "package_name": "com.izzyanna.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDBiG6togK0ID9yA-vtE7KhMg29vrtAX60"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

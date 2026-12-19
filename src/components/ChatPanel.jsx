@@ -341,9 +341,15 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
     setText('')
     setShowEmoji(false)
     if (inputRef.current) inputRef.current.style.height = 'auto'
-    // replying to a game answer: keep the quoted answer inside the message itself
-    const finalBody = gameQuote ? `↩️ ${gameQuote.who}: ${gameQuote.text}\n${body}` : body
-    queueSend({ kind: 'text', body: finalBody, replyTo: replyingTo?.id || null })
+    // replying to a game answer: quote rides in dedicated columns (WhatsApp-style),
+    // so the message body stays clean — just your reply text
+    queueSend({
+      kind: 'text',
+      body,
+      replyTo: replyingTo?.id || null,
+      quoteWho: gameQuote?.who || null,
+      quoteText: gameQuote ? shortQuote(gameQuote.text) : null,
+    })
     setReplyingTo(null)
     setGameQuote(null)
     stickToBottom.current = true
@@ -400,8 +406,11 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
         expiresSeconds: imgOpts.burn && kind === 'image' ? 10 : null,
         expiresAt,
         replyTo: replyingTo?.id || null,
+        quoteWho: gameQuote?.who || null,
+        quoteText: gameQuote ? shortQuote(gameQuote.text) : null,
       })
       setReplyingTo(null)
+      setGameQuote(null)
       URL.revokeObjectURL(pendingMedia.url)
       setPendingMedia(null)
     } catch (err) { console.error(err); alert('Could not send: ' + (err.message || err)) }
@@ -465,8 +474,13 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
     if (!blob) return
     try {
       const path = await uploadMedia(roomId, me.id, blob, 'webm')
-      queueSend({ kind: 'voice', mediaPath: path, replyTo: replyingTo?.id || null })
+      queueSend({
+        kind: 'voice', mediaPath: path, replyTo: replyingTo?.id || null,
+        quoteWho: gameQuote?.who || null,
+        quoteText: gameQuote ? shortQuote(gameQuote.text) : null,
+      })
       setReplyingTo(null)
+      setGameQuote(null)
     } catch (err) { console.error(err); alert('Could not send voice note: ' + (err.message || err)) }
   }
 
@@ -494,9 +508,14 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
   const KIND_PREVIEW = { image: '📷 Photo', video: '🎬 Video', voice: '🎤 Voice note', file: '📄 File' }
   const quoteText = (m) => {
     if (!m) return ''
-    if (m.kind === 'text') return (m.body || '').slice(0, 90)
+    if (m.kind === 'text') return (m.body || '').split('\n')[0].slice(0, 80)
     if (m.kind === 'file') return `📄 ${m.body || 'File'}`
     return KIND_PREVIEW[m.kind] || 'Message'
+  }
+  // game-answer quotes: first line only, capped — like WhatsApp's reply preview
+  const shortQuote = (t) => {
+    const s = String(t || '').split('\n')[0].trim()
+    return s.length > 90 ? s.slice(0, 90) + '…' : s
   }
 
   const onRowTouchStart = (m) => (e) => {
@@ -594,6 +613,8 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
       body: i.payload.body || null,
       media_path: i.payload.mediaPath || null,
       reply_to: i.payload.replyTo || null,
+      quote_who: i.payload.quoteWho || null,
+      quote_text: i.payload.quoteText || null,
       created_at: i.created_at,
       pending: true,
       failed: i.status === 'queued',
@@ -641,6 +662,12 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
             return (
               <div key={m.id} className="msg-row mine">
                 <div className="bubble pending">
+                  {m.quote_who && (
+                    <div className="reply-quote">
+                      <span className="reply-quote-who">{m.quote_who}</span>
+                      <span className="reply-quote-text">{m.quote_text}</span>
+                    </div>
+                  )}
                   {m.reply_to && <span className="reply-quote-tag">↩ replying</span>}
                   <span className="msg-text">{preview}</span>
                   <span className="msg-time pending-tag">{m.failed ? '⚠ waiting for internet' : '🕓'}</span>
@@ -671,6 +698,12 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
                 onMouseLeave={onMsgRelease}
               >
                 {m.pinned && <span className="pin-dot">📌</span>}
+                {m.quote_who && (
+                  <div className="reply-quote">
+                    <span className="reply-quote-who">🎲 {m.quote_who}</span>
+                    <span className="reply-quote-text">{m.quote_text}</span>
+                  </div>
+                )}
                 {m.reply_to && (() => {
                   const orig = messages.find((x) => x.id === m.reply_to)
                   const origMine = orig ? orig.sender_id === me.id : null
@@ -802,7 +835,7 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
                 : gameQuote.who}
             </span>
             <span className="reply-bar-text">
-              {replyingTo ? quoteText(replyingTo) : gameQuote.text}
+              {replyingTo ? quoteText(replyingTo) : shortQuote(gameQuote.text)}
             </span>
           </div>
           <button
