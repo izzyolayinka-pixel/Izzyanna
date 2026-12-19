@@ -491,9 +491,22 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
   }
 
   // ---- Message actions ----
-  const react = async (msgId, emoji) => {
+  // Optimistic: flip the reaction locally instantly, sync with DB in background
+  const react = (msgId, emoji) => {
     setMenuMsg(null); setMenuExpanded(false)
-    try { await toggleReaction(msgId, emoji, me.auth_id); load() } catch (e) { console.error(e) }
+    setMessages((prev) => prev.map((x) => {
+      if (x.id !== msgId) return x
+      const reactions = { ...(x.reactions || {}) }
+      const list = reactions[emoji] || []
+      reactions[emoji] = list.includes(me.auth_id)
+        ? list.filter((a) => a !== me.auth_id)
+        : [...list, me.auth_id]
+      if (!reactions[emoji].length) delete reactions[emoji]
+      return { ...x, reactions }
+    }))
+    toggleReaction(msgId, emoji, me.auth_id)
+      .then(() => load())
+      .catch((e) => { console.error(e); load() })
   }
 
   const quickHeart = (msg) => react(msg.id, '❤️')
@@ -687,7 +700,7 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
               {!mine && <span className="msg-sender">{partner?.name || 'Partner'}</span>}
               <div
                 className={`bubble ${m.kind !== 'text' ? 'media-bubble' : ''} ${expired ? 'expired' : ''} ${sticker ? 'sticker' : ''}`}
-                onDoubleClick={() => !expired && quickHeart(m)}
+                onDoubleClick={() => !expired && !m.pending && quickHeart(m)}
                 onContextMenu={(e) => { e.preventDefault(); setMenuMsg(m.id); setMenuExpanded(false) }}
                 onTouchStart={() => onMsgHold(m)}
                 onTouchEnd={onMsgRelease}
