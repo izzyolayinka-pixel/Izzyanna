@@ -1257,3 +1257,5 @@ html[data-theme="light"], body[data-theme="light"], #root[data-theme="light"] {
 .edit-actions-row { display: flex; gap: 10px; }
 .edit-actions-row .btn { flex: 1; }
 .edited-tag { font-size: 0.65rem; color: var(--muted); font-style: italic; margin-left: 6px; }
+.push-debug-line.ok { color: var(--online); }
+.push-debug-line.err { color: #ff8f8f; }

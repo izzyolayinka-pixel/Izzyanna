@@ -89,6 +89,27 @@ export async function subscribeToPush(memberId, roomId) {
   }
 }
 
+// Calls the notify edge function DIRECTLY with a fake pulse — bypasses DB
+// triggers entirely. Returns { ok, status, body } so the UI can show the result.
+export async function sendTestNotification(memberId, roomId) {
+  const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/notify`
+  const key = import.meta.env.VITE_SUPABASE_ANON_KEY
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: key },
+      body: JSON.stringify({
+        table: 'pulses',
+        record: { room_id: roomId, member_id: memberId, kind: 'game' },
+      }),
+    })
+    const text = await res.text()
+    return { ok: res.ok, status: res.status, body: text.slice(0, 300) }
+  } catch (e) {
+    return { ok: false, status: 0, body: String(e?.message || e) }
+  }
+}
+
 // ---- Diagnostics (shown on the Us tab) ----
 export async function getPushDebug(memberId, roomId) {
   const native = Capacitor.isNativePlatform()

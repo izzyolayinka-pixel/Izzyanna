@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { sendPulse } from '../lib/db'
 import { fetchRoomPrefs, saveRoomPrefs, subscribeRoomPrefs, subscribeGameActivity } from '../lib/game'
 import { uploadMedia, getMediaUrl } from '../lib/chat'
-import { subscribeToPush, getPushDebug } from '../lib/push'
+import { subscribeToPush, getPushDebug, sendTestNotification } from '../lib/push'
 import ChatPanel from './ChatPanel'
 import GamePanel from './GamePanel'
 
@@ -111,6 +111,16 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
     } catch (e) { console.error(e) } finally {
       setPushBusy(false)
     }
+  }
+
+  const [testResult, setTestResult] = useState(null)
+  const testNotifyFunction = async () => {
+    setPushBusy(true)
+    setTestResult(null)
+    try {
+      const r = await sendTestNotification(me.id, roomId)
+      setTestResult(r)
+    } finally { setPushBusy(false) }
   }
 
   useEffect(() => {
@@ -277,7 +287,15 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
               <button className="btn ghost" onClick={testGamePulse} disabled={pushBusy}>
                 📳 Test "call to play"
               </button>
+              <button className="btn ghost" onClick={testNotifyFunction} disabled={pushBusy}>
+                🧪 Test notify function
+              </button>
             </div>
+            {testResult && (
+              <p className={`push-debug-line ${testResult.ok ? 'ok' : 'err'}`}>
+                {testResult.ok ? '✅' : '❌'} HTTP {testResult.status} — {testResult.body || '(empty)'}
+              </p>
+            )}
           </div>
         )}
 
