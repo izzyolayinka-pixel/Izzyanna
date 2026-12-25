@@ -634,21 +634,22 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
     return () => clearInterval(t)
   }, [scheduled])
 
-  const sendLocation = () => {
+  const sendLocation = async () => {
+    const done = (lat, lng) => {
+      queueSend({
+        kind: 'location',
+        lat, lng,
+        replyTo: replyingTo?.id || null,
+        quoteWho: gameQuote?.who || null,
+        quoteText: gameQuote ? shortQuote(gameQuote.text) : null,
+      })
+      setReplyingTo(null); setGameQuote(null)
+    }
+    // Works in the app too — Capacitor's WebView handles the native location prompt
     if (!navigator.geolocation) { alert('Location is not supported on this device'); return }
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        queueSend({
-          kind: 'location',
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
-          replyTo: replyingTo?.id || null,
-          quoteWho: gameQuote?.who || null,
-          quoteText: gameQuote ? shortQuote(gameQuote.text) : null,
-        })
-        setReplyingTo(null); setGameQuote(null)
-      },
-      (err) => alert('Could not get your location — allow location access and try again.'),
+      (pos) => done(pos.coords.latitude, pos.coords.longitude),
+      () => alert('Could not get your location — allow location access and try again.'),
       { enableHighAccuracy: true, timeout: 15000 }
     )
   }

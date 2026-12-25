@@ -6,7 +6,7 @@ create or replace function public.purge_stale_members(p_room_id uuid default nul
 returns void
 language sql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
   delete from push_subscriptions ps
   where ps.member_id in (
@@ -23,7 +23,7 @@ create or replace function join_room(p_pin text, p_name text)
 returns uuid
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare rid uuid;
 begin
@@ -46,7 +46,7 @@ create or replace function create_room(p_pin text, p_name text)
 returns uuid
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare rid uuid;
 begin
@@ -65,7 +65,7 @@ create or replace function leave_room()
 returns void
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 begin
   delete from push_subscriptions
