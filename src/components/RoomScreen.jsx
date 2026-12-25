@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { sendPulse, saveMemberStatus } from '../lib/db'
 import { fetchRoomPrefs, saveRoomPrefs, subscribeRoomPrefs, subscribeGameActivity } from '../lib/game'
 import { uploadMedia, getMediaUrl } from '../lib/chat'
-import { subscribeToPush, getPushDebug, sendTestNotification } from '../lib/push'
+import { subscribeToPush, getPushDebug, sendTestNotification, openAppSettings } from '../lib/push'
 import ChatPanel from './ChatPanel'
 import GamePanel from './GamePanel'
 
@@ -494,9 +494,16 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
               <p className="push-debug-line push-debug-token">Token: {String(pushDebug.token).slice(0, 24)}…</p>
             )}
             {pushDebug.permission !== 'granted' && (
-              <button className="btn primary push-enable" onClick={resubscribePush} disabled={pushBusy}>
-                {pushBusy ? 'Asking…' : '🔔 Enable notifications'}
-              </button>
+              <div className="push-enable-row">
+                <button className="btn primary push-enable" onClick={resubscribePush} disabled={pushBusy}>
+                  {pushBusy ? 'Asking…' : '🔔 Enable notifications'}
+                </button>
+                {pushDebug.permission === 'denied' && pushDebug.native && (
+                  <button className="btn ghost" onClick={openAppSettings}>
+                    ⚙️ Open app settings
+                  </button>
+                )}
+              </div>
             )}
             <div className="push-debug-actions">
               <button className="btn ghost" onClick={resubscribePush} disabled={pushBusy}>

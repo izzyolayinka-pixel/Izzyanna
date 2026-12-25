@@ -1,8 +1,14 @@
-import { Capacitor } from '@capacitor/core'
+import { Capacitor, registerPlugin } from '@capacitor/core'
 import { PushNotifications } from '@capacitor/push-notifications'
 import { supabase } from './supabase'
 
 const VAPID_PUBLIC = import.meta.env.VITE_VAPID_PUBLIC_KEY || ''
+const AppSettings = registerPlugin('AppSettings')
+
+// Opens Android system settings for this app (grant notifications/mic when denied)
+export async function openAppSettings() {
+  try { await AppSettings.openSettings() } catch (e) { console.error('open settings failed', e) }
+}
 
 function urlBase64ToUint8Array(base64String) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4)
