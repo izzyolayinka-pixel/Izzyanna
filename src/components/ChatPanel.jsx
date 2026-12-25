@@ -314,13 +314,28 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
     if (ids.length) markRead(ids)
   }, [isActive, messages, me.id])
 
-  // close menu on outside tap
+  // close menu on outside tap — pointerdown, not click: a long-press's release
+  // fires a synthetic click that would slam the menu shut the instant it opens
   useEffect(() => {
     if (!menuMsg) return
     const close = () => { setMenuMsg(null); setMenuExpanded(false) }
-    const t = setTimeout(() => document.addEventListener('click', close), 50)
-    return () => { clearTimeout(t); document.removeEventListener('click', close) }
+    const t = setTimeout(() => document.addEventListener('pointerdown', close), 50)
+    return () => { clearTimeout(t); document.removeEventListener('pointerdown', close) }
   }, [menuMsg])
+
+  // attach / poll / schedule panels: tap anywhere outside dismisses them
+  const popOpen = attachOpen || pollOpen || schedOpen
+  useEffect(() => {
+    if (!popOpen) return
+    const close = (e) => {
+      const t = e.target
+      // toolbar buttons manage panel toggles themselves — don't fight them
+      if (t.closest?.('.chat-pop') || t.closest?.('.icon-btn')) return
+      setAttachOpen(false); setPollOpen(false); setSchedOpen(false)
+    }
+    const t = setTimeout(() => document.addEventListener('pointerdown', close), 50)
+    return () => { clearTimeout(t); document.removeEventListener('pointerdown', close) }
+  }, [popOpen])
 
   // expiry sweeper: media auto-deletes after 24h (or burn timer) — message stays as placeholder
   useEffect(() => {
@@ -520,8 +535,10 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
   // ---- Voice recording ----
   const cleanupRecorder = () => {
     clearInterval(recTimer.current)
-    if (recorderRef.current && recorderRef.current.state !== 'inactive') {
-      try { recorderRef.current.stream?.getTracks?.().forEach((t) => t.stop()) } catch {}
+    const rec = recorderRef.current
+    if (rec && rec.state !== 'inactive') {
+      try { rec.pause() } catch {}
+      try { rec.stream?.getTracks?.().forEach((t) => t.stop()) } catch {}
     }
     recorderRef.current = null
   }
@@ -561,8 +578,15 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
   const togglePause = () => {
     const rec = recorderRef.current
     if (!rec) return
-    if (recState === 'recording') { rec.pause(); setRecState('paused') }
-    else if (recState === 'paused') { rec.resume(); setRecState('recording') }
+    if (recState === 'recording') {
+      try { rec.pause() } catch {}
+      clearInterval(recTimer.current) // freeze the counter while paused
+      setRecState('paused')
+    } else if (recState === 'paused') {
+      try { rec.resume() } catch {}
+      recTimer.current = setInterval(() => setRecSeconds((s) => s + 1), 1000)
+      setRecState('recording')
+    }
   }
 
   const stopToPreview = () => {
@@ -991,8 +1015,18 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
                   </div>
                 )}
               </div>
-              {menuOpen && menuMsgObj && (
-                <div className="msg-menu" onClick={(e) => e.stopPropagation()}>
+              {menuOpen && menuMsgObj && (() => {
+                // position:fixed escapes the chat-list's overflow clipping —
+                // compute placement from the row's on-screen rect
+                const rowEl = document.getElementById(`msg-${m.id}`)
+                const r = rowEl?.getBoundingClientRect()
+                const MENU_H = 300
+                const style = r ? {
+                  top: r.top > MENU_H + 12 ? r.top - MENU_H - 6 : Math.min(r.bottom + 6, window.innerHeight - MENU_H - 8),
+                  left: mine ? Math.max(8, r.right - 230) : Math.max(8, r.left),
+                } : {}
+                return (
+                <div className="msg-menu" style={style} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
                   <div className="menu-emoji-row">
                     {(menuExpanded ? ALL_REACT : QUICK_REACT).map((e) => (
                       <button key={e} onClick={() => react(m.id, e)}>{e}</button>
@@ -1020,7 +1054,8 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
                     )}
                   </div>
                 </div>
-              )}
+                )
+              })()}
             </div>
           )
         })}
@@ -1075,7 +1110,7 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
       )}
 
       {attachOpen && (
-        <div className="attach-panel">
+        <div className="attach-panel chat-pop">
           <button className="attach-chip" onClick={() => { setAttachOpen(false); fileRef.current?.click() }}>🖼️ Photo / video</button>
           <button className="attach-chip" onClick={() => { setAttachOpen(false); fileRef.current?.click() }}>📄 File</button>
           <button className="attach-chip" onClick={() => { setAttachOpen(false); sendLocation() }}>📍 Location</button>
@@ -1084,7 +1119,7 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
       )}
 
       {pollOpen && (
-        <div className="sched-panel">
+        <div className="sched-panel chat-pop">
           <p className="sched-title">Create a poll</p>
           <input
             className="poll-q-input"
@@ -1114,7 +1149,7 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
       )}
 
       {schedOpen && (
-        <div className="sched-panel">
+        <div className="sched-panel chat-pop">
           <p className="sched-title">Send later</p>
           <div className="sched-presets">
             {SCHED_PRESETS.map(([label, fn]) => (
@@ -1137,7 +1172,7 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
       )}
 
       <div className="chat-input">
-        <button className={`icon-btn ${showSearch ? 'active' : ''}`} title="Search chat" onClick={() => setShowSearch((s) => !s)}>🔍</button>
+        <button className={`icon-btn ${showSearch ? 'active' : ''}`} title="Search chat" onClick={() => { setShowSearch((s) => !s); setAttachOpen(false); setPollOpen(false); setSchedOpen(false) }}>🔍</button>
         <button className={`icon-btn ${attachOpen ? 'active' : ''}`} title="Attach" onClick={() => { setAttachOpen((s) => !s); setSchedOpen(false); setPollOpen(false) }}>📎</button>
         <input
           ref={fileRef}
@@ -1170,7 +1205,7 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
         <button className={`icon-btn ${showEmoji ? 'active' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowEmoji((s) => !s)}>😊</button>
         {text.trim() ? (
           <>
-            <button className={`icon-btn ${schedOpen ? 'active' : ''}`} title="Schedule message" onMouseDown={(e) => e.preventDefault()} onClick={() => setSchedOpen((s) => !s)}>⏰</button>
+            <button className={`icon-btn ${schedOpen ? 'active' : ''}`} title="Schedule message" onMouseDown={(e) => e.preventDefault()} onClick={() => { setSchedOpen((s) => !s); setAttachOpen(false); setPollOpen(false) }}>⏰</button>
             <button className="send-btn" onMouseDown={(e) => e.preventDefault()} onClick={sendText}>➤</button>
           </>
         ) : (

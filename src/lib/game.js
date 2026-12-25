@@ -218,6 +218,51 @@ export async function skipPrompt(roomId, memberId) {
   }
 }
 
+// Re-draw a SPECIFIC past question instead of a random one.
+// Same guard as pickNumber: only the picker, only during 'picking'.
+export async function repickQuestion(roomId, questionId, memberId) {
+  const { data: updated, error } = await supabase
+    .from('game_state')
+    .update({
+      phase: 'answering',
+      question_id: questionId,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('room_id', roomId)
+    .eq('phase', 'picking')
+    .eq('picker_id', memberId)
+    .select('id')
+  if (error) throw error
+  if (!updated || updated.length === 0) throw new Error('not-your-turn')
+}
+
+// Questions this room has already answered — newest first, deduped.
+// Powers the "recently played" preview + pick-again list.
+export async function fetchRecentQuestions(roomId, limit = 12) {
+  const { data: ans, error } = await supabase
+    .from('game_answers')
+    .select('question_id, created_at')
+    .eq('room_id', roomId)
+    .not('question_id', 'is', null)
+    .order('created_at', { ascending: false })
+    .limit(80)
+  if (error) throw error
+  const seen = new Set()
+  const ids = []
+  for (const a of ans || []) {
+    if (!seen.has(a.question_id)) { seen.add(a.question_id); ids.push(a.question_id) }
+    if (ids.length >= limit) break
+  }
+  if (!ids.length) return []
+  const { data: qs, error: qErr } = await supabase
+    .from('questions')
+    .select('id, level, category, subcategory, prompt, action_type')
+    .in('id', ids)
+  if (qErr) throw qErr
+  const byId = Object.fromEntries((qs || []).map((q) => [q.id, q]))
+  return ids.map((id) => byId[id]).filter(Boolean)
+}
+
 // ---- Phase transitions (all guarded — return [] if someone else moved first) ----
 export async function revealGame(roomId) {
   const { data, error } = await supabase

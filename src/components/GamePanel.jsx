@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   fetchGame, saveGameConfig, startGame, pickNumber, drawAndAnswer,
   submitAnswer, revealGame, nextTurn, endGame, resetDeck, subscribeGame, skipPrompt,
+  repickQuestion, fetchRecentQuestions,
 } from '../lib/game'
 import { uploadMedia, getMediaUrl } from '../lib/chat'
 import { sendPulse } from '../lib/db'
@@ -132,6 +133,9 @@ export default function GamePanel({ roomId, me, partner, onReplyToChat = null })
   const [editAnswer, setEditAnswer] = useState(false)
   const [editText, setEditText] = useState('')
   const [tdFilter, setTdFilter] = useState('mix') // 'mix' | 'truth' | 'dare' — Truth or Dare only
+  const [showRecent, setShowRecent] = useState(false)
+  const [recentQs, setRecentQs] = useState([])
+  const [previewQ, setPreviewQ] = useState(null)
 
   const recRef = useRef(null)
   const chunksRef = useRef([])
@@ -171,6 +175,19 @@ export default function GamePanel({ roomId, me, partner, onReplyToChat = null })
   useEffect(() => {
     setText(''); setMiniText(''); setNote(''); setJustAnswered(false)
   }, [state?.round, state?.question_id])
+
+  // Question manager / vault panels: tap anywhere outside dismisses them
+  const panelOpen = showManager || showVault
+  useEffect(() => {
+    if (!panelOpen) return
+    const close = (e) => {
+      const t = e.target
+      if (t.closest?.('.qm-panel') || t.closest?.('.lobby-extra')) return
+      setShowManager(false); setShowVault(false)
+    }
+    const t = setTimeout(() => document.addEventListener('pointerdown', close), 50)
+    return () => { clearTimeout(t); document.removeEventListener('pointerdown', close) }
+  }, [panelOpen])
 
   // Auto-reveal for mini-games once both players have answered.
   // Questions mode reveals manually — the asker controls the moment.
@@ -407,8 +424,25 @@ export default function GamePanel({ roomId, me, partner, onReplyToChat = null })
   }
 
   const handleNext = async () => {
+    // Guard against accidental taps wiping the revealed answers from view
+    if (!window.confirm('Move to the next turn? The revealed answers will be cleared from view.')) return
     const nextPicker = partner?.id || me.id
     try { await nextTurn(roomId, nextPicker); await load() } catch (e) { await load() }
+  }
+
+  // ---- Recently played questions: preview + pick-again ----
+  useEffect(() => {
+    if (phase !== 'picking' || !showRecent || recentQs.length) return
+    fetchRecentQuestions(roomId).then(setRecentQs).catch(() => setRecentQs([]))
+  }, [phase, showRecent, recentQs.length, roomId])
+
+  const handleRepick = async (q) => {
+    setPreviewQ(null)
+    try { await repickQuestion(roomId, q.id, me.id); await load() }
+    catch (e) {
+      if (e.message !== 'not-your-turn') alert('Could not pick that question: ' + (e.message || e))
+      await load()
+    }
   }
 
   // ================= RENDER =================
@@ -531,7 +565,44 @@ export default function GamePanel({ roomId, me, partner, onReplyToChat = null })
           </div>
         )}
 
+        {/* Questions already played — tap to preview, pick-again for the drawer */}
+        <div className="recent-wrap">
+          <button className="btn ghost" onClick={() => setShowRecent((s) => !s)}>
+            {showRecent ? '▾ Hide played questions' : '🗂 Questions already played'}
+          </button>
+          {showRecent && (
+            <div className="recent-list">
+              {recentQs.length === 0 && <p className="hint center-hint">Nothing played yet this game</p>}
+              {recentQs.map((q) => (
+                <button key={q.id} className="recent-item" onClick={() => setPreviewQ(q)}>
+                  <span className="recent-cat">{q.category}{q.level ? ` · Lv${q.level}` : ''}</span>
+                  <span className="recent-prompt">{q.prompt}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
         <button className="btn ghost game-end" onClick={handleEnd}>End game</button>
+
+        {/* Question preview popup — tap outside to close */}
+        {previewQ && (
+          <div className="q-preview-overlay" onClick={() => setPreviewQ(null)}>
+            <div className="q-preview-card" onClick={(e) => e.stopPropagation()}>
+              <div className="q-meta">
+                <span className="q-badge">{previewQ.category}</span>
+                <span className="q-badge sub">{previewQ.subcategory?.replace(/_/g, ' ')}</span>
+              </div>
+              <p className="q-prompt">{previewQ.prompt}</p>
+              {isPicker ? (
+                <button className="btn primary" onClick={() => handleRepick(previewQ)}>🔁 Pick it again</button>
+              ) : (
+                <p className="hint center-hint">{partnerName} is drawing — only they can pick it again</p>
+              )}
+              <button className="btn ghost" onClick={() => setPreviewQ(null)}>Close</button>
+            </div>
+          </div>
+        )}
       </div>
     )
   }

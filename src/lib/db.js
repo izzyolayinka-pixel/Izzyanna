@@ -35,13 +35,22 @@ export async function joinRoom(pin, name) {
 }
 
 export async function fetchRoomMembers(roomId) {
-  const { data, error } = await supabase
+  const base = 'id, auth_id, name, last_seen, created_at'
+  let { data, error } = await supabase
     .from('members')
-    .select('id, auth_id, name, last_seen, created_at, status')
+    .select(`${base}, status`)
     .eq('room_id', roomId)
     .order('created_at')
+  // status column arrives with features-migration.sql — degrade gracefully until then
+  if (error && /status/i.test(error.message || '')) {
+    ;({ data, error } = await supabase
+      .from('members')
+      .select(base)
+      .eq('room_id', roomId)
+      .order('created_at'))
+  }
   if (error) throw error
-  return data
+  return (data || []).map((m) => ({ ...m, status: m.status ?? null }))
 }
 
 export async function heartbeat() {

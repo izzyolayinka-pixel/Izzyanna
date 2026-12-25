@@ -8,26 +8,64 @@ import GamePanel from './GamePanel'
 
 // Long-distance date-night ideas — the deck on the Us tab
 const DATE_IDEAS = [
+  // ── Movie & media nights ──
   '🎬 Watch a movie together — pick one, press play at the same time, text reactions live',
-  '🍳 Cook the same recipe on video call — judge each other\'s plating',
-  '🎮 Have a game night — Questions mode, loser picks the next dare',
-  '📸 Photo challenge — each take a pic of your view right now, swap, compliment it',
+  '🍿 Pick a theme night — 90s rom-com, horror, anime — queue 3 picks each and vote',
+  '📺 Binge a series — one episode a night, no skipping, discuss after',
+  '🎵 Music swap — each send 3 songs that feel like "us", make a shared playlist',
   '🎧 Listen to the same song at the same time — share what it makes you feel',
-  '✍️ Write each other a letter, seal it, open it on your next call',
-  '🗺️ Plan a trip together — pick a city, budget it, save for it',
-  '🌅 Sunrise/sunset sync — screenshot your sky at the same moment',
   '📖 Read the same book or article — discuss one chapter a week',
-  '🎨 Draw your dream home together on the canvas',
-  '💌 Mail something real — a letter, a photo, a small gift',
+  '🎙️ Podcast night — find one episode, listen separately, compare notes',
+  '🎭 Watch the same live event — game, concert stream, award show — react together',
+  '🖼️ Museum date — pick an online museum, tour it together on a call',
+  // ── Cook & eat together ──
+  '🍳 Cook the same recipe on video call — judge each other\'s plating',
+  '🥘 Mystery basket challenge — each gets 3 random ingredients, 30 minutes, vote winner',
   '🍽️ Order takeout from the same chain — compare meals on camera',
-  '🎤 Karaoke battle — take turns sending voice notes of your best chorus',
+  '☕ Coffee date — brew your favorite drink at the same time, catch up slow',
+  '🧁 Bake-off — same simple recipe, photos to the group chat by deadline',
+  '🍷 Wine (or hot chocolate) tasting — same bottle/box if possible, rate together',
+  // ── Play & compete ──
+  '🎮 Have a game night — Questions mode, loser picks the next dare',
+  '🎲 Truth or Dare marathon — truths-only round, then dares-only, keep score',
   '🧠 Would-you-rather marathon — 10 rounds, no mercy',
-  '🌙 Stargaze together — find constellations over video call',
-  '📋 Make a bucket list of 50 things to do when you meet',
-  '🎂 Celebrate tiny wins — finished a project, got good news, survived a week',
   '🧩 Puzzle or quiz night — take turns quizzing each other',
+  '🏆 Mini tournament — best-of-5 in any game mode, loser does a dare',
+  '🎤 Karaoke battle — take turns sending voice notes of your best chorus',
+  '✍️ Story chain — each writes one sentence, send it to the other, build a story',
+  '🎭 Role-play — pick characters, improv a scene over voice notes',
+  '📸 Photo challenge — each take a pic of your view right now, swap, compliment it',
+  '🔍 Scavenger hunt — each finds something in your home matching a theme, show it',
+  // ── Deep & emotional ──
+  '💌 Mail something real — a letter, a photo, a small gift',
+  '✍️ Write each other a letter, seal it, open it on your next call',
   '💬 20 questions deep — no skimming, real answers only',
+  '🌙 Stargaze together — find constellations over video call',
+  '🌅 Sunrise/sunset sync — screenshot your sky at the same moment',
+  '💭 Share your screen — walk each other through your day, photos, playlists',
+  '🎂 Celebrate tiny wins — finished a project, got good news, survived a week',
+  '🧸 Childhood swap — show each other your favorite childhood photo or toy',
+  '📓 Bucket list interview — ask "what\'s on your bucket list" and really listen',
+  '💑 Relationship review — what\'s been your favorite moment this month?',
+  // ── Plan & dream ──
+  '🗺️ Plan a trip together — pick a city, budget it, save for it',
+  '📋 Make a bucket list of 50 things to do when you meet',
+  '🏠 Design your dream home together on the canvas',
   '🎁 Plan a future gift for each other — secret until the day',
+  '📅 Plan your next visit — dates, places, things to do, things to eat',
+  '💍 Talk about the future — 5-year plan, dream life, silly details too',
+  '🗳️ Pick your next 3 date ideas together from this deck — plan them for real',
+  // ── Creative & silly ──
+  '🎨 Draw your dream home together on the canvas',
+  '🖌️ Collaborative doodle — one draws half a picture, other finishes it blind',
+  '📹 Video call dress-up — wear your most embarrassing/funniest outfit',
+  '🤡 Silly challenge — send each other dares from Truth or Dare mode and film it',
+  '🌮 Taco Tuesday (any day) — same fillings, build yours on camera',
+  '🎪 Talent show — 60 seconds each, whatever you\'ve got, judge fairly',
+  '📻 Radio show — take turns being DJ, dedicate songs with stories',
+  '🧘 Slow morning — wake up call, coffee, no phones for the first hour',
+  '🌃 Late night call — just talk about nothing until you fall asleep on call',
+  '🎪 Random act sync — do the same small kindness at the same time, report back',
 ]
 
 // Chat wallpaper + bubble presets (stored as keys in room_prefs)
@@ -71,6 +109,18 @@ function isOnline(lastSeen) {
   return Date.now() - new Date(lastSeen).getTime() < 60_000
 }
 
+// Readable text colors for a custom bubble hex — dark bubble gets light text,
+// light bubble gets dark text, so nothing is ever invisible
+function bubbleContrast(hex) {
+  const n = parseInt(String(hex || '').replace('#', ''), 16)
+  if (Number.isNaN(n) || String(hex).length < 7) return { fg: '#f5f5f7', dim: 'rgba(245,245,247,0.72)' }
+  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255
+  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255
+  return lum > 0.62
+    ? { fg: '#1d1d24', dim: 'rgba(29,29,36,0.68)' }
+    : { fg: '#f5f5f7', dim: 'rgba(245,245,247,0.72)' }
+}
+
 export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave }) {
   const [pulsing, setPulsing] = useState(false)
   const [glow, setGlow] = useState(false)
@@ -82,6 +132,8 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
   const [editingStatus, setEditingStatus] = useState(false)
   const [statusDraft, setStatusDraft] = useState('')
   const [dateIdea, setDateIdea] = useState(null)
+  const annivRef = useRef(null)
+  const bgRef = useRef(null)
   const [prefs, setPrefs] = useState(null)
   const [pushDebug, setPushDebug] = useState(null)
   const [pushBusy, setPushBusy] = useState(false)
@@ -242,8 +294,13 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
     document.documentElement.style.setProperty('--chat-wall', wallCss && wallCss !== 'Default' ? wallCss : 'transparent')
     if (prefs?.chat_bubble) {
       document.documentElement.style.setProperty('--bubble-mine', prefs.chat_bubble)
+      const c = bubbleContrast(prefs.chat_bubble)
+      document.documentElement.style.setProperty('--bubble-mine-fg', c.fg)
+      document.documentElement.style.setProperty('--bubble-mine-dim', c.dim)
     } else {
       document.documentElement.style.removeProperty('--bubble-mine')
+      document.documentElement.style.removeProperty('--bubble-mine-fg')
+      document.documentElement.style.removeProperty('--bubble-mine-dim')
     }
     return () => { dead = true; clearTimeout(t) }
   }, [prefs])
@@ -400,6 +457,14 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
           </div>
         </div>
 
+        {/* Notification permission — impossible to miss when it's off */}
+        {pushDebug && pushDebug.permission !== 'granted' && (
+          <button className="notify-banner" onClick={resubscribePush} disabled={pushBusy}>
+            🔔 {pushDebug.permission === 'denied' ? 'Notifications are blocked' : 'Turn on notifications'}
+            {pushBusy ? ' — asking…' : ' — tap to enable'}
+          </button>
+        )}
+
         {/* Together counter + anniversary + date-night deck */}
         <div className="couple-card">
           <p className="couple-line">
@@ -409,17 +474,25 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
             <p className="couple-line">🎉 <strong>{annivDays}</strong> {annivDays === 1 ? 'day' : 'days'} until your anniversary</p>
           )}
           <div className="couple-actions">
-            <label className="btn ghost couple-anniv">
+            <button
+              className="btn ghost couple-anniv"
+              onClick={() => {
+                const el = annivRef.current
+                if (!el) return
+                try { el.showPicker ? el.showPicker() : el.click() } catch { el.click() }
+              }}
+            >
               {prefs?.anniversary ? '🎂 Change anniversary' : '🎂 Set anniversary'}
-              <input
-                type="date"
-                hidden
-                onChange={async (e) => {
-                  if (!e.target.value) return
-                  try { await saveRoomPrefs(roomId, { anniversary: e.target.value }) } catch (err) { console.error(err) }
-                }}
-              />
-            </label>
+            </button>
+            <input
+              ref={annivRef}
+              type="date"
+              style={{ position: 'absolute', opacity: 0, width: 1, height: 1, overflow: 'hidden', pointerEvents: 'none' }}
+              onChange={async (e) => {
+                if (!e.target.value) return
+                try { await saveRoomPrefs(roomId, { anniversary: e.target.value }) } catch (err) { console.error(err) }
+              }}
+            />
             <button className="btn ghost" onClick={() => setDateIdea(DATE_IDEAS[Math.floor(Math.random() * DATE_IDEAS.length)])}>
               🎲 Date idea
             </button>
@@ -452,11 +525,11 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
             >{label}</button>
           ))}
           {prefs?.theme === 'custom' && (
-            <label className="theme-btn ghost-label">
+            <button className="theme-btn ghost-label" onClick={() => bgRef.current?.click()}>
               🖼️ Change photo
-              <input type="file" accept="image/*" hidden onChange={onBgImage} />
-            </label>
+            </button>
           )}
+          <input ref={bgRef} type="file" accept="image/*" style={{ position: 'absolute', opacity: 0, width: 1, height: 1, overflow: 'hidden', pointerEvents: 'none' }} onChange={onBgImage} />
         </div>
 
         {/* Chat wallpaper + bubble color (synced for both of you) */}

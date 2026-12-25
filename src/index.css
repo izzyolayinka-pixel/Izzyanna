@@ -267,6 +267,7 @@ html, body, #root {
 .chat-panel { flex: 1; display: flex; flex-direction: column; min-height: 0; min-width: 0; margin-top: 10px; }
 .chat-list {
   flex: 1;
+  min-height: 0;
   min-width: 0;
   overflow-y: auto;
   display: flex;
@@ -302,7 +303,19 @@ html, body, #root {
   background: var(--bubble-mine);
   border-bottom-left-radius: 16px;
   border-bottom-right-radius: 4px;
+  color: var(--bubble-mine-fg, inherit);
 }
+/* every child inside a custom-colored bubble stays readable */
+.msg-row.mine .bubble .msg-time,
+.msg-row.mine .bubble .msg-caption,
+.msg-row.mine .bubble .expired-tag,
+.msg-row.mine .bubble .reply-quote-text,
+.msg-row.mine .bubble .loading-mini,
+.msg-row.mine .bubble .error-mini {
+  color: var(--bubble-mine-dim, var(--muted));
+}
+.msg-row.mine .bubble .file-msg { color: var(--bubble-mine-fg, var(--text)); }
+.msg-row.mine .bubble .reply-quote-who { color: var(--bubble-mine-fg, var(--accent-2)); }
 .media-bubble { padding: 6px; }
 .msg-text { font-size: 0.95rem; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
 .msg-caption { display: block; font-size: 0.85rem; margin-top: 4px; }
@@ -589,18 +602,16 @@ html, body, #root {
 .edit-box textarea { -webkit-user-select: text; user-select: text; }
 
 .msg-menu {
-  position: absolute;
-  top: -8px;
-  z-index: 95;
+  position: fixed;
+  z-index: 200;
   background: var(--bg-soft);
   border: 1px solid rgba(255,255,255,0.16);
   border-radius: 16px;
   box-shadow: 0 8px 28px rgba(0,0,0,0.6);
   padding: 8px;
   min-width: 210px;
+  max-width: calc(100vw - 16px);
 }
-.msg-row.mine .msg-menu { right: 0; }
-.msg-row.theirs .msg-menu { left: 0; }
 
 .menu-emoji-row {
   display: flex; gap: 2px;
@@ -814,6 +825,54 @@ html, body, #root {
   0%, 100% { transform: scale(1); opacity: 1; }
   50% { transform: scale(1.5); opacity: 0.5; }
 }
+
+/* Recently played questions + preview popup */
+.recent-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.recent-list {
+  width: 100%;
+  max-height: 240px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.recent-item {
+  background: var(--card);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  padding: 8px 12px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.recent-cat { font-size: 0.68rem; color: var(--accent-2); text-transform: uppercase; letter-spacing: 0.04em; }
+.recent-prompt { font-size: 0.85rem; color: var(--text); }
+.q-preview-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 250;
+  padding: 20px;
+}
+.q-preview-card {
+  background: var(--bg-soft);
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 18px;
+  padding: 20px;
+  max-width: 420px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+.q-preview-card .btn { width: 100%; }
 
 /* Question card */
 .question-card {
@@ -1451,7 +1510,24 @@ html:is([data-theme="light"], [data-theme="sky"], [data-theme="sand"]), body:is(
 .chat-input { margin-bottom: 10px; }
 .room-header { margin-bottom: 10px; }
 
-/* ================= In-app toast notifications ================= */
+/* notification permission banner (Us tab) */
+.notify-banner {
+  display: block;
+  width: 100%;
+  margin: 10px 0 4px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(224,112,138,0.45);
+  background: rgba(224,112,138,0.12);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+}
+.notify-banner:active { transform: scale(0.98); }
+
+/* ===== In-app toast notifications ===== */
 .toast-stack {
   position: fixed;
   top: calc(env(safe-area-inset-top, 0px) + 10px);
