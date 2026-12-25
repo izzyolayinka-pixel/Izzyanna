@@ -82,6 +82,9 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
   const [editingStatus, setEditingStatus] = useState(false)
   const [statusDraft, setStatusDraft] = useState('')
   const [dateIdea, setDateIdea] = useState(null)
+  const [prefs, setPrefs] = useState(null)
+  const [pushDebug, setPushDebug] = useState(null)
+  const [pushBusy, setPushBusy] = useState(false)
   const toastId = useRef(0)
   const pushToast = useCallback((icon, text) => {
     const id = ++toastId.current
@@ -170,9 +173,6 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
   }, [prefs?.anniversary])
 
   // ---- Room theme (synced via room_prefs) ----
-  const [prefs, setPrefs] = useState(null)
-  const [pushDebug, setPushDebug] = useState(null)
-  const [pushBusy, setPushBusy] = useState(false)
   useEffect(() => {
     let dead = false
     const load = () => fetchRoomPrefs(roomId).then((p) => !dead && setPrefs(p)).catch(() => {})
@@ -239,7 +239,7 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
 
     // Chat wallpaper + bubble color (synced room style)
     const wallCss = CHAT_WALLS[prefs?.chat_wall ?? '']
-    document.documentElement.style.setProperty('--chat-wall', wallCss || 'transparent')
+    document.documentElement.style.setProperty('--chat-wall', wallCss && wallCss !== 'Default' ? wallCss : 'transparent')
     if (prefs?.chat_bubble) {
       document.documentElement.style.setProperty('--bubble-mine', prefs.chat_bubble)
     } else {
