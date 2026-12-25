@@ -9,6 +9,16 @@ import GamePanel from './GamePanel'
 const THEMES = [
   ['dark', '🌙 Dark'],
   ['light', '☀️ Light'],
+  ['amoled', '🖤 Black'],
+  ['midnight', '🌌 Midnight'],
+  ['violet', '🔮 Violet'],
+  ['forest', '🌿 Forest'],
+  ['rose', '🌹 Rose'],
+  ['sunset', '🌅 Sunset'],
+  ['ocean', '🌊 Ocean'],
+  ['mocha', '☕ Mocha'],
+  ['sky', '💠 Sky'],
+  ['sand', '🏜️ Sand'],
   ['custom', '🖼️ Custom'],
 ]
 
@@ -66,11 +76,17 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
     return () => document.removeEventListener('visibilitychange', onVis)
   }, [])
 
-  // Hide the tab bar while the keyboard is open — it shouldn't ride up and crowd the chat
+  // Hide the tab bar while the keyboard is open — it shouldn't ride up and crowd the chat.
+  // Under Android adjustResize BOTH innerHeight and vv.height shrink together, so we
+  // compare against the tallest viewport we've seen instead of the difference.
   useEffect(() => {
     const vv = window.visualViewport
     if (!vv) return
-    const onResize = () => setKbOpen(window.innerHeight - vv.height > 140)
+    let fullH = vv.height
+    const onResize = () => {
+      if (vv.height > fullH * 0.98) fullH = vv.height // keyboard closed / rotated
+      setKbOpen(vv.height < fullH * 0.72)
+    }
     vv.addEventListener('resize', onResize)
     return () => vv.removeEventListener('resize', onResize)
   }, [])
@@ -133,8 +149,18 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
   }
 
   useEffect(() => {
-    const theme = prefs?.theme || 'dark'
+    // Fall back to the last-used theme while prefs load — never flash dark
+    const theme = prefs?.theme || localStorage.getItem('iz_theme') || 'dark'
+    // Freeze transitions for a beat so the switch doesn't half-fade (my-chat trick)
+    const still = document.documentElement
+    still.classList.add('theme-still')
     document.documentElement.dataset.theme = theme
+    try { localStorage.setItem('iz_theme', theme) } catch {}
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (meta) {
+      const cs = getComputedStyle(document.documentElement)
+      meta.content = cs.getPropertyValue('--bg').trim() || meta.content
+    }
     let dead = false
     if (theme === 'custom' && prefs?.bg_image) {
       getMediaUrl(prefs.bg_image).then((u) => {
@@ -143,7 +169,8 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
     } else {
       document.body.style.backgroundImage = ''
     }
-    return () => { dead = true }
+    const t = setTimeout(() => still.classList.remove('theme-still'), 60)
+    return () => { dead = true; clearTimeout(t) }
   }, [prefs])
 
   const setTheme = async (t) => {
@@ -293,6 +320,11 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
             <p className="push-debug-line">Saved subscriptions: <strong>{pushDebug.subscriptions}</strong></p>
             {pushDebug.token && (
               <p className="push-debug-line push-debug-token">Token: {String(pushDebug.token).slice(0, 24)}…</p>
+            )}
+            {pushDebug.permission !== 'granted' && (
+              <button className="btn primary push-enable" onClick={resubscribePush} disabled={pushBusy}>
+                {pushBusy ? 'Asking…' : '🔔 Enable notifications'}
+              </button>
             )}
             <div className="push-debug-actions">
               <button className="btn ghost" onClick={resubscribePush} disabled={pushBusy}>

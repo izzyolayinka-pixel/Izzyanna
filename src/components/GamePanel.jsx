@@ -131,6 +131,7 @@ export default function GamePanel({ roomId, me, partner, onReplyToChat = null })
   const [calling, setCalling] = useState(false)
   const [editAnswer, setEditAnswer] = useState(false)
   const [editText, setEditText] = useState('')
+  const [tdFilter, setTdFilter] = useState('mix') // 'mix' | 'truth' | 'dare' — Truth or Dare only
 
   const recRef = useRef(null)
   const chunksRef = useRef([])
@@ -217,6 +218,12 @@ export default function GamePanel({ roomId, me, partner, onReplyToChat = null })
   const effectiveLevels = () => {
     const m = MODES.find((x) => x.id === mode)
     if (m?.level) return [m.level]
+    if (mode === 'truthdare') {
+      // level 10 = truths, level 11 = dares
+      if (tdFilter === 'truth') return [10]
+      if (tdFilter === 'dare') return [11]
+      return [10, 11]
+    }
     if (m?.levels) return m.levels
     // Questions mode: never let mini-game levels (6+) leak into the draw
     const lv = levels.filter((l) => l >= 1 && l <= 4)
@@ -250,7 +257,11 @@ export default function GamePanel({ roomId, me, partner, onReplyToChat = null })
   const drawLevels = () => {
     const m = MODES.find((x) => x.id === gmode)
     if (m?.level) return [m.level]
-    if (m?.levels) return m.levels
+    if (m?.levels) {
+      // respect the saved config (e.g. truths-only) but never leave the mode's levels
+      const saved = (state?.levels || []).filter((l) => m.levels.includes(l))
+      return saved.length ? saved : m.levels
+    }
     const lv = (state?.levels || []).filter((l) => l >= 1 && l <= 4)
     return lv.length ? lv : [1, 2, 3, 4]
   }
@@ -421,6 +432,24 @@ export default function GamePanel({ roomId, me, partner, onReplyToChat = null })
             </button>
           ))}
         </div>
+
+        {mode === 'truthdare' && (
+          <div className="level-chips">
+            {[
+              ['mix', '🎲 Mix'],
+              ['truth', '💬 Truths only'],
+              ['dare', '😈 Dares only'],
+            ].map(([f, label]) => (
+              <button
+                key={f}
+                className={`level-chip ${tdFilter === f ? 'on' : ''}`}
+                onClick={() => setTdFilter(f)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
 
         {mode === 'questions' && (
           <div className="level-chips">

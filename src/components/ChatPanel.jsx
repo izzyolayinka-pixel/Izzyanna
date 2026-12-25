@@ -281,6 +281,18 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
     if (el) { el.scrollTop = el.scrollHeight; didInitialScroll.current = true }
   }, [messages])
 
+  // When the list itself resizes (keyboard opens, input grows, rotation) and you
+  // were at the bottom, stay pinned — otherwise newest messages slip out of view
+  useEffect(() => {
+    const el = listRef.current
+    if (!el || !('ResizeObserver' in window)) return
+    const ro = new ResizeObserver(() => {
+      if (stickToBottom.current) el.scrollTop = el.scrollHeight
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
   const onListScroll = () => {
     const el = listRef.current
     if (!el) return
@@ -450,7 +462,10 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
       setRecState('recording')
     } catch (err) {
       console.error('mic denied', err)
-      alert('Microphone permission needed for voice notes')
+      const denied = err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError' || err?.name === 'SecurityError'
+      alert(denied
+        ? 'Microphone is blocked. Tap the mic again to allow it — or enable it in Android Settings → Apps → Izzyanna → Permissions → Microphone.'
+        : 'Could not access the microphone. Please try again.')
     }
   }
 
