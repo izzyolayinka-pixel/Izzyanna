@@ -131,6 +131,8 @@ const KIND_LABEL = {
   video: '🎬 Video',
   voice: '🎤 Voice note',
   file: '📄 File',
+  location: '📍 Location',
+  poll: '📊 Poll',
 }
 
 Deno.serve(async (req) => {

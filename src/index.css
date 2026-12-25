@@ -169,6 +169,40 @@ html, body, #root {
 .member-status { color: var(--muted); font-size: 0.8rem; }
 .member-card.self { opacity: 0.85; }
 
+/* couple status + vibe editor */
+.status-btn { background: none; border: none; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.status-btn:hover { color: var(--accent-2); }
+.status-edit { display: flex; flex-direction: column; gap: 4px; }
+.status-edit input {
+  background: var(--bg-soft); border: 1px solid var(--accent-2); border-radius: 8px;
+  color: var(--text); font-size: 0.8rem; padding: 4px 8px; width: 160px; outline: none;
+}
+.status-ideas { display: flex; flex-wrap: wrap; gap: 4px; }
+.status-idea {
+  background: var(--bg-soft); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px;
+  color: var(--muted); font-size: 0.68rem; padding: 3px 8px; cursor: pointer;
+}
+.status-idea:active { border-color: var(--accent); color: var(--accent); }
+
+/* together counter + date deck */
+.couple-card {
+  margin-top: 14px; background: var(--card); border-radius: 16px; padding: 14px 16px;
+  border: 1px solid rgba(255,255,255,0.08); text-align: center;
+}
+.couple-line { font-size: 0.9rem; color: var(--text); margin: 2px 0; }
+.couple-actions { display: flex; gap: 8px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+.couple-anniv { position: relative; overflow: hidden; }
+.date-card {
+  margin-top: 12px; background: linear-gradient(135deg, rgba(232,180,184,0.12), rgba(180,140,232,0.12));
+  border: 1px solid rgba(232,180,184,0.3); border-radius: 14px; padding: 14px; position: relative;
+  animation: toastIn 0.25s ease-out;
+}
+.date-text { font-size: 0.9rem; line-height: 1.5; color: var(--text); padding-right: 20px; }
+.date-x {
+  position: absolute; top: 8px; right: 10px; background: none; border: none;
+  color: var(--muted); font-size: 0.85rem; cursor: pointer;
+}
+
 .pulse-btn {
   margin-top: auto;
   padding: 18px;
@@ -242,6 +276,9 @@ html, body, #root {
   -webkit-overflow-scrolling: touch;
   scrollbar-gutter: stable;
   overscroll-behavior: contain;
+  background: var(--chat-wall, transparent);
+  background-size: cover;
+  background-position: center;
 }
 .chat-empty { color: var(--muted); text-align: center; margin-top: 30%; font-size: 0.9rem; }
 
@@ -272,6 +309,10 @@ html, body, #root {
 .msg-time { display: block; font-size: 0.62rem; color: var(--muted); text-align: right; margin-top: 3px; }
 .expired-tag { color: var(--muted); font-size: 0.8rem; font-style: italic; }
 .bubble.expired { opacity: 0.45; }
+
+.loc-msg { border-radius: 12px; overflow: hidden; max-width: 260px; }
+.loc-msg iframe { display: block; width: 100%; height: 150px; border: 0; pointer-events: none; }
+.loc-open { display: inline-block; font-size: 0.75rem; color: var(--accent-2); padding: 4px 8px; text-decoration: none; }
 
 .media-msg { position: relative; border-radius: 12px; overflow: hidden; max-width: 260px; }
 .media-msg img { display: block; width: 100%; }
@@ -451,6 +492,94 @@ html, body, #root {
   font-weight: 700; cursor: pointer; flex-shrink: 0;
 }
 .icon-btn.mic.paused { color: #ffd166; }
+
+/* ===== Attach sheet + polls ===== */
+.attach-panel {
+  display: flex; gap: 6px; flex-wrap: wrap;
+  background: var(--card); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 14px; margin: 0 8px 6px; padding: 10px 12px;
+  animation: toastIn 0.2s ease-out;
+}
+.attach-chip {
+  background: var(--bg-soft); border: 1px solid var(--accent-2); border-radius: 14px;
+  color: var(--text); font-size: 0.8rem; padding: 7px 14px; cursor: pointer;
+}
+.poll-q-input, .poll-opt-row input {
+  width: 100%; background: var(--bg-soft); border: 1px solid var(--accent-2);
+  border-radius: 10px; color: var(--text); font-size: 0.85rem; padding: 8px 10px;
+  outline: none; margin-bottom: 6px; box-sizing: border-box;
+}
+.poll-opt-row { display: flex; gap: 6px; align-items: center; }
+.poll-opt-row input { flex: 1; margin-bottom: 6px; }
+.poll-send { width: 100%; margin-top: 4px; }
+
+.poll-msg { min-width: 200px; max-width: 260px; }
+.poll-q { font-size: 0.88rem; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+.poll-opt {
+  position: relative; display: flex; align-items: center; gap: 6px;
+  width: 100%; background: var(--bg-soft); border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 10px; padding: 8px 10px; margin-bottom: 6px;
+  color: var(--text); font-size: 0.82rem; cursor: pointer; overflow: hidden; text-align: left;
+}
+.poll-opt .poll-fill {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  background: rgba(232,180,184,0.25); transition: width 0.3s ease;
+}
+.poll-opt.voted { border-color: var(--accent); }
+.poll-label { position: relative; flex: 1; }
+.poll-count { position: relative; color: var(--muted); font-size: 0.75rem; }
+.poll-total { font-size: 0.68rem; color: var(--muted); }
+
+/* ===== Scheduled messages ===== */
+.sched-panel {
+  background: var(--card); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 14px; margin: 0 8px 6px; padding: 10px 12px;
+  animation: toastIn 0.2s ease-out;
+}
+.sched-title { font-size: 0.72rem; color: var(--muted); margin-bottom: 8px; }
+.sched-presets { display: flex; gap: 6px; flex-wrap: wrap; }
+.sched-chip {
+  background: var(--bg-soft); border: 1px solid var(--accent-2); border-radius: 14px;
+  color: var(--text); font-size: 0.78rem; padding: 6px 12px; cursor: pointer;
+}
+.sched-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; max-height: 180px; overflow-y: auto; }
+.sched-item {
+  display: flex; align-items: center; gap: 8px; background: var(--bg-soft);
+  border-radius: 10px; padding: 6px 10px; font-size: 0.8rem;
+}
+.sched-item-text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.sched-item-time { color: var(--muted); font-size: 0.68rem; flex-shrink: 0; }
+.sched-act { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.85rem; padding: 2px 4px; }
+.sched-act:active { color: var(--accent); }
+
+/* ===== Chat search ===== */
+.chat-search {
+  display: flex; gap: 6px; align-items: center;
+  padding: 6px 8px;
+}
+.chat-search input {
+  flex: 1; background: var(--bg-soft); border: 1px solid var(--accent-2);
+  border-radius: 10px; color: var(--text); font-size: 0.85rem; padding: 8px 10px; outline: none;
+}
+.search-results {
+  max-height: 45%; overflow-y: auto;
+  background: var(--card); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px; margin: 0 8px 6px; padding: 4px;
+}
+.search-hit {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  width: 100%; background: none; border: none; color: var(--text);
+  font-size: 0.82rem; text-align: left; padding: 8px 10px; border-radius: 8px; cursor: pointer;
+}
+.search-hit:active { background: var(--bg-soft); }
+.search-hit-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.search-hit-time { color: var(--muted); font-size: 0.68rem; flex-shrink: 0; }
+.search-empty { color: var(--muted); text-align: center; font-size: 0.82rem; padding: 12px; }
+.msg-row.flash .bubble { animation: flashGlow 1.6s ease-out; }
+@keyframes flashGlow {
+  0% { box-shadow: 0 0 0 3px var(--accent); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
 
 /* ===== WhatsApp-style message menu ===== */
 .chat-list, .bubble, .msg-text, .msg-sender, .msg-time {
@@ -921,6 +1050,17 @@ html.theme-still *, html.theme-still *::before, html.theme-still *::after {
 :is([data-theme="light"], [data-theme="sky"], [data-theme="sand"]) .theme-btn { border-color: rgba(0,0,0,0.12); }
 .theme-btn.on { border-color: var(--accent); color: var(--accent); font-weight: 700; }
 .ghost-label { cursor: pointer; display: inline-block; }
+
+/* chat style swatches */
+.style-label { font-size: 0.72rem; color: var(--muted); text-align: center; margin-top: 12px; }
+.swatch-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
+.swatch {
+  width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+  border: 2px solid rgba(255,255,255,0.15);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.35);
+}
+.swatch.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+:is([data-theme="light"], [data-theme="sky"], [data-theme="sand"]) .swatch { border-color: rgba(0,0,0,0.15); }
 
 /* ---------- Lobby extras ---------- */
 .lobby-extra { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   fetchMessages, sendMessage, deleteMessage, updateMessageText, markViewed, setExpiresAt,
   toggleReaction, setPinned, uploadMedia, getMediaUrl, deleteMedia, clearMediaPath,
-  subscribeMessages, typingChannel, markDelivered, markRead,
+  subscribeMessages, typingChannel, markDelivered, markRead, searchMessages, fetchMessage, votePoll,
 } from '../lib/chat'
 
 // Full emoji keyboard: entire heart family + favorites
@@ -40,7 +40,26 @@ function previewOf(m) {
   if (m.kind === 'video') return '🎬 Video'
   if (m.kind === 'voice') return '🎤 Voice note'
   if (m.kind === 'file') return `📄 ${m.body || 'File'}`
+  if (m.kind === 'location') return '📍 Location'
+  if (m.kind === 'poll') return `📊 ${m.body || 'Poll'}`
   return m.body || ''
+}
+
+// Static OpenStreetMap embed — no API key needed
+function LocationMsg({ msg }) {
+  const lat = Number(msg.lat), lng = Number(msg.lng)
+  if (!isFinite(lat) || !isFinite(lng)) return <div className="media-expired">📍 Location unavailable</div>
+  const d = 0.01
+  const bbox = `${lng - d},${lat - d},${lng + d},${lat + d}`
+  const src = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lng}`
+  const mapsUrl = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=16/${lat}/${lng}`
+  return (
+    <div className="loc-msg">
+      <iframe src={src} loading="lazy" title="location" />
+      <a className="loc-open" href={mapsUrl} target="_blank" rel="noreferrer">🗺️ Open map</a>
+      {msg.body && <span className="msg-caption">{msg.body}</span>}
+    </div>
+  )
 }
 
 function fmtLeft(ms) {
@@ -144,6 +163,37 @@ function MediaMessage({ msg, me, onExpire }) {
   )
 }
 
+// Poll message — tap an option to vote (single choice, tap again to unvote)
+function PollMsg({ msg, me }) {
+  const poll = msg.poll
+  const [busy, setBusy] = useState(false)
+  if (!poll?.options?.length) return <div className="media-expired">📊 Poll unavailable</div>
+  const total = poll.options.reduce((s, o) => s + (o.votes?.length || 0), 0)
+  const vote = async (i) => {
+    if (busy) return
+    setBusy(true)
+    try { await votePoll(msg.id, i, me.auth_id) } catch (e) { console.error(e) } finally { setBusy(false) }
+  }
+  return (
+    <div className="poll-msg">
+      <p className="poll-q">{poll.question || msg.body}</p>
+      {poll.options.map((o, i) => {
+        const n = o.votes?.length || 0
+        const pct = total ? Math.round((n / total) * 100) : 0
+        const mine = o.votes?.includes(me.auth_id)
+        return (
+          <button key={i} className={`poll-opt ${mine ? 'voted' : ''}`} onClick={() => vote(i)} disabled={busy}>
+            <span className="poll-fill" style={{ width: `${pct}%` }} />
+            <span className="poll-label">{o.text}{mine ? ' ✓' : ''}</span>
+            <span className="poll-count">{n || ''}</span>
+          </button>
+        )
+      })}
+      <span className="poll-total">{total} vote{total === 1 ? '' : 's'}</span>
+    </div>
+  )
+}
+
 // ---- Chat panel ----
 export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isActive = true, draftReply = null }) {
   const [messages, setMessages] = useState([])
@@ -160,6 +210,18 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
   const [imgOpts, setImgOpts] = useState({ blur: false, burn: false })
   const [replyingTo, setReplyingTo] = useState(null)
   const [gameQuote, setGameQuote] = useState(null) // { who, text } — quote from a game answer (no message id)
+  const [showSearch, setShowSearch] = useState(false)
+  const [searchQ, setSearchQ] = useState('')
+  const [searchResults, setSearchResults] = useState(null)
+  const [flashId, setFlashId] = useState(null)
+  const [schedOpen, setSchedOpen] = useState(false)
+  const [attachOpen, setAttachOpen] = useState(false)
+  const [pollOpen, setPollOpen] = useState(false)
+  const [pollQ, setPollQ] = useState('')
+  const [pollOpts, setPollOpts] = useState(['', ''])
+  const [scheduled, setScheduled] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('iz_scheduled') || '[]') } catch { return [] }
+  })
   const [swipeId, setSwipeId] = useState(null)
   const [hiddenIds, setHiddenIds] = useState(() => {
     try { return new Set(JSON.parse(localStorage.getItem(HIDDEN_KEY) || '[]')) } catch { return new Set() }
@@ -307,6 +369,33 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
     stickToBottom.current = true
     el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
     setShowScrollDown(false)
+  }
+
+  // ---- Chat search ----
+  const onSearchChange = (e) => {
+    const q = e.target.value
+    setSearchQ(q)
+    if (!q.trim()) { setSearchResults(null); return }
+    clearTimeout(searchTimer.current)
+    searchTimer.current = setTimeout(async () => {
+      try { setSearchResults(await searchMessages(roomId, q.trim())) } catch { setSearchResults([]) }
+    }, 300)
+  }
+  const searchTimer = useRef(null)
+
+  const jumpToMessage = async (m) => {
+    // older than the loaded page? fetch it and merge so we can scroll to it
+    if (!messages.some((x) => x.id === m.id)) {
+      const full = await fetchMessage(m.id).catch(() => null)
+      if (full) setMessages((prev) => [...prev, full].sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))))
+    }
+    setShowSearch(false); setSearchQ(''); setSearchResults(null)
+    setFlashId(m.id)
+    setTimeout(() => {
+      const el = document.getElementById(`msg-${m.id}`)
+      el?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      setTimeout(() => setFlashId(null), 2000)
+    }, 120)
   }
 
   // ---- Instant send with offline queue (WhatsApp-style) ----
@@ -499,6 +588,87 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
     } catch (err) { console.error(err); alert('Could not send voice note: ' + (err.message || err)) }
   }
 
+  // ---- Scheduled messages (client-side: sends when due & app is open) ----
+  const persistScheduled = (list) => {
+    setScheduled(list)
+    try { localStorage.setItem('iz_scheduled', JSON.stringify(list)) } catch {}
+  }
+
+  const SCHED_PRESETS = [
+    ['In 1 hour', () => Date.now() + 3600_000],
+    ['Tonight 9 PM', () => { const d = new Date(); d.setHours(21, 0, 0, 0); if (d.getTime() < Date.now()) d.setDate(d.getDate() + 1); return d.getTime() }],
+    ['Tomorrow 9 AM', () => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); return d.getTime() }],
+  ]
+
+  const scheduleText = (when) => {
+    const body = text.trim()
+    if (!body) return
+    persistScheduled([...scheduled, {
+      id: `sch-${Date.now()}`,
+      body,
+      sendAt: when,
+      replyTo: replyingTo?.id || null,
+      quoteWho: gameQuote?.who || null,
+      quoteText: gameQuote ? shortQuote(gameQuote.text) : null,
+    }])
+    setText(''); setReplyingTo(null); setGameQuote(null); setSchedOpen(false)
+    if (inputRef.current) inputRef.current.style.height = 'auto'
+  }
+
+  const cancelScheduled = (id) => persistScheduled(scheduled.filter((s) => s.id !== id))
+  const sendScheduledNow = (s) => {
+    queueSend({ kind: 'text', body: s.body, replyTo: s.replyTo, quoteWho: s.quoteWho, quoteText: s.quoteText })
+    cancelScheduled(s.id)
+  }
+
+  // fire due scheduled messages
+  useEffect(() => {
+    const t = setInterval(() => {
+      const now = Date.now()
+      const due = scheduled.filter((s) => s.sendAt <= now)
+      if (!due.length) return
+      persistScheduled(scheduled.filter((s) => s.sendAt > now))
+      due.forEach((s) => queueSend({ kind: 'text', body: s.body, replyTo: s.replyTo, quoteWho: s.quoteWho, quoteText: s.quoteText }))
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, 15000)
+    return () => clearInterval(t)
+  }, [scheduled])
+
+  const sendLocation = () => {
+    if (!navigator.geolocation) { alert('Location is not supported on this device'); return }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        queueSend({
+          kind: 'location',
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          replyTo: replyingTo?.id || null,
+          quoteWho: gameQuote?.who || null,
+          quoteText: gameQuote ? shortQuote(gameQuote.text) : null,
+        })
+        setReplyingTo(null); setGameQuote(null)
+      },
+      (err) => alert('Could not get your location — allow location access and try again.'),
+      { enableHighAccuracy: true, timeout: 15000 }
+    )
+  }
+
+  const sendPoll = () => {
+    const q = pollQ.trim()
+    const opts = pollOpts.map((o) => o.trim()).filter(Boolean)
+    if (!q || opts.length < 2) { alert('Add a question and at least 2 options'); return }
+    queueSend({
+      kind: 'poll',
+      body: q,
+      poll: { question: q, options: opts.map((t) => ({ text: t, votes: [] })) },
+      replyTo: replyingTo?.id || null,
+      quoteWho: gameQuote?.who || null,
+      quoteText: gameQuote ? shortQuote(gameQuote.text) : null,
+    })
+    setPollOpen(false); setPollQ(''); setPollOpts(['', ''])
+    setReplyingTo(null); setGameQuote(null)
+  }
+
   const discardVoice = () => {
     cleanupRecorder()
     setRecState('idle')
@@ -533,7 +703,7 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
   const onMsgRelease = () => clearTimeout(pressTimer.current)
 
   // ---- Swipe to reply (WhatsApp-style right swipe on a bubble) ----
-  const KIND_PREVIEW = { image: '📷 Photo', video: '🎬 Video', voice: '🎤 Voice note', file: '📄 File' }
+  const KIND_PREVIEW = { image: '📷 Photo', video: '🎬 Video', voice: '🎤 Voice note', file: '📄 File', location: '📍 Location', poll: '📊 Poll' }
   const quoteText = (m) => {
     if (!m) return ''
     if (m.kind === 'text') return (m.body || '').split('\n')[0].slice(0, 80)
@@ -677,6 +847,31 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
         </div>
       )}
 
+      {showSearch && (
+        <div className="chat-search">
+          <input
+            autoFocus
+            placeholder="Search messages…"
+            value={searchQ}
+            onChange={onSearchChange}
+          />
+          <button className="icon-btn" onClick={() => { setShowSearch(false); setSearchQ(''); setSearchResults(null) }}>✕</button>
+        </div>
+      )}
+      {showSearch && searchResults !== null && (
+        <div className="search-results">
+          {searchResults.length === 0 && <p className="search-empty">No messages found</p>}
+          {searchResults.map((r) => (
+            <button key={r.id} className="search-hit" onClick={() => jumpToMessage(r)}>
+              <span className="search-hit-text">
+                <strong>{r.sender_id === me.id ? 'You' : partner?.name || 'Partner'}:</strong> {previewOf(r)}
+              </span>
+              <span className="search-hit-time">{timeOf(r.created_at)}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="chat-list" ref={listRef} onScroll={onListScroll}>
         {visible.length === 0 && <p className="chat-empty">No messages yet — say something sweet 💌</p>}
         {visible.map((m) => {
@@ -706,7 +901,8 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
           return (
             <div
               key={m.id}
-              className={`msg-row ${mine ? 'mine' : 'theirs'} ${swipeId === m.id ? 'swiping' : ''}`}
+              className={`msg-row ${mine ? 'mine' : 'theirs'} ${swipeId === m.id ? 'swiping' : ''} ${flashId === m.id ? 'flash' : ''}`}
+              id={`msg-${m.id}`}
               onTouchStart={onRowTouchStart(m)}
               onTouchMove={onRowTouchMove}
               onTouchEnd={onRowTouchEnd}
@@ -763,6 +959,10 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
                   </div>
                 ) : m.kind === 'text' ? (
                   <span className="msg-text">{m.body}</span>
+                ) : m.kind === 'location' ? (
+                  <LocationMsg msg={m} />
+                ) : m.kind === 'poll' ? (
+                  <PollMsg msg={m} me={me} />
                 ) : (
                   <MediaMessage msg={m} me={me} onExpire={expireMedia} />
                 )}
@@ -873,8 +1073,71 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
         </div>
       )}
 
+      {attachOpen && (
+        <div className="attach-panel">
+          <button className="attach-chip" onClick={() => { setAttachOpen(false); fileRef.current?.click() }}>🖼️ Photo / video</button>
+          <button className="attach-chip" onClick={() => { setAttachOpen(false); fileRef.current?.click() }}>📄 File</button>
+          <button className="attach-chip" onClick={() => { setAttachOpen(false); sendLocation() }}>📍 Location</button>
+          <button className="attach-chip" onClick={() => { setAttachOpen(false); setSchedOpen(false); setPollOpen(true) }}>📊 Poll</button>
+        </div>
+      )}
+
+      {pollOpen && (
+        <div className="sched-panel">
+          <p className="sched-title">Create a poll</p>
+          <input
+            className="poll-q-input"
+            placeholder="Ask a question…"
+            value={pollQ}
+            onChange={(e) => setPollQ(e.target.value)}
+            maxLength={120}
+          />
+          {pollOpts.map((o, i) => (
+            <div key={i} className="poll-opt-row">
+              <input
+                placeholder={`Option ${i + 1}`}
+                value={o}
+                maxLength={60}
+                onChange={(e) => setPollOpts((p) => p.map((x, j) => (j === i ? e.target.value : x)))}
+              />
+              {pollOpts.length > 2 && (
+                <button className="sched-act" onClick={() => setPollOpts((p) => p.filter((_, j) => j !== i))}>✕</button>
+              )}
+            </div>
+          ))}
+          {pollOpts.length < 6 && (
+            <button className="sched-chip" onClick={() => setPollOpts((p) => [...p, ''])}>+ Add option</button>
+          )}
+          <button className="btn primary poll-send" onClick={sendPoll}>Send poll</button>
+        </div>
+      )}
+
+      {schedOpen && (
+        <div className="sched-panel">
+          <p className="sched-title">Send later</p>
+          <div className="sched-presets">
+            {SCHED_PRESETS.map(([label, fn]) => (
+              <button key={label} className="sched-chip" onClick={() => scheduleText(fn())}>{label}</button>
+            ))}
+          </div>
+          {scheduled.length > 0 && (
+            <div className="sched-list">
+              {scheduled.map((s) => (
+                <div key={s.id} className="sched-item">
+                  <span className="sched-item-text">{s.body}</span>
+                  <span className="sched-item-time">{new Date(s.sendAt).toLocaleString()}</span>
+                  <button className="sched-act" title="Send now" onClick={() => sendScheduledNow(s)}>➤</button>
+                  <button className="sched-act" title="Cancel" onClick={() => cancelScheduled(s.id)}>✕</button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       <div className="chat-input">
-        <button className="icon-btn" onMouseDown={(e) => e.preventDefault()} onClick={() => fileRef.current?.click()}>📎</button>
+        <button className={`icon-btn ${showSearch ? 'active' : ''}`} title="Search chat" onClick={() => setShowSearch((s) => !s)}>🔍</button>
+        <button className={`icon-btn ${attachOpen ? 'active' : ''}`} title="Attach" onClick={() => { setAttachOpen((s) => !s); setSchedOpen(false); setPollOpen(false) }}>📎</button>
         <input
           ref={fileRef}
           type="file"
@@ -905,7 +1168,10 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
         />
         <button className={`icon-btn ${showEmoji ? 'active' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowEmoji((s) => !s)}>😊</button>
         {text.trim() ? (
-          <button className="send-btn" onMouseDown={(e) => e.preventDefault()} onClick={sendText}>➤</button>
+          <>
+            <button className={`icon-btn ${schedOpen ? 'active' : ''}`} title="Schedule message" onMouseDown={(e) => e.preventDefault()} onClick={() => setSchedOpen((s) => !s)}>⏰</button>
+            <button className="send-btn" onMouseDown={(e) => e.preventDefault()} onClick={sendText}>➤</button>
+          </>
         ) : (
           <button
             className={`icon-btn mic ${recState === 'recording' ? 'recording' : ''} ${recState === 'paused' ? 'paused' : ''}`}

@@ -14,10 +14,10 @@ export async function fetchMessages(roomId) {
   return (data || []).reverse()
 }
 
-export async function sendMessage({ roomId, senderId, kind = 'text', body = null, mediaPath = null, blur = false, expiresSeconds = null, expiresAt = null, replyTo = null, quoteWho = null, quoteText = null }) {
+export async function sendMessage({ roomId, senderId, kind = 'text', body = null, mediaPath = null, blur = false, expiresSeconds = null, expiresAt = null, replyTo = null, quoteWho = null, quoteText = null, lat = null, lng = null, poll = null }) {
   const { data, error } = await supabase
     .from('messages')
-    .insert({ room_id: roomId, sender_id: senderId, kind, body, media_path: mediaPath, blur, expires_seconds: expiresSeconds, expires_at: expiresAt, reply_to: replyTo, quote_who: quoteWho, quote_text: quoteText })
+    .insert({ room_id: roomId, sender_id: senderId, kind, body, media_path: mediaPath, blur, expires_seconds: expiresSeconds, expires_at: expiresAt, reply_to: replyTo, quote_who: quoteWho, quote_text: quoteText, lat, lng, poll })
     .select()
     .single()
   if (error) throw error
@@ -35,6 +35,21 @@ export async function updateMessageText(id, body) {
     .update({ body, edited: true })
     .eq('id', id)
   if (error) throw error
+}
+
+// ---- Polls: single jsonb column {question, options:[{text, votes:[authId]}]} ----
+export async function votePoll(messageId, optionIdx, authId) {
+  const { data: msg, error } = await supabase.from('messages').select('poll').eq('id', messageId).single()
+  if (error) throw error
+  const poll = JSON.parse(JSON.stringify(msg.poll || { question: '', options: [] }))
+  const opts = poll.options || []
+  if (!opts[optionIdx]) return
+  // single-choice: remove my vote everywhere, then add to tapped option (or just remove if same)
+  const already = opts[optionIdx].votes?.includes(authId)
+  opts.forEach((o) => { o.votes = (o.votes || []).filter((v) => v !== authId) })
+  if (!already) opts[optionIdx].votes = [...(opts[optionIdx].votes || []), authId]
+  const { error: upErr } = await supabase.from('messages').update({ poll: { ...poll, options: opts } }).eq('id', messageId)
+  if (upErr) throw upErr
 }
 
 export async function clearMediaPath(id) {
@@ -98,6 +113,24 @@ export async function deleteMedia(path) {
 }
 
 // ---- Realtime ----
+
+export async function searchMessages(roomId, q, limit = 30) {
+  const { data, error } = await supabase
+    .from('messages')
+    .select('*')
+    .eq('room_id', roomId)
+    .ilike('body', `%${q.replace(/[%_]/g, '')}%`)
+    .order('created_at', { ascending: false })
+    .limit(limit)
+  if (error) throw error
+  return data || []
+}
+
+export async function fetchMessage(id) {
+  const { data, error } = await supabase.from('messages').select('*').eq('id', id).maybeSingle()
+  if (error) throw error
+  return data
+}
 
 export function subscribeMessages(roomId, onChange) {
   const channel = supabase

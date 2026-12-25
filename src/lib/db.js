@@ -37,7 +37,7 @@ export async function joinRoom(pin, name) {
 export async function fetchRoomMembers(roomId) {
   const { data, error } = await supabase
     .from('members')
-    .select('id, auth_id, name, last_seen')
+    .select('id, auth_id, name, last_seen, created_at, status')
     .eq('room_id', roomId)
     .order('created_at')
   if (error) throw error
@@ -59,6 +59,16 @@ export async function savePasscodeHash(hash) {
   const { error } = await supabase
     .from('members')
     .update({ passcode_hash: hash })
+    .eq('auth_id', user.id)
+  if (error) throw error
+}
+
+export async function saveMemberStatus(status) {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return
+  const { error } = await supabase
+    .from('members')
+    .update({ status: status || null })
     .eq('auth_id', user.id)
   if (error) throw error
 }

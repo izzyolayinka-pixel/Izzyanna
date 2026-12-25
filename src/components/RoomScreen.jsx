@@ -1,10 +1,54 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { sendPulse } from '../lib/db'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { sendPulse, saveMemberStatus } from '../lib/db'
 import { fetchRoomPrefs, saveRoomPrefs, subscribeRoomPrefs, subscribeGameActivity } from '../lib/game'
 import { uploadMedia, getMediaUrl } from '../lib/chat'
 import { subscribeToPush, getPushDebug, sendTestNotification } from '../lib/push'
 import ChatPanel from './ChatPanel'
 import GamePanel from './GamePanel'
+
+// Long-distance date-night ideas — the deck on the Us tab
+const DATE_IDEAS = [
+  '🎬 Watch a movie together — pick one, press play at the same time, text reactions live',
+  '🍳 Cook the same recipe on video call — judge each other\'s plating',
+  '🎮 Have a game night — Questions mode, loser picks the next dare',
+  '📸 Photo challenge — each take a pic of your view right now, swap, compliment it',
+  '🎧 Listen to the same song at the same time — share what it makes you feel',
+  '✍️ Write each other a letter, seal it, open it on your next call',
+  '🗺️ Plan a trip together — pick a city, budget it, save for it',
+  '🌅 Sunrise/sunset sync — screenshot your sky at the same moment',
+  '📖 Read the same book or article — discuss one chapter a week',
+  '🎨 Draw your dream home together on the canvas',
+  '💌 Mail something real — a letter, a photo, a small gift',
+  '🍽️ Order takeout from the same chain — compare meals on camera',
+  '🎤 Karaoke battle — take turns sending voice notes of your best chorus',
+  '🧠 Would-you-rather marathon — 10 rounds, no mercy',
+  '🌙 Stargaze together — find constellations over video call',
+  '📋 Make a bucket list of 50 things to do when you meet',
+  '🎂 Celebrate tiny wins — finished a project, got good news, survived a week',
+  '🧩 Puzzle or quiz night — take turns quizzing each other',
+  '💬 20 questions deep — no skimming, real answers only',
+  '🎁 Plan a future gift for each other — secret until the day',
+]
+
+// Chat wallpaper + bubble presets (stored as keys in room_prefs)
+const CHAT_WALLS = {
+  '': 'Default',
+  midnight: '#0b141a',
+  slate: '#1f2c34',
+  forest: '#183a37',
+  violet: '#2b2540',
+  mocha: '#3a2a1f',
+  cream: '#efeae2',
+  sky: '#d9e6f2',
+  sunset: 'linear-gradient(160deg,#ff9966,#ff5e62)',
+  ocean: 'linear-gradient(160deg,#134e5e,#71b280)',
+  grape: 'linear-gradient(160deg,#42275a,#734b6d)',
+  blush: 'linear-gradient(160deg,#f7c6d0,#e8a0b4)',
+  dots: 'radial-gradient(rgba(255,255,255,.07) 1.2px, transparent 1.2px) 0 0 / 22px 22px, #0b141a',
+}
+const BUBBLE_COLORS = ['', '#005c4b', '#1565c0', '#6a1b9a', '#c62828', '#ef6c00', '#00838f', '#37474f', '#ad1457', '#2e7d32', '#7b1fa2', '#004d40']
+
+const STATUS_IDEAS = ['💭 Missing you', '😊 Happy', '🥰 In love', '😴 Sleepy', '🤒 Sick', '💼 Busy', '🎉 Celebrating', '🌙 Up late', '☀️ Good morning']
 
 const THEMES = [
   ['dark', '🌙 Dark'],
@@ -35,6 +79,9 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
   const [gamePing, setGamePing] = useState(0)
   const [kbOpen, setKbOpen] = useState(false)
   const [toasts, setToasts] = useState([])
+  const [editingStatus, setEditingStatus] = useState(false)
+  const [statusDraft, setStatusDraft] = useState('')
+  const [dateIdea, setDateIdea] = useState(null)
   const toastId = useRef(0)
   const pushToast = useCallback((icon, text) => {
     const id = ++toastId.current
@@ -103,6 +150,25 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
 
   const partner = members.find((m) => m.auth_id !== me.auth_id)
 
+  // "Together for X days" — from the earliest member join date
+  const daysTogether = useMemo(() => {
+    const dates = members.map((m) => m.created_at).filter(Boolean).sort()
+    if (!dates.length) return 0
+    return Math.max(1, Math.floor((Date.now() - new Date(dates[0]).getTime()) / 86400000) + 1)
+  }, [members])
+
+  // Days until the next anniversary (prefs.anniversary = 'YYYY-MM-DD')
+  const annivDays = useMemo(() => {
+    const a = prefs?.anniversary
+    if (!a) return null
+    const now = new Date()
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+    const [y, mo, d] = a.split('-').map(Number)
+    let next = new Date(now.getFullYear(), mo - 1, d)
+    if (next < today) next = new Date(now.getFullYear() + 1, mo - 1, d)
+    return Math.round((next - today) / 86400000)
+  }, [prefs?.anniversary])
+
   // ---- Room theme (synced via room_prefs) ----
   const [prefs, setPrefs] = useState(null)
   const [pushDebug, setPushDebug] = useState(null)
@@ -170,6 +236,15 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
       document.body.style.backgroundImage = ''
     }
     const t = setTimeout(() => still.classList.remove('theme-still'), 60)
+
+    // Chat wallpaper + bubble color (synced room style)
+    const wallCss = CHAT_WALLS[prefs?.chat_wall ?? '']
+    document.documentElement.style.setProperty('--chat-wall', wallCss || 'transparent')
+    if (prefs?.chat_bubble) {
+      document.documentElement.style.setProperty('--bubble-mine', prefs.chat_bubble)
+    } else {
+      document.documentElement.style.removeProperty('--bubble-mine')
+    }
     return () => { dead = true; clearTimeout(t) }
   }, [prefs])
 
@@ -270,7 +345,46 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
             </div>
             <div className="member-info">
               <span className="member-name">{me.name} (me)</span>
-              <span className="member-status">{isOnline(me.last_seen) ? 'Online' : 'Away'}</span>
+              {editingStatus ? (
+                <span className="status-edit">
+                  <input
+                    autoFocus
+                    value={statusDraft}
+                    onChange={(e) => setStatusDraft(e.target.value)}
+                    onKeyDown={async (e) => {
+                      if (e.key === 'Enter') {
+                        try { await saveMemberStatus(statusDraft.trim()); setEditingStatus(false) } catch {}
+                      }
+                      if (e.key === 'Escape') setEditingStatus(false)
+                    }}
+                    onBlur={async () => {
+                      try { await saveMemberStatus(statusDraft.trim()); setEditingStatus(false) } catch {}
+                    }}
+                    placeholder="your vibe…"
+                    maxLength={40}
+                  />
+                  <span className="status-ideas">
+                    {STATUS_IDEAS.map((s) => (
+                      <button
+                        key={s}
+                        className="status-idea"
+                        onMouseDown={async (e) => {
+                          e.preventDefault()
+                          try { await saveMemberStatus(s); setEditingStatus(false) } catch {}
+                        }}
+                      >{s}</button>
+                    ))}
+                  </span>
+                </span>
+              ) : (
+                <button
+                  className="member-status status-btn"
+                  title="Tap to set your status"
+                  onClick={() => { setStatusDraft(me.status || ''); setEditingStatus(true) }}
+                >
+                  {me.status || (isOnline(me.last_seen) ? 'Online' : 'Away')}
+                </button>
+              )}
             </div>
           </div>
           <div className="member-card">
@@ -280,10 +394,42 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
             <div className="member-info">
               <span className="member-name">{partner ? partner.name : 'Waiting for them…'}</span>
               <span className="member-status">
-                {partner ? (isOnline(partner.last_seen) ? 'Online' : 'Away') : 'Share our PIN'}
+                {partner?.status || (partner ? (isOnline(partner.last_seen) ? 'Online' : 'Away') : 'Share our PIN')}
               </span>
             </div>
           </div>
+        </div>
+
+        {/* Together counter + anniversary + date-night deck */}
+        <div className="couple-card">
+          <p className="couple-line">
+            💕 Together for <strong>{daysTogether}</strong> {daysTogether === 1 ? 'day' : 'days'}
+          </p>
+          {annivDays !== null && (
+            <p className="couple-line">🎉 <strong>{annivDays}</strong> {annivDays === 1 ? 'day' : 'days'} until your anniversary</p>
+          )}
+          <div className="couple-actions">
+            <label className="btn ghost couple-anniv">
+              {prefs?.anniversary ? '🎂 Change anniversary' : '🎂 Set anniversary'}
+              <input
+                type="date"
+                hidden
+                onChange={async (e) => {
+                  if (!e.target.value) return
+                  try { await saveRoomPrefs(roomId, { anniversary: e.target.value }) } catch (err) { console.error(err) }
+                }}
+              />
+            </label>
+            <button className="btn ghost" onClick={() => setDateIdea(DATE_IDEAS[Math.floor(Math.random() * DATE_IDEAS.length)])}>
+              🎲 Date idea
+            </button>
+          </div>
+          {dateIdea && (
+            <div className="date-card">
+              <p className="date-text">{dateIdea}</p>
+              <button className="date-x" onClick={() => setDateIdea(null)}>✕</button>
+            </div>
+          )}
         </div>
 
         {!partner && (
@@ -311,6 +457,32 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
               <input type="file" accept="image/*" hidden onChange={onBgImage} />
             </label>
           )}
+        </div>
+
+        {/* Chat wallpaper + bubble color (synced for both of you) */}
+        <p className="style-label">💬 Chat wallpaper</p>
+        <div className="swatch-row">
+          {Object.entries(CHAT_WALLS).map(([k, label]) => (
+            <button
+              key={k || 'default'}
+              className={`swatch ${(prefs?.chat_wall || '') === k ? 'on' : ''}`}
+              style={{ background: CHAT_WALLS[k] === 'Default' ? 'var(--card)' : CHAT_WALLS[k] }}
+              title={label}
+              onClick={() => saveRoomPrefs(roomId, { chat_wall: k || null }).catch(console.error)}
+            />
+          ))}
+        </div>
+        <p className="style-label">💗 Your bubble color</p>
+        <div className="swatch-row">
+          {BUBBLE_COLORS.map((c) => (
+            <button
+              key={c || 'default'}
+              className={`swatch bubble-swatch ${(prefs?.chat_bubble || '') === c ? 'on' : ''}`}
+              style={{ background: c || 'var(--bubble-mine, var(--card))' }}
+              title={c || 'Theme default'}
+              onClick={() => saveRoomPrefs(roomId, { chat_bubble: c || null }).catch(console.error)}
+            />
+          ))}
         </div>
 
         {pushDebug && (
