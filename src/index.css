@@ -283,7 +283,7 @@ html, body, #root {
 }
 .chat-empty { color: var(--muted); text-align: center; margin-top: 30%; font-size: 0.9rem; }
 
-.msg-row { display: flex; flex-direction: column; max-width: 82%; min-width: 0; content-visibility: auto; contain-intrinsic-size: auto 72px; }
+.msg-row { display: flex; flex-direction: column; max-width: 82%; min-width: 0; }
 .msg-row.mine { align-self: flex-end; align-items: flex-end; }
 .msg-row.theirs { align-self: flex-start; align-items: flex-start; }
 .msg-sender { font-size: 0.7rem; color: var(--accent-2); margin: 0 6px 2px; }
