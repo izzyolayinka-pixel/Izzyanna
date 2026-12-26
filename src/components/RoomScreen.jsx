@@ -135,6 +135,17 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
   const annivRef = useRef(null)
   const bgRef = useRef(null)
   const [prefs, setPrefs] = useState(null)
+  // Personal style (theme, chat wallpaper, bubble color) — per-device, never synced
+  const [style, setStyle] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('iz_style') || '{}') } catch { return {} }
+  })
+  const saveStyle = (patch) => {
+    setStyle((s) => {
+      const next = { ...s, ...patch }
+      try { localStorage.setItem('iz_style', JSON.stringify(next)) } catch {}
+      return next
+    })
+  }
   const [pushDebug, setPushDebug] = useState(null)
   const [pushBusy, setPushBusy] = useState(false)
   const toastId = useRef(0)
@@ -205,11 +216,22 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
 
   const partner = members.find((m) => m.auth_id !== me.auth_id)
 
-  // "Together for X years, Y months, Z days" — from the earliest member join date
+  // Anniversary date (prefs.anniversary = 'YYYY-MM-DD') — also the "together since" date
+  const annivDate = useMemo(() => {
+    const a = prefs?.anniversary
+    if (!a) return null
+    const [y, mo, d] = a.split('-').map(Number)
+    const dt = new Date(y, mo - 1, d)
+    return isNaN(dt.getTime()) ? null : dt
+  }, [prefs?.anniversary])
+
+  // "Together for X years, Y months, Z days" — counts from the earliest of:
+  // the anniversary date (if set & already passed) or the first member join
   const togetherText = useMemo(() => {
-    const dates = members.map((m) => m.created_at).filter(Boolean).sort()
+    const dates = members.map((m) => m.created_at).filter(Boolean)
+    if (annivDate && annivDate.getTime() <= Date.now()) dates.push(annivDate.toISOString())
     if (!dates.length) return null
-    const start = new Date(dates[0])
+    const start = new Date(dates.sort()[0])
     const now = new Date()
     let y = now.getFullYear() - start.getFullYear()
     let mo = now.getMonth() - start.getMonth()
@@ -219,21 +241,9 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
     const parts = []
     if (y > 0) parts.push(`${y} year${y === 1 ? '' : 's'}`)
     if (mo > 0) parts.push(`${mo} month${mo === 1 ? '' : 's'}`)
-    if (d > 0 || !parts.length) parts.push(`${d} day${d === 1 ? '' : 's'}`)
-    return parts.join(', ')
-  }, [members])
-
-  // Days until the next anniversary (prefs.anniversary = 'YYYY-MM-DD')
-  const annivDays = useMemo(() => {
-    const a = prefs?.anniversary
-    if (!a) return null
-    const now = new Date()
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-    const [y, mo, d] = a.split('-').map(Number)
-    let next = new Date(now.getFullYear(), mo - 1, d)
-    if (next < today) next = new Date(now.getFullYear() + 1, mo - 1, d)
-    return Math.round((next - today) / 86400000)
-  }, [prefs?.anniversary])
+    if (d > 0) parts.push(`${d} day${d === 1 ? '' : 's'}`)
+    return parts.length ? parts.join(', ') : '1 day'
+  }, [members, annivDate])
 
   const annivLabel = useMemo(() => {
     const a = prefs?.anniversary
@@ -242,7 +252,7 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
     return new Date(y, mo - 1, d).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })
   }, [prefs?.anniversary])
 
-  // ---- Room theme (synced via room_prefs) ----
+  // ---- Personal theme (per-device, stored in localStorage — never synced) ----
   useEffect(() => {
     let dead = false
     const load = () => fetchRoomPrefs(roomId).then((p) => !dead && setPrefs(p)).catch(() => {})
@@ -285,8 +295,8 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
   }
 
   useEffect(() => {
-    // Fall back to the last-used theme while prefs load — never flash dark
-    const theme = prefs?.theme || localStorage.getItem('iz_theme') || 'dark'
+    // Personal theme — each person picks their own, nothing is synced
+    const theme = style.theme || localStorage.getItem('iz_theme') || 'dark'
     // Freeze transitions for a beat so the switch doesn't half-fade (my-chat trick)
     const still = document.documentElement
     still.classList.add('theme-still')
@@ -298,8 +308,8 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
       meta.content = cs.getPropertyValue('--bg').trim() || meta.content
     }
     let dead = false
-    if (theme === 'custom' && prefs?.bg_image) {
-      getMediaUrl(prefs.bg_image).then((u) => {
+    if (theme === 'custom' && style.bg_image) {
+      getMediaUrl(style.bg_image).then((u) => {
         if (!dead) document.body.style.backgroundImage = `url(${u})`
       }).catch(() => {})
     } else {
@@ -307,12 +317,12 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
     }
     const t = setTimeout(() => still.classList.remove('theme-still'), 60)
 
-    // Chat wallpaper + bubble color (synced room style)
-    const wallCss = CHAT_WALLS[prefs?.chat_wall ?? '']
+    // Chat wallpaper + bubble color (personal style)
+    const wallCss = CHAT_WALLS[style.chat_wall ?? '']
     document.documentElement.style.setProperty('--chat-wall', wallCss && wallCss !== 'Default' ? wallCss : 'transparent')
-    if (prefs?.chat_bubble) {
-      document.documentElement.style.setProperty('--bubble-mine', prefs.chat_bubble)
-      const c = bubbleContrast(prefs.chat_bubble)
+    if (style.chat_bubble) {
+      document.documentElement.style.setProperty('--bubble-mine', style.chat_bubble)
+      const c = bubbleContrast(style.chat_bubble)
       document.documentElement.style.setProperty('--bubble-mine-fg', c.fg)
       document.documentElement.style.setProperty('--bubble-mine-dim', c.dim)
     } else {
@@ -321,11 +331,9 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
       document.documentElement.style.removeProperty('--bubble-mine-dim')
     }
     return () => { dead = true; clearTimeout(t) }
-  }, [prefs])
+  }, [style, roomId])
 
-  const setTheme = async (t) => {
-    try { await saveRoomPrefs(roomId, { theme: t }) } catch (e) { console.error(e) }
-  }
+  const setTheme = (t) => saveStyle({ theme: t })
   const onBgImage = async (e) => {
     const file = e.target.files?.[0]
     e.target.value = ''
@@ -333,7 +341,7 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
     try {
       const ext = (file.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')
       const path = await uploadMedia(roomId, me.id, file, ext)
-      await saveRoomPrefs(roomId, { theme: 'custom', bg_image: path })
+      saveStyle({ theme: 'custom', bg_image: path })
     } catch (err) { console.error(err) }
   }
 
@@ -490,22 +498,17 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
               💕 Together for <strong>{togetherText}</strong>
             </p>
           )}
-          {annivDays !== null && (
-            <p className="couple-line">
-              🎉 <strong>{annivDays}</strong> {annivDays === 1 ? 'day' : 'days'} until your anniversary
-              {annivLabel ? ` (${annivLabel})` : ''}
-            </p>
-          )}
           <div className="couple-actions">
             <button
               className="btn ghost couple-anniv"
+              title={prefs?.anniversary ? 'Tap to change the date' : 'Set the day you got together'}
               onClick={() => {
                 const el = annivRef.current
                 if (!el) return
                 try { el.showPicker ? el.showPicker() : el.click() } catch { el.click() }
               }}
             >
-              {prefs?.anniversary ? '🎂 Change anniversary' : '🎂 Set anniversary'}
+              {prefs?.anniversary ? `🎂 ${annivLabel || 'Set anniversary'}` : '🎂 Set anniversary'}
             </button>
             <input
               ref={annivRef}
@@ -543,11 +546,11 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
           {THEMES.map(([t, label]) => (
             <button
               key={t}
-              className={`theme-btn ${(prefs?.theme || 'dark') === t ? 'on' : ''}`}
+              className={`theme-btn ${(style.theme || 'dark') === t ? 'on' : ''}`}
               onClick={() => setTheme(t)}
             >{label}</button>
           ))}
-          {prefs?.theme === 'custom' && (
+          {style.theme === 'custom' && (
             <button className="theme-btn ghost-label" onClick={() => bgRef.current?.click()}>
               🖼️ Change photo
             </button>
@@ -555,16 +558,16 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
           <input ref={bgRef} type="file" accept="image/*" style={{ position: 'absolute', opacity: 0, width: 1, height: 1, overflow: 'hidden', pointerEvents: 'none' }} onChange={onBgImage} />
         </div>
 
-        {/* Chat wallpaper + bubble color (synced for both of you) */}
+        {/* Chat wallpaper + bubble color — personal, each of you picks your own */}
         <p className="style-label">💬 Chat wallpaper</p>
         <div className="swatch-row">
           {Object.entries(CHAT_WALLS).map(([k, label]) => (
             <button
               key={k || 'default'}
-              className={`swatch ${(prefs?.chat_wall || '') === k ? 'on' : ''}`}
+              className={`swatch ${(style.chat_wall || '') === k ? 'on' : ''}`}
               style={{ background: CHAT_WALLS[k] === 'Default' ? 'var(--card)' : CHAT_WALLS[k] }}
               title={label}
-              onClick={() => saveRoomPrefs(roomId, { chat_wall: k || null }).catch(console.error)}
+              onClick={() => saveStyle({ chat_wall: k || null })}
             />
           ))}
         </div>
@@ -573,10 +576,10 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
           {BUBBLE_COLORS.map((c) => (
             <button
               key={c || 'default'}
-              className={`swatch bubble-swatch ${(prefs?.chat_bubble || '') === c ? 'on' : ''}`}
+              className={`swatch bubble-swatch ${(style.chat_bubble || '') === c ? 'on' : ''}`}
               style={{ background: c || 'var(--bubble-mine, var(--card))' }}
               title={c || 'Theme default'}
-              onClick={() => saveRoomPrefs(roomId, { chat_bubble: c || null }).catch(console.error)}
+              onClick={() => saveStyle({ chat_bubble: c || null })}
             />
           ))}
         </div>
@@ -632,6 +635,7 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
           onIncomingMessage={onIncomingMessage}
           isActive={tab === 'chat'}
           draftReply={chatDraft}
+          onToast={pushToast}
         />
       </div>
 

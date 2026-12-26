@@ -395,6 +395,28 @@ html, body, #root {
   padding-top: 8px;
   border-top: 1px solid rgba(255,255,255,0.08);
 }
+.chat-input-wrap { position: relative; }
+.chat-more-menu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 8px;
+  z-index: 210;
+  background: var(--bg-soft);
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.6);
+  padding: 8px;
+  min-width: 210px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.chat-more-menu button {
+  background: none; border: none;
+  color: var(--text);
+  font-size: 0.95rem; text-align: left;
+  padding: 10px 12px; border-radius: 10px;
+  cursor: pointer; white-space: nowrap;
+}
+.chat-more-menu button:active { background: var(--card); }
 .icon-btn {
   background: none; border: none; font-size: 1.3rem;
   padding: 6px; cursor: pointer; flex-shrink: 0;

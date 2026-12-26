@@ -195,7 +195,7 @@ function PollMsg({ msg, me }) {
 }
 
 // ---- Chat panel ----
-export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isActive = true, draftReply = null }) {
+export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isActive = true, draftReply = null, onToast }) {
   const [messages, setMessages] = useState([])
   const [text, setText] = useState('')
   const [showEmoji, setShowEmoji] = useState(false)
@@ -215,6 +215,7 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
   const [searchResults, setSearchResults] = useState(null)
   const [flashId, setFlashId] = useState(null)
   const [schedOpen, setSchedOpen] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
   const [attachOpen, setAttachOpen] = useState(false)
   const [pollOpen, setPollOpen] = useState(false)
   const [pollQ, setPollQ] = useState('')
@@ -322,6 +323,17 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
     const t = setTimeout(() => document.addEventListener('pointerdown', close), 50)
     return () => { clearTimeout(t); document.removeEventListener('pointerdown', close) }
   }, [menuMsg])
+
+  // ⋮ chat menu: tap anywhere outside dismisses it (same pattern as the msg menu)
+  useEffect(() => {
+    if (!moreOpen) return
+    const close = (e) => {
+      if (e.target.closest?.('.chat-more')) return
+      setMoreOpen(false)
+    }
+    const t = setTimeout(() => document.addEventListener('pointerdown', close), 50)
+    return () => { clearTimeout(t); document.removeEventListener('pointerdown', close) }
+  }, [moreOpen])
 
   // attach / poll / schedule panels: tap anywhere outside dismisses them
   const popOpen = attachOpen || pollOpen || schedOpen
@@ -853,6 +865,28 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
   const pinnedMsgs = useMemo(() => visible.filter((m) => m.pinned), [visible])
   const menuMsgObj = menuMsg ? messages.find((m) => m.id === menuMsg) : null
 
+  // Export the whole visible chat as a .txt (my-chat style) — also copies to clipboard as backup
+  const exportChat = async () => {
+    const lines = visible.map((m) => {
+      const who = m.sender_id === me.id ? 'You' : partner?.name || 'Partner'
+      const when = m.created_at ? new Date(m.created_at).toLocaleString() : ''
+      return `[${when}] ${who}: ${previewOf(m)}`
+    })
+    const text = `Izzyanna chat export — ${new Date().toLocaleString()}\n\n${lines.join('\n')}`
+    try { await navigator.clipboard.writeText(text) } catch {}
+    try {
+      const blob = new Blob([text], { type: 'text/plain' })
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(blob)
+      a.download = 'izzyanna-chat.txt'
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+    } catch {}
+    onToast?.('📤', `Chat exported — ${visible.length} messages`)
+  }
+
   const fmtTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
   return (
@@ -1171,49 +1205,62 @@ export default function ChatPanel({ roomId, me, partner, onIncomingMessage, isAc
         </div>
       )}
 
-      <div className="chat-input">
-        <button className={`icon-btn ${showSearch ? 'active' : ''}`} title="Search chat" onClick={() => { setShowSearch((s) => !s); setAttachOpen(false); setPollOpen(false); setSchedOpen(false) }}>🔍</button>
-        <button className={`icon-btn ${attachOpen ? 'active' : ''}`} title="Attach" onClick={() => { setAttachOpen((s) => !s); setSchedOpen(false); setPollOpen(false) }}>📎</button>
-        <input
-          ref={fileRef}
-          type="file"
-          accept="*/*"
-          hidden
-          onChange={onPickMedia}
-        />
-        <textarea
-          ref={inputRef}
-          className="chat-text"
-          placeholder="Say something…"
-          enterKeyHint="send"
-          rows={1}
-          value={text}
-          onChange={(e) => {
-            setText(e.target.value)
-            onTyping()
-            const el = e.target
-            el.style.height = 'auto'
-            el.style.height = Math.min(el.scrollHeight, 132) + 'px'
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-              e.preventDefault()
-              sendText()
-            }
-          }}
-        />
-        <button className={`icon-btn ${showEmoji ? 'active' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowEmoji((s) => !s)}>😊</button>
-        {text.trim() ? (
-          <>
-            <button className={`icon-btn ${schedOpen ? 'active' : ''}`} title="Schedule message" onMouseDown={(e) => e.preventDefault()} onClick={() => { setSchedOpen((s) => !s); setAttachOpen(false); setPollOpen(false) }}>⏰</button>
+      <div className="chat-input-wrap">
+        <div className="chat-input">
+          <button className={`icon-btn ${attachOpen ? 'active' : ''}`} title="Attach" onClick={() => { setAttachOpen((s) => !s); setSchedOpen(false); setPollOpen(false); setMoreOpen(false) }}>📎</button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="*/*"
+            hidden
+            onChange={onPickMedia}
+          />
+          <textarea
+            ref={inputRef}
+            className="chat-text"
+            placeholder="Say something…"
+            enterKeyHint="send"
+            rows={1}
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value)
+              onTyping()
+              const el = e.target
+              el.style.height = 'auto'
+              el.style.height = Math.min(el.scrollHeight, 132) + 'px'
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault()
+                sendText()
+              }
+            }}
+          />
+          <button className={`icon-btn ${showEmoji ? 'active' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => { setShowEmoji((s) => !s); setMoreOpen(false) }}>😊</button>
+          {text.trim() ? (
             <button className="send-btn" onMouseDown={(e) => e.preventDefault()} onClick={sendText}>➤</button>
-          </>
-        ) : (
+          ) : (
+            <button
+              className={`icon-btn mic ${recState === 'recording' ? 'recording' : ''} ${recState === 'paused' ? 'paused' : ''}`}
+              onClick={startRecording}
+              disabled={recState !== 'idle'}
+            >🎤</button>
+          )}
           <button
-            className={`icon-btn mic ${recState === 'recording' ? 'recording' : ''} ${recState === 'paused' ? 'paused' : ''}`}
-            onClick={startRecording}
-            disabled={recState !== 'idle'}
-          >🎤</button>
+            className={`icon-btn chat-more ${moreOpen ? 'active' : ''}`}
+            title="Chat options"
+            onClick={() => {
+              setMoreOpen((s) => !s)
+              setAttachOpen(false); setPollOpen(false); setSchedOpen(false); setShowEmoji(false)
+            }}
+          >⋮</button>
+        </div>
+        {moreOpen && (
+          <div className="chat-more-menu chat-more">
+            <button onClick={() => { setShowSearch((s) => !s); setSearchQ(''); setSearchResults(null); setAttachOpen(false); setPollOpen(false); setSchedOpen(false); setMoreOpen(false) }}>🔍 Search chat</button>
+            <button onClick={() => { setSchedOpen((s) => !s); setAttachOpen(false); setPollOpen(false); setMoreOpen(false) }}>⏰ Schedule message</button>
+            <button onClick={() => { setMoreOpen(false); exportChat() }}>📤 Export chat (.txt)</button>
+          </div>
         )}
       </div>
 
