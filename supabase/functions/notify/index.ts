@@ -95,10 +95,12 @@ async function fcmAccessToken(): Promise<string | null> {
   }
 }
 
+// Returns a diagnostic result so the app's test button can show exactly what happened
 async function sendFcm(token: string, title: string, body: string, tag: string, sb: any) {
   try {
     const access = await fcmAccessToken()
-    if (!access || !fcmSa?.project_id) return
+    if (!access) return { ok: false, error: 'fcm-auth-failed (check FCM_SERVICE_ACCOUNT secret)' }
+    if (!fcmSa?.project_id) return { ok: false, error: 'fcm-no-project-id' }
     const res = await fetch(
       `https://fcm.googleapis.com/v1/projects/${fcmSa.project_id}/messages:send`,
       {
@@ -116,13 +118,18 @@ async function sendFcm(token: string, title: string, body: string, tag: string, 
     )
     if (!res.ok) {
       const err = await res.text()
+      let reason = err.slice(0, 160)
+      try { reason = JSON.parse(err)?.error?.message || reason } catch {}
       if (err.includes('UNREGISTERED') || err.includes('INVALID_ARGUMENT')) {
         sb.from('push_subscriptions').delete().eq('endpoint', `fcm:${token}`).then(() => {})
       }
       console.error('fcm send failed', res.status, err.slice(0, 200))
+      return { ok: false, status: res.status, error: reason }
     }
-  } catch (e) {
+    return { ok: true, status: res.status }
+  } catch (e: any) {
     console.error('fcm send error', e)
+    return { ok: false, error: String(e?.message || e) }
   }
 }
 
@@ -194,24 +201,41 @@ Deno.serve(async (req) => {
     const jobs: Promise<unknown>[] = []
 
     const wp = await getWebpush()
+    const webResults: { ok: boolean; error?: string }[] = []
     if (wp) {
       jobs.push(...webTargets.map((s: any) =>
         wp.sendNotification(
           { endpoint: s.endpoint, keys: s.keys },
           JSON.stringify({ title, body, tag, url: '/' })
-        ).catch((e: any) => {
-          if (e.statusCode === 404 || e.statusCode === 410) {
-            sb.from('push_subscriptions').delete().eq('endpoint', s.endpoint).then(() => {})
-          }
-        })
+        ).then(() => webResults.push({ ok: true }))
+          .catch((e: any) => {
+            webResults.push({ ok: false, error: `webpush-${e.statusCode || 'err'}` })
+            if (e.statusCode === 404 || e.statusCode === 410) {
+              sb.from('push_subscriptions').delete().eq('endpoint', s.endpoint).then(() => {})
+            }
+          })
       ))
     }
 
-    jobs.push(...fcmTargets.map((s: any) => sendFcm(s.endpoint.slice(4), title, body, tag, sb)))
+    // FCM sends are awaited individually so we can report per-device results
+    const fcmResults: { token: string; ok: boolean; status?: number; error?: string }[] = []
+    for (const s of fcmTargets) {
+      const r: any = await sendFcm(s.endpoint.slice(4), title, body, tag, sb)
+      fcmResults.push({ token: s.endpoint.slice(4, 14) + '…', ...r })
+    }
 
     await Promise.allSettled(jobs)
 
-    return ok('ok')
+    // Diagnostic report — webhooks ignore the body, the app's test button shows it
+    const report = {
+      subs: subs.length,
+      targets: targets.length,
+      fcmAuth: fcmSa?.project_id ? 'configured' : 'MISSING FCM_SERVICE_ACCOUNT',
+      fcm: fcmResults,
+      web: webResults,
+      vapid: VAPID_PUBLIC ? 'configured' : 'missing',
+    }
+    return ok(JSON.stringify(report), { headers: { 'Content-Type': 'application/json' } })
   } catch (e) {
     console.error('notify fatal', e)
     return ok('error', { status: 200 }) // never crash the worker — webhooks must not retry-loop

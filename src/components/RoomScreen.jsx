@@ -205,11 +205,22 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
 
   const partner = members.find((m) => m.auth_id !== me.auth_id)
 
-  // "Together for X days" — from the earliest member join date
-  const daysTogether = useMemo(() => {
+  // "Together for X years, Y months, Z days" — from the earliest member join date
+  const togetherText = useMemo(() => {
     const dates = members.map((m) => m.created_at).filter(Boolean).sort()
-    if (!dates.length) return 0
-    return Math.max(1, Math.floor((Date.now() - new Date(dates[0]).getTime()) / 86400000) + 1)
+    if (!dates.length) return null
+    const start = new Date(dates[0])
+    const now = new Date()
+    let y = now.getFullYear() - start.getFullYear()
+    let mo = now.getMonth() - start.getMonth()
+    let d = now.getDate() - start.getDate()
+    if (d < 0) { mo -= 1; d += new Date(now.getFullYear(), now.getMonth(), 0).getDate() }
+    if (mo < 0) { y -= 1; mo += 12 }
+    const parts = []
+    if (y > 0) parts.push(`${y} year${y === 1 ? '' : 's'}`)
+    if (mo > 0) parts.push(`${mo} month${mo === 1 ? '' : 's'}`)
+    if (d > 0 || !parts.length) parts.push(`${d} day${d === 1 ? '' : 's'}`)
+    return parts.join(', ')
   }, [members])
 
   // Days until the next anniversary (prefs.anniversary = 'YYYY-MM-DD')
@@ -222,6 +233,13 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
     let next = new Date(now.getFullYear(), mo - 1, d)
     if (next < today) next = new Date(now.getFullYear() + 1, mo - 1, d)
     return Math.round((next - today) / 86400000)
+  }, [prefs?.anniversary])
+
+  const annivLabel = useMemo(() => {
+    const a = prefs?.anniversary
+    if (!a) return ''
+    const [y, mo, d] = a.split('-').map(Number)
+    return new Date(y, mo - 1, d).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })
   }, [prefs?.anniversary])
 
   // ---- Room theme (synced via room_prefs) ----
@@ -467,11 +485,16 @@ export default function RoomScreen({ roomId, me, members, incomingPulse, onLeave
 
         {/* Together counter + anniversary + date-night deck */}
         <div className="couple-card">
-          <p className="couple-line">
-            💕 Together for <strong>{daysTogether}</strong> {daysTogether === 1 ? 'day' : 'days'}
-          </p>
+          {togetherText && (
+            <p className="couple-line">
+              💕 Together for <strong>{togetherText}</strong>
+            </p>
+          )}
           {annivDays !== null && (
-            <p className="couple-line">🎉 <strong>{annivDays}</strong> {annivDays === 1 ? 'day' : 'days'} until your anniversary</p>
+            <p className="couple-line">
+              🎉 <strong>{annivDays}</strong> {annivDays === 1 ? 'day' : 'days'} until your anniversary
+              {annivLabel ? ` (${annivLabel})` : ''}
+            </p>
           )}
           <div className="couple-actions">
             <button

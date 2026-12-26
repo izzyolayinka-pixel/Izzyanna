@@ -110,7 +110,7 @@ export async function sendTestNotification(memberId, roomId) {
       }),
     })
     const text = await res.text()
-    return { ok: res.ok, status: res.status, body: text.slice(0, 300) }
+    return { ok: res.ok, status: res.status, body: text.slice(0, 800) }
   } catch (e) {
     return { ok: false, status: 0, body: String(e?.message || e) }
   }
